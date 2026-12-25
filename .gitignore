@@ -1,0 +1,9 @@
+# Private settings and uploaded files
+\#_NOT_FOR_GITHUB/
+.env
+
+# Installed packages
+node_modules/
+
+# Logs
+*.log

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="bs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ImalMjesta</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5c6b'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EP%3C/text%3E%3C/svg%3E">
+</head>
+<body data-page-title="stats.title" data-nav="stats">
+  <a class="skip-link" href="#main" data-i18n="app.skipToContent">Skip to main content</a>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main" class="container" tabindex="-1">
+    <div class="page-intro">
+      <h1 data-i18n="stats.title">Statistics</h1>
+      <p data-i18n="stats.intro"></p>
+    </div>
+
+    <section class="card" aria-labelledby="impact-title">
+      <h2 id="impact-title" data-i18n="stats.impact">Estimated impact</h2>
+      <p class="muted" data-i18n="stats.impactDesc"></p>
+      <div class="grid grid--4" id="impact-tiles"></div>
+      <p class="hint" id="impact-assumptions"></p>
+    </section>
+
+    <section class="card" aria-labelledby="hours-title">
+      <h2 id="hours-title" data-i18n="stats.busiestHours">Busiest hours</h2>
+      <p class="muted" data-i18n="stats.busiestHoursDesc"></p>
+      <div class="chart-box"><canvas id="hours-chart" role="img" aria-describedby="hours-title"></canvas></div>
+      <details class="data-table"><summary data-i18n="stats.tableView"></summary><div class="table-wrap" id="hours-table"></div></details>
+    </section>
+
+    <div class="grid grid--2">
+      <section class="card" aria-labelledby="price-title">
+        <h2 id="price-title" data-i18n="stats.avgPrice">Average price by zone type</h2>
+        <p class="muted" data-i18n="stats.avgPriceDesc"></p>
+        <div class="chart-box"><canvas id="price-chart" role="img" aria-describedby="price-title"></canvas></div>
+        <details class="data-table"><summary data-i18n="stats.tableView"></summary><div class="table-wrap" id="price-table"></div></details>
+      </section>
+      <section class="card" aria-labelledby="hotspots-title">
+        <h2 id="hotspots-title" data-i18n="stats.hotspots">Most reported problem locations</h2>
+        <p class="muted" data-i18n="stats.hotspotsDesc"></p>
+        <div class="chart-box"><canvas id="hotspots-chart" role="img" aria-describedby="hotspots-title"></canvas></div>
+        <details class="data-table"><summary data-i18n="stats.tableView"></summary><div class="table-wrap" id="hotspots-table"></div></details>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"
+          integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
+  <script type="module" src="/js/pages/stats.js"></script>
+</body>
+</html>

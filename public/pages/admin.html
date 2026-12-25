@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="bs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ImalMjesta</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5c6b'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+</head>
+<body data-page-title="admin.title" data-nav="admin">
+  <a class="skip-link" href="#main" data-i18n="app.skipToContent">Skip to main content</a>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main" class="container" tabindex="-1">
+    <h1 data-i18n="admin.title">Admin panel</h1>
+
+    <!-- Zones: form + table -->
+    <section class="card" aria-labelledby="zones-title">
+      <h2 id="zones-title" data-i18n="admin.zones">Zones</h2>
+      <div class="grid grid--2">
+        <form id="zone-form" novalidate>
+          <h3 id="zone-form-title" tabindex="-1" data-i18n="admin.addZone">Add zone</h3>
+          <input type="hidden" name="id" id="zone-id">
+          <div class="field">
+            <label for="zone-name" data-i18n="admin.name">Name</label>
+            <input id="zone-name" name="name" type="text" maxlength="120" required>
+          </div>
+          <div class="grid grid--2">
+            <div class="field">
+              <label for="zone-lat" data-i18n="admin.lat">Latitude</label>
+              <input id="zone-lat" name="lat" type="number" step="0.000001" min="-90" max="90" required>
+            </div>
+            <div class="field">
+              <label for="zone-lng" data-i18n="admin.lng">Longitude</label>
+              <input id="zone-lng" name="lng" type="number" step="0.000001" min="-180" max="180" required>
+            </div>
+          </div>
+          <div class="grid grid--2">
+            <div class="field">
+              <label for="zone-type" data-i18n="admin.type">Type</label>
+              <select id="zone-type" name="type" required>
+                <option value="free" data-i18n="zoneType.free"></option>
+                <option value="paid" data-i18n="zoneType.paid"></option>
+                <option value="private" data-i18n="zoneType.private"></option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="zone-price" data-i18n="admin.pricePerHour">Price per hour (KM)</label>
+              <input id="zone-price" name="pricePerHour" type="number" step="0.05" min="0" value="0">
+            </div>
+          </div>
+          <div class="field">
+            <label for="zone-limit" data-i18n="admin.timeLimit">Time limit</label>
+            <input id="zone-limit" name="timeLimitMinutes" type="number" step="1" min="1">
+          </div>
+          <fieldset id="zone-payment" class="field">
+            <legend data-i18n="admin.paymentMethods">Payment methods</legend>
+            <label class="check"><input type="checkbox" name="paymentMethods" value="cash"> <span data-i18n="payment.cash"></span></label>
+            <label class="check"><input type="checkbox" name="paymentMethods" value="card"> <span data-i18n="payment.card"></span></label>
+            <label class="check"><input type="checkbox" name="paymentMethods" value="ticket_machine"> <span data-i18n="payment.ticket_machine"></span></label>
+            <label class="check"><input type="checkbox" name="paymentMethods" value="sms"> <span data-i18n="payment.sms"></span></label>
+            <label class="check"><input type="checkbox" name="paymentMethods" value="mobile_app"> <span data-i18n="payment.mobile_app"></span></label>
+          </fieldset>
+          <label class="check field"><input type="checkbox" name="isAccessible" id="zone-accessible" value="true"> <span aria-hidden="true">♿</span> <span data-i18n="admin.isAccessible"></span></label>
+          <label class="check field"><input type="checkbox" name="hasRamp" id="zone-ramp" value="true"> <span aria-hidden="true">⊘</span> <span data-i18n="admin.hasRamp"></span></label>
+          <div class="button-row">
+            <button type="submit" class="btn" data-i18n="admin.save">Save zone</button>
+            <button type="button" id="zone-cancel" class="btn btn--ghost" data-i18n="admin.cancel">Cancel</button>
+          </div>
+        </form>
+        <div>
+          <p class="hint" data-i18n="admin.pickOnMap"></p>
+          <div id="admin-map" class="map map--small" role="region" data-i18n-aria-label="map.mapLabel"></div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="zones-table">
+          <caption class="visually-hidden" data-i18n="admin.zones"></caption>
+          <thead><tr>
+            <th scope="col" data-i18n="admin.name"></th>
+            <th scope="col" data-i18n="admin.type"></th>
+            <th scope="col" class="num" data-i18n="panel.price"></th>
+            <th scope="col" data-i18n="panel.status"></th>
+            <th scope="col" data-i18n="admin.actions"></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Problem reports -->
+    <section class="card" aria-labelledby="problems-title">
+      <h2 id="problems-title" data-i18n="admin.problems">Problem reports</h2>
+      <div class="field filters__inline">
+        <label for="problem-filter" data-i18n="admin.filterStatus">Show</label>
+        <select id="problem-filter">
+          <option value="" data-i18n="admin.all">All</option>
+          <option value="open" data-i18n="problemStatus.open"></option>
+          <option value="in_progress" data-i18n="problemStatus.in_progress"></option>
+          <option value="resolved" data-i18n="problemStatus.resolved"></option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table id="problems-table">
+          <caption class="visually-hidden" data-i18n="admin.problems"></caption>
+          <thead><tr>
+            <th scope="col" data-i18n="admin.date"></th>
+            <th scope="col" data-i18n="admin.zone"></th>
+            <th scope="col" data-i18n="admin.category"></th>
+            <th scope="col" data-i18n="admin.description"></th>
+            <th scope="col" data-i18n="admin.photo"></th>
+            <th scope="col" data-i18n="admin.reporter"></th>
+            <th scope="col" data-i18n="admin.status"></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Monthly CSV export -->
+    <section class="card" aria-labelledby="export-title">
+      <h2 id="export-title" data-i18n="admin.export">Monthly municipality report</h2>
+      <p class="muted" data-i18n="admin.exportDesc"></p>
+      <div class="field filters__inline">
+        <label for="export-month" data-i18n="admin.month">Month</label>
+        <input id="export-month" type="month" required>
+      </div>
+      <div class="button-row">
+        <button type="button" class="btn" id="export-problems" data-i18n="admin.exportProblems"></button>
+        <button type="button" class="btn btn--secondary" id="export-zones" data-i18n="admin.exportZones"></button>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+  <script type="module" src="/js/pages/admin.js"></script>
+</body>
+</html>

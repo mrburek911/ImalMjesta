@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="bs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ImalMjesta - live parking availability around the International University of Sarajevo, Ilidža.">
+  <title>ImalMjesta</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5c6b'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EP%3C/text%3E%3C/svg%3E">
+</head>
+<body data-page-title="map.title" data-nav="map">
+  <a class="skip-link" href="#main" data-i18n="app.skipToContent">Skip to main content</a>
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main" class="container map-page" tabindex="-1">
+    <div class="page-intro">
+      <h1 data-i18n="map.title">Parking map</h1>
+      <p data-i18n="map.intro"></p>
+    </div>
+
+    <!-- Filters: changing any field reloads the zones immediately -->
+    <section class="card filters" aria-labelledby="filters-title">
+      <h2 id="filters-title" class="visually-hidden" data-i18n="map.filters">Filters</h2>
+      <form id="filters-form" class="filters__form">
+        <fieldset class="filters__group">
+          <legend data-i18n="map.filterType">Zone type</legend>
+          <label class="check"><input type="checkbox" name="type" value="free" checked> <span data-i18n="zoneType.free"></span></label>
+          <label class="check"><input type="checkbox" name="type" value="paid" checked> <span data-i18n="zoneType.paid"></span></label>
+          <label class="check"><input type="checkbox" name="type" value="private" checked> <span data-i18n="zoneType.private"></span></label>
+        </fieldset>
+        <div class="filters__group">
+          <label class="check"><input type="checkbox" name="accessible" value="true"> <span aria-hidden="true">♿</span> <span data-i18n="map.filterAccessible"></span></label>
+          <label for="max-price" class="field-label" data-i18n="map.filterMaxPrice">Maximum price per hour</label>
+          <select id="max-price" name="maxPrice">
+            <option value="" data-i18n="map.anyPrice">Any price</option>
+            <option value="0">0 KM</option>
+            <option value="0.5">0,50 KM</option>
+            <option value="1">1,00 KM</option>
+            <option value="1.5">1,50 KM</option>
+            <option value="2">2,00 KM</option>
+            <option value="3">3,00 KM</option>
+          </select>
+        </div>
+        <div class="filters__actions">
+          <button type="reset" class="btn btn--ghost" data-i18n="map.resetFilters">Reset</button>
+          <button type="button" id="refresh-btn" class="btn btn--ghost" data-i18n="map.refresh">Refresh now</button>
+        </div>
+      </form>
+      <p class="filters__meta">
+        <span id="result-count" aria-live="polite"></span>
+        <span id="last-refresh" class="muted"></span>
+        <span class="muted" data-i18n="map.autoRefresh"></span>
+      </p>
+    </section>
+
+    <div class="map-layout">
+      <div id="map" class="map" role="region" data-i18n-aria-label="map.mapLabel"></div>
+      <!-- Side panel (bottom sheet on mobile) with the selected zone -->
+      <aside id="zone-panel" class="zone-panel" aria-labelledby="zone-panel-title" hidden>
+        <button type="button" id="zone-panel-close" class="icon-button zone-panel__close" data-i18n-aria-label="panel.close" data-i18n-title="panel.close">
+          <span aria-hidden="true">×</span>
+        </button>
+        <div id="zone-panel-content"></div>
+      </aside>
+    </div>
+
+    <ul class="legend" aria-labelledby="legend-title">
+      <li id="legend-title" class="legend__title" data-i18n="map.legend">Legend</li>
+      <li><span class="legend__marker zone-marker zone-marker--free" aria-hidden="true">✓</span> <span data-i18n="status.free"></span></li>
+      <li><span class="legend__marker zone-marker zone-marker--crowded" aria-hidden="true">◐</span> <span data-i18n="status.crowded"></span></li>
+      <li><span class="legend__marker zone-marker zone-marker--full" aria-hidden="true">✕</span> <span data-i18n="status.full"></span></li>
+      <li><span class="legend__marker zone-marker zone-marker--closed" aria-hidden="true">⊘</span> <span data-i18n="status.closed"></span></li>
+      <li><span class="legend__marker zone-marker zone-marker--unknown" aria-hidden="true">?</span> <span data-i18n="status.unknown"></span></li>
+      <li><span class="legend__marker zone-marker zone-marker--unknown zone-marker--accessible" aria-hidden="true">?</span> <span data-i18n="panel.accessible"></span></li>
+    </ul>
+
+    <div class="map-lists">
+      <!-- "Leaving now" notices, polled every 30 seconds -->
+      <section class="card" aria-labelledby="leaving-title">
+        <h2 id="leaving-title" data-i18n="leaving.title">Spots being freed now</h2>
+        <button type="button" id="near-me-btn" class="btn btn--ghost btn--small" aria-pressed="false" data-i18n="map.nearMe">Show notices near me</button>
+        <ul id="leaving-list" class="plain-list" aria-live="polite"></ul>
+      </section>
+
+      <!-- Accessible Parking Guard: accessible spots shown separately -->
+      <section class="card card--accessible" aria-labelledby="accessible-title">
+        <h2 id="accessible-title"><span aria-hidden="true">♿ </span><span data-i18n="map.accessibleList"></span></h2>
+        <p class="muted" data-i18n="map.accessibleHint"></p>
+        <ul id="accessible-list" class="zone-list"></ul>
+      </section>
+
+      <!-- Same zones as the map, as a keyboard / screen-reader friendly list -->
+      <section class="card" aria-labelledby="zone-list-title">
+        <h2 id="zone-list-title" data-i18n="map.zoneList">All zones</h2>
+        <p class="muted" data-i18n="map.zoneListHint"></p>
+        <ul id="zone-list" class="zone-list"></ul>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+  <script type="module" src="/js/pages/map.js"></script>
+</body>
+</html>
