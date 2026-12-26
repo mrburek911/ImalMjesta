@@ -1,12 +1,16 @@
+# .gitignore - files git must never add. NOTE: uploading to GitHub by
+# drag-and-drop in the browser IGNORES this file - skip these folders by hand!
+
 # Private, machine-specific files (secrets, user photos). See #_NOT_FOR_GITHUB/README.txt
 \#_NOT_FOR_GITHUB/
 
-# Recreated by "npm install"
+# Installed packages - recreated by "npm install"
 node_modules/
 
-# Recreated by "npm run build"
+# The built app - recreated by "npm run build"
 client/dist/
 
 # Safety net: never commit an .env file, wherever it is
 .env
+# Log files (may contain private details)
 *.log

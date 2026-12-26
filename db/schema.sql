@@ -1,123 +1,163 @@
 -- =====================================================================
--- ImalMjesta v1.0 - database schema (PostgreSQL 13+)
+-- ImalMjesta 2.1 - database schema (PostgreSQL 13 or newer)
 --
--- Run:  psql -d imalmjesta -f db/schema.sql
--- WARNING: drops and recreates all tables (development only).
+-- How to run it:  npm run db:reset   (or: psql -d imalmjesta_21 -f db/schema.sql)
+-- WARNING: this file deletes and recreates all tables (for development).
 --
--- Design notes
---  * Status reports and "leaving now" notices are never deleted by a cron
---    job. Every query filters on expires_at > now(), so expired rows simply
---    stop counting but remain available for statistics.
---  * All timestamps are TIMESTAMPTZ (stored in UTC). Statistics convert to
---    the 'Europe/Sarajevo' time zone when grouping by hour.
+-- Design notes:
+--  * Status reports and "leaving now" notices are never deleted by a timer.
+--    Every query filters on expires_at > now(), so old rows simply stop
+--    counting but stay available for statistics and "typical occupancy".
+--  * All timestamps are TIMESTAMPTZ (stored in UTC). Queries convert them to
+--    the 'Europe/Sarajevo' time zone when they need local hours or weekdays.
+--  * New in 2.1: zones.accessible_spots, the ramp_schedules table and the
+--    alerts table.
 -- =====================================================================
 
-DROP TABLE IF EXISTS leaving_notices  CASCADE;
-DROP TABLE IF EXISTS problem_reports  CASCADE;
-DROP TABLE IF EXISTS status_reports   CASCADE;
-DROP TABLE IF EXISTS zones            CASCADE;
-DROP TABLE IF EXISTS users            CASCADE;
+-- Delete the old tables first (CASCADE also removes indexes and foreign keys).
+DROP TABLE IF EXISTS alerts           CASCADE; -- 2.1: announcements shown on every page
+DROP TABLE IF EXISTS ramp_schedules   CASCADE; -- 2.1: planned ramp closures
+DROP TABLE IF EXISTS leaving_notices  CASCADE; -- "I'm leaving now" notices
+DROP TABLE IF EXISTS problem_reports  CASCADE; -- problem reports (misuse, prices...)
+DROP TABLE IF EXISTS status_reports   CASCADE; -- free / crowded / full / closed reports
+DROP TABLE IF EXISTS zones            CASCADE; -- parking zones
+DROP TABLE IF EXISTS users            CASCADE; -- user accounts
 
 -- ---------------------------------------------------------------------
 -- users: drivers and municipality/admin accounts
 -- ---------------------------------------------------------------------
-CREATE TABLE users (
-    id             SERIAL PRIMARY KEY,
-    name           VARCHAR(80)  NOT NULL CHECK (char_length(btrim(name)) >= 2),
-    -- The app always stores e-mails in lower case, so a plain UNIQUE is enough.
-    email          VARCHAR(254) NOT NULL UNIQUE CHECK (email = lower(email)),
-    password_hash  TEXT         NOT NULL,
-    role           VARCHAR(20)  NOT NULL DEFAULT 'driver'
-                   CHECK (role IN ('driver', 'admin')),
-    -- Trust never goes negative; the app clamps at 0 (see server/utils/trust.js).
-    trust_points   INTEGER      NOT NULL DEFAULT 0 CHECK (trust_points >= 0),
-    created_at     TIMESTAMPTZ  NOT NULL DEFAULT now()
-);
+CREATE TABLE users ( -- one row per account
+    id             SERIAL PRIMARY KEY, -- automatic number that identifies the user
+    name           VARCHAR(80)  NOT NULL CHECK (char_length(btrim(name)) >= 2), -- display name, at least 2 real characters
+    email          VARCHAR(254) NOT NULL UNIQUE CHECK (email = lower(email)), -- login e-mail, always stored in lower case, unique
+    password_hash  TEXT         NOT NULL, -- bcrypt hash of the password (never the password itself)
+    role           VARCHAR(20)  NOT NULL DEFAULT 'driver' -- what the user may do
+                   CHECK (role IN ('driver', 'admin')), -- only these two roles exist
+    trust_points   INTEGER      NOT NULL DEFAULT 0 CHECK (trust_points >= 0), -- reliability score, never negative
+    created_at     TIMESTAMPTZ  NOT NULL DEFAULT now() -- when the account was created
+); -- end of users
 
 -- ---------------------------------------------------------------------
--- zones: a parking area (street segment, lot, group of accessible spots)
+-- zones: one parking area (a lot or a group of spots)
 -- ---------------------------------------------------------------------
-CREATE TABLE zones (
-    id                  SERIAL PRIMARY KEY,
-    name                VARCHAR(120)  NOT NULL CHECK (char_length(btrim(name)) >= 2),
-    lat                 NUMERIC(9,6)  NOT NULL CHECK (lat BETWEEN -90 AND 90),
-    lng                 NUMERIC(9,6)  NOT NULL CHECK (lng BETWEEN -180 AND 180),
-    type                VARCHAR(10)   NOT NULL CHECK (type IN ('free', 'paid', 'private')),
-    price_per_hour      NUMERIC(6,2)  NOT NULL DEFAULT 0 CHECK (price_per_hour >= 0),
-    -- NULL means "no time limit".
-    time_limit_minutes  INTEGER       CHECK (time_limit_minutes IS NULL OR time_limit_minutes > 0),
-    payment_methods     TEXT[]        NOT NULL DEFAULT '{}'
-                        CHECK (payment_methods <@ ARRAY['cash', 'card', 'sms', 'ticket_machine', 'mobile_app']::TEXT[]),
-    is_accessible       BOOLEAN       NOT NULL DEFAULT FALSE,
-    -- TRUE for lots behind a ramp/barrier: when it is down nobody can park,
-    -- so drivers can report the extra status 'closed' for these zones.
-    has_ramp            BOOLEAN       NOT NULL DEFAULT FALSE,
-    -- A free zone must not have a price; this keeps price statistics honest.
-    CONSTRAINT zones_free_has_no_price CHECK (type <> 'free' OR price_per_hour = 0)
-);
+CREATE TABLE zones ( -- one row per parking zone
+    id                  SERIAL PRIMARY KEY, -- automatic zone number
+    name                VARCHAR(120)  NOT NULL CHECK (char_length(btrim(name)) >= 2), -- zone name shown to users
+    lat                 NUMERIC(9,6)  NOT NULL CHECK (lat BETWEEN -90 AND 90), -- latitude, 6 decimals (about 10 cm)
+    lng                 NUMERIC(9,6)  NOT NULL CHECK (lng BETWEEN -180 AND 180), -- longitude, 6 decimals
+    type                VARCHAR(10)   NOT NULL CHECK (type IN ('free', 'paid', 'private')), -- kind of parking
+    price_per_hour      NUMERIC(6,2)  NOT NULL DEFAULT 0 CHECK (price_per_hour >= 0), -- price in KM per hour
+    time_limit_minutes  INTEGER       CHECK (time_limit_minutes IS NULL OR time_limit_minutes > 0), -- maximum stay; NULL = no limit
+    payment_methods     TEXT[]        NOT NULL DEFAULT '{}' -- list of accepted payment methods
+                        CHECK (payment_methods <@ ARRAY['cash', 'card', 'sms', 'ticket_machine', 'mobile_app']::TEXT[]), -- only known methods
+    is_accessible       BOOLEAN       NOT NULL DEFAULT FALSE, -- TRUE if the zone has spots for people with disabilities
+    accessible_spots    INTEGER, -- 2.1: how many accessible spots (NULL = not entered yet)
+    has_ramp            BOOLEAN       NOT NULL DEFAULT FALSE, -- TRUE if a ramp can close the lot (status 'closed' allowed)
+    CONSTRAINT zones_free_has_no_price CHECK (type <> 'free' OR price_per_hour = 0), -- a free zone must cost 0
+    CONSTRAINT zones_accessible_spots_valid CHECK ( -- 2.1: rule for accessible_spots
+        accessible_spots IS NULL -- either the number is not known
+        OR (is_accessible AND accessible_spots BETWEEN 1 AND 500) -- or the zone is accessible and the number is sensible
+    ) -- end of the accessible_spots rule
+); -- end of zones
 
-CREATE INDEX idx_zones_type       ON zones (type);
-CREATE INDEX idx_zones_accessible ON zones (is_accessible) WHERE is_accessible;
+CREATE INDEX idx_zones_type       ON zones (type); -- speeds up the "zone type" filter
+CREATE INDEX idx_zones_accessible ON zones (is_accessible) WHERE is_accessible; -- speeds up "accessible only"
 
 -- ---------------------------------------------------------------------
--- status_reports: "free / crowded / full / closed" reports, valid 30 minutes
+-- status_reports: "free / crowded / full / closed", valid 30 minutes
 -- ('closed' = ramp down; the API only accepts it for zones with has_ramp)
 -- ---------------------------------------------------------------------
-CREATE TABLE status_reports (
-    id          SERIAL PRIMARY KEY,
-    zone_id     INTEGER     NOT NULL REFERENCES zones (id) ON DELETE CASCADE,
-    user_id     INTEGER     NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-    status      VARCHAR(10) NOT NULL CHECK (status IN ('free', 'crowded', 'full', 'closed')),
-    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
-    expires_at  TIMESTAMPTZ NOT NULL DEFAULT (now() + INTERVAL '30 minutes'),
-    CONSTRAINT status_reports_expiry_after_creation CHECK (expires_at > created_at)
-);
+CREATE TABLE status_reports ( -- one row per report from a driver
+    id          SERIAL PRIMARY KEY, -- automatic report number
+    zone_id     INTEGER     NOT NULL REFERENCES zones (id) ON DELETE CASCADE, -- which zone; deleted together with the zone
+    user_id     INTEGER     NOT NULL REFERENCES users (id) ON DELETE CASCADE, -- who reported; deleted together with the user
+    status      VARCHAR(10) NOT NULL CHECK (status IN ('free', 'crowded', 'full', 'closed')), -- what the driver saw
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(), -- when it was reported
+    expires_at  TIMESTAMPTZ NOT NULL DEFAULT (now() + INTERVAL '30 minutes'), -- when it stops counting
+    CONSTRAINT status_reports_expiry_after_creation CHECK (expires_at > created_at) -- expiry must be after creation
+); -- end of status_reports
 
--- The hot query is "active reports for zone X": zone_id + expires_at.
-CREATE INDEX idx_status_reports_zone_expires ON status_reports (zone_id, expires_at);
-CREATE INDEX idx_status_reports_expires      ON status_reports (expires_at);
-CREATE INDEX idx_status_reports_user         ON status_reports (user_id);
-CREATE INDEX idx_status_reports_created      ON status_reports (created_at);
+CREATE INDEX idx_status_reports_zone_expires ON status_reports (zone_id, expires_at); -- "active reports for zone X" (the main query)
+CREATE INDEX idx_status_reports_expires      ON status_reports (expires_at); -- "all active reports"
+CREATE INDEX idx_status_reports_user         ON status_reports (user_id); -- "my reports" on the profile page
+CREATE INDEX idx_status_reports_created      ON status_reports (created_at); -- statistics by date
+CREATE INDEX idx_status_reports_zone_created ON status_reports (zone_id, created_at); -- 2.1: typical occupancy per zone
 
 -- ---------------------------------------------------------------------
 -- problem_reports: misuse of accessible spots, pricing/sign problems
 -- ---------------------------------------------------------------------
-CREATE TABLE problem_reports (
-    id           SERIAL PRIMARY KEY,
-    zone_id      INTEGER      NOT NULL REFERENCES zones (id) ON DELETE CASCADE,
-    user_id      INTEGER      NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-    category     VARCHAR(30)  NOT NULL CHECK (category IN (
+CREATE TABLE problem_reports ( -- one row per problem report
+    id           SERIAL PRIMARY KEY, -- automatic number
+    zone_id      INTEGER      NOT NULL REFERENCES zones (id) ON DELETE CASCADE, -- zone of the problem
+    user_id      INTEGER      NOT NULL REFERENCES users (id) ON DELETE CASCADE, -- who reported it
+    category     VARCHAR(30)  NOT NULL CHECK (category IN ( -- kind of problem, one of:
                      'accessible_misuse',   -- car without permit on an accessible spot
                      'accessible_blocked',  -- accessible spot blocked (bins, snow, works...)
-                     'broken_meter',
-                     'missing_sign',
-                     'overcharging',
-                     'unclear_pricing',
-                     'other')),
-    description  VARCHAR(1000) NOT NULL CHECK (char_length(btrim(description)) >= 5),
-    -- Only the relative path is stored (e.g. 'uploads/1a2b...jpg'), never the file itself.
-    photo_path   TEXT,
-    status       VARCHAR(12)  NOT NULL DEFAULT 'open'
-                 CHECK (status IN ('open', 'in_progress', 'resolved')),
-    created_at   TIMESTAMPTZ  NOT NULL DEFAULT now()
-);
+                     'broken_meter',        -- ticket machine or meter not working
+                     'missing_sign',        -- sign missing or unclear
+                     'overcharging',        -- charged more than the price
+                     'unclear_pricing',     -- price not clear
+                     'other')),             -- anything else
+    description  VARCHAR(1000) NOT NULL CHECK (char_length(btrim(description)) >= 5), -- what happened, 5-1000 characters
+    photo_path   TEXT, -- relative path of the optional photo, e.g. 'uploads/1a2b.jpg'
+    status       VARCHAR(12)  NOT NULL DEFAULT 'open' -- handling status
+                 CHECK (status IN ('open', 'in_progress', 'resolved')), -- only these three
+    created_at   TIMESTAMPTZ  NOT NULL DEFAULT now() -- when it was reported
+); -- end of problem_reports
 
-CREATE INDEX idx_problem_reports_zone    ON problem_reports (zone_id);
-CREATE INDEX idx_problem_reports_status  ON problem_reports (status);
-CREATE INDEX idx_problem_reports_created ON problem_reports (created_at);
-CREATE INDEX idx_problem_reports_user    ON problem_reports (user_id);
+CREATE INDEX idx_problem_reports_zone    ON problem_reports (zone_id); -- problems per zone
+CREATE INDEX idx_problem_reports_status  ON problem_reports (status); -- admin filter by status
+CREATE INDEX idx_problem_reports_created ON problem_reports (created_at); -- monthly export
+CREATE INDEX idx_problem_reports_user    ON problem_reports (user_id); -- "my problem reports"
 
 -- ---------------------------------------------------------------------
 -- leaving_notices: "I'm leaving now" - short-lived (5 minutes) hints
 -- ---------------------------------------------------------------------
-CREATE TABLE leaving_notices (
-    id          SERIAL PRIMARY KEY,
-    zone_id     INTEGER     NOT NULL REFERENCES zones (id) ON DELETE CASCADE,
-    user_id     INTEGER     NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
-    expires_at  TIMESTAMPTZ NOT NULL DEFAULT (now() + INTERVAL '5 minutes'),
-    CONSTRAINT leaving_notices_expiry_after_creation CHECK (expires_at > created_at)
-);
+CREATE TABLE leaving_notices ( -- one row per notice
+    id          SERIAL PRIMARY KEY, -- automatic number
+    zone_id     INTEGER     NOT NULL REFERENCES zones (id) ON DELETE CASCADE, -- zone being left
+    user_id     INTEGER     NOT NULL REFERENCES users (id) ON DELETE CASCADE, -- driver who is leaving
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(), -- when the notice was sent
+    expires_at  TIMESTAMPTZ NOT NULL DEFAULT (now() + INTERVAL '5 minutes'), -- when it disappears
+    CONSTRAINT leaving_notices_expiry_after_creation CHECK (expires_at > created_at) -- expiry after creation
+); -- end of leaving_notices
 
-CREATE INDEX idx_leaving_notices_zone_expires ON leaving_notices (zone_id, expires_at);
-CREATE INDEX idx_leaving_notices_expires      ON leaving_notices (expires_at);
+CREATE INDEX idx_leaving_notices_zone_expires ON leaving_notices (zone_id, expires_at); -- active notices per zone
+CREATE INDEX idx_leaving_notices_expires      ON leaving_notices (expires_at); -- all active notices
+
+-- ---------------------------------------------------------------------
+-- 2.1 ramp_schedules: weekly times when a ramp is planned to be down.
+-- While an entry applies, the zone is shown as 'closed' automatically.
+-- Weekday uses ISO numbers: 1 = Monday ... 7 = Sunday (Sarajevo time).
+-- A closure over midnight is entered as two rows (e.g. 22:00-24:00 and 00:00-06:00).
+-- ---------------------------------------------------------------------
+CREATE TABLE ramp_schedules ( -- one row per weekly closure period
+    id          SERIAL PRIMARY KEY, -- automatic number
+    zone_id     INTEGER      NOT NULL REFERENCES zones (id) ON DELETE CASCADE, -- zone with the ramp
+    weekday     SMALLINT     NOT NULL CHECK (weekday BETWEEN 1 AND 7), -- day of the week (1 = Monday)
+    starts_at   TIME         NOT NULL, -- local time the ramp goes down
+    ends_at     TIME         NOT NULL, -- local time the ramp goes up ('24:00' = midnight)
+    note        VARCHAR(120), -- optional reason, e.g. "Football match"
+    created_at  TIMESTAMPTZ  NOT NULL DEFAULT now(), -- when the entry was added
+    CONSTRAINT ramp_schedules_end_after_start CHECK (ends_at > starts_at) -- the period must not be empty or reversed
+); -- end of ramp_schedules
+
+CREATE INDEX idx_ramp_schedules_zone_day ON ramp_schedules (zone_id, weekday); -- "entries for zone X on day Y"
+
+-- ---------------------------------------------------------------------
+-- 2.1 alerts: announcements from the municipality/admin, e.g.
+-- "Match on Saturday - stadium parking closed". Shown on every page from
+-- 7 days before they start until they end. zone_id is optional.
+-- ---------------------------------------------------------------------
+CREATE TABLE alerts ( -- one row per announcement
+    id          SERIAL PRIMARY KEY, -- automatic number
+    message     VARCHAR(300) NOT NULL CHECK (char_length(btrim(message)) >= 3), -- the text shown to everyone
+    zone_id     INTEGER      REFERENCES zones (id) ON DELETE CASCADE, -- optional zone it is about
+    starts_at   TIMESTAMPTZ  NOT NULL, -- when the event starts
+    ends_at     TIMESTAMPTZ  NOT NULL, -- when the event ends (the alert disappears)
+    created_by  INTEGER      REFERENCES users (id) ON DELETE SET NULL, -- admin who wrote it (kept if the account is deleted)
+    created_at  TIMESTAMPTZ  NOT NULL DEFAULT now(), -- when the alert was written
+    CONSTRAINT alerts_end_after_start CHECK (ends_at > starts_at) -- the end must be after the start
+); -- end of alerts
+
+CREATE INDEX idx_alerts_ends ON alerts (ends_at); -- "alerts that have not ended yet"

@@ -1,17 +1,18 @@
 {
   "name": "imalmjesta",
-  "version": "2.0.0",
-  "description": "ImalMjesta 2.0 - community parking availability around the International University of Sarajevo (Ilidža). React frontend + Express/PostgreSQL API.",
+  "version": "2.1.0",
+  "description": "ImalMjesta 2.1 - community parking availability around the International University of Sarajevo (Ilidža). React frontend + Express/PostgreSQL API, with live updates, favourites, a parking timer, typical occupancy, ramp schedules and announcements.",
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "concurrently --names api,web --prefix-colors blue,magenta \"node --watch server/app.js\" \"vite\"",
+    "dev": "concurrently --names api,web --prefix-colors blue,magenta \"node --watch server/server.js\" \"vite\"",
     "build": "vite build",
-    "start": "node server/app.js",
-    "db:reset": "node scripts/db-reset.js"
+    "start": "node server/server.js",
+    "db:reset": "node scripts/db-reset.js",
+    "test": "node --test \"tests/**/*.test.js\""
   },
   "engines": {
-    "node": ">=20.19"
+    "node": ">=22.12"
   },
   "license": "MIT",
   "dependencies": {

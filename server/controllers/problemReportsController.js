@@ -1,111 +1,116 @@
 /**
- * Problem reports: accessible-spot misuse, broken meters, missing signs,
- * overcharging... Created by drivers, handled by the admin/municipality.
+ * problemReportsController.js - problem reports: accessible-spot misuse,
+ * broken meters, missing signs, overcharging ... Created by drivers,
+ * handled by the admin/municipality.
  */
-import { query } from '../db.js';
-import { validate, idParam } from '../utils/validate.js';
-import { notFound, tooMany } from '../utils/httpError.js';
-import { removeUpload } from '../middleware/upload.js';
+import { query } from '../db.js'; // database helper
+import { validate, idParam } from '../utils/validate.js'; // input validation
+import { notFound, tooMany } from '../utils/httpError.js'; // 404 and 429 errors
+import { removeUpload } from '../middleware/upload.js'; // deletes an uploaded photo
 
-export const PROBLEM_CATEGORIES = [
-  'accessible_misuse',
-  'accessible_blocked',
-  'broken_meter',
-  'missing_sign',
-  'overcharging',
-  'unclear_pricing',
-  'other',
-];
-export const PROBLEM_STATUSES = ['open', 'in_progress', 'resolved'];
-const MAX_REPORTS_PER_HOUR = 10;
+export const PROBLEM_CATEGORIES = [ // allowed categories (same as the database rule)
+  'accessible_misuse', // car without permit on an accessible spot
+  'accessible_blocked', // accessible spot blocked
+  'broken_meter', // ticket machine / meter broken
+  'missing_sign', // sign missing or unclear
+  'overcharging', // charged too much
+  'unclear_pricing', // price not clear
+  'other', // anything else
+]; // end of PROBLEM_CATEGORIES
+export const PROBLEM_STATUSES = ['open', 'in_progress', 'resolved']; // allowed handling statuses
+const MAX_REPORTS_PER_HOUR = 10; // spam protection per user
 
-function toProblem(row, { includeReporter = false } = {}) {
-  return {
-    id: row.id,
-    zoneId: row.zone_id,
-    zoneName: row.zone_name,
-    category: row.category,
-    description: row.description,
-    // Served by Express under /uploads (logged-in users only).
-    photoUrl: row.photo_path ? `/${row.photo_path}` : null,
-    status: row.status,
-    createdAt: row.created_at,
-    ...(includeReporter && { reporterName: row.reporter_name, reporterEmail: row.reporter_email }),
-  };
-}
+/**
+ * Convert a database row to the API shape.
+ * @param {object} row a problem_reports row (with zone_name, maybe reporter fields)
+ * @param {{includeReporter?: boolean}} [options] add reporter name and e-mail (admin only)
+ * @returns {object} the problem report
+ */
+function toProblem(row, { includeReporter = false } = {}) { // used by every function below
+  return { // build the object
+    id: row.id, // number
+    zoneId: row.zone_id, // zone
+    zoneName: row.zone_name, // zone name
+    category: row.category, // category key
+    description: row.description, // the user's text
+    photoUrl: row.photo_path ? `/${row.photo_path}` : null, // served under /uploads (logged-in users only)
+    status: row.status, // open / in_progress / resolved
+    createdAt: row.created_at, // when
+    ...(includeReporter && { reporterName: row.reporter_name, reporterEmail: row.reporter_email }), // only for the admin list
+  }; // end of the object
+} // end of toProblem
 
-/** POST /api/problem-reports  (multipart: zoneId, category, description, photo?) */
-export async function createProblemReport(req, res) {
-  try {
-    const data = validate(req.body, {
-      zoneId: { type: 'int', required: true, min: 1, max: 2147483647 },
-      category: { type: 'enum', required: true, values: PROBLEM_CATEGORIES },
-      description: { type: 'string', required: true, min: 5, max: 1000 },
-    });
+/** POST /api/problem-reports (multipart: zoneId, category, description, photo?) */
+export async function createProblemReport(req, res) { // logged-in users
+  try { // if anything fails, the uploaded photo must be deleted
+    const data = validate(req.body, { // check the form fields
+      zoneId: { type: 'int', required: true, min: 1, max: 2147483647 }, // which zone
+      category: { type: 'enum', required: true, values: PROBLEM_CATEGORIES }, // what kind of problem
+      description: { type: 'string', required: true, min: 5, max: 1000 }, // what happened
+    }); // end of validate
 
-    const zone = await query('SELECT id FROM zones WHERE id = $1', [data.zoneId]);
-    if (zone.rowCount === 0) throw notFound('Zone not found.');
+    const zone = await query('SELECT id FROM zones WHERE id = $1', [data.zoneId]); // does the zone exist?
+    if (zone.rowCount === 0) throw notFound('Zone not found.'); // no: 404
 
-    const recent = await query(
-      `SELECT COUNT(*)::INT AS n FROM problem_reports
-       WHERE user_id = $1 AND created_at > now() - INTERVAL '1 hour'`,
-      [req.user.id],
-    );
-    if (recent.rows[0].n >= MAX_REPORTS_PER_HOUR) {
-      throw tooMany('TOO_MANY_REQUESTS', 'Too many problem reports in the last hour.');
-    }
+    const recent = await query( // how many reports did this user send in the last hour?
+      `SELECT COUNT(*)::INT AS n FROM problem_reports -- count
+       WHERE user_id = $1 AND created_at > now() - INTERVAL '1 hour'`, // this user, last hour
+      [req.user.id], // $1
+    ); // end of query
+    if (recent.rows[0].n >= MAX_REPORTS_PER_HOUR) { // limit reached
+      throw tooMany('TOO_MANY_REQUESTS', 'Too many problem reports in the last hour.'); // 429
+    } // end of the limit check
 
-    const photoPath = req.file ? `uploads/${req.file.filename}` : null;
-    const { rows } = await query(
-      `INSERT INTO problem_reports (zone_id, user_id, category, description, photo_path)
-       VALUES ($1, $2, $3, $4, $5)
-       RETURNING id, zone_id, category, description, photo_path, status, created_at`,
-      [data.zoneId, req.user.id, data.category, data.description, photoPath],
-    );
-    res.status(201).json({ report: toProblem(rows[0]) });
-  } catch (err) {
-    // Never keep an orphaned photo if the report was not saved.
-    await removeUpload(req.file);
-    throw err;
-  }
-}
+    const photoPath = req.file ? `uploads/${req.file.filename}` : null; // relative path of the photo, if any
+    const { rows } = await query( // save the report
+      `INSERT INTO problem_reports (zone_id, user_id, category, description, photo_path) -- columns
+       VALUES ($1, $2, $3, $4, $5) -- values
+       RETURNING id, zone_id, category, description, photo_path, status, created_at`, // give back the saved row
+      [data.zoneId, req.user.id, data.category, data.description, photoPath], // the values
+    ); // end of query
+    res.status(201).json({ report: toProblem(rows[0]) }); // 201 Created
+  } catch (err) { // something failed
+    await removeUpload(req.file); // never keep an orphaned photo
+    throw err; // pass the error on
+  } // end of try/catch
+} // end of createProblemReport
 
-/** GET /api/problem-reports/mine */
-export async function listMine(req, res) {
-  const { rows } = await query(
-    `SELECT p.*, z.name AS zone_name
-     FROM problem_reports p JOIN zones z ON z.id = p.zone_id
-     WHERE p.user_id = $1
-     ORDER BY p.created_at DESC`,
-    [req.user.id],
-  );
-  res.json({ reports: rows.map((r) => toProblem(r)) });
-}
+/** GET /api/problem-reports/mine - the logged-in user's own reports. */
+export async function listMine(req, res) { // logged-in users
+  const { rows } = await query( // own reports with the zone name
+    `SELECT p.*, z.name AS zone_name -- all report columns + zone name
+     FROM problem_reports p JOIN zones z ON z.id = p.zone_id -- join the zone
+     WHERE p.user_id = $1 -- only this user
+     ORDER BY p.created_at DESC`, // newest first
+    [req.user.id], // $1
+  ); // end of query
+  res.json({ reports: rows.map((r) => toProblem(r)) }); // send them
+} // end of listMine
 
-/** GET /api/problem-reports?status=open  (admin) */
-export async function listAll(req, res) {
-  const q = validate(req.query, { status: { type: 'enum', values: PROBLEM_STATUSES } });
-  const { rows } = await query(
-    `SELECT p.*, z.name AS zone_name, u.name AS reporter_name, u.email AS reporter_email
-     FROM problem_reports p
-     JOIN zones z ON z.id = p.zone_id
-     JOIN users u ON u.id = p.user_id
-     WHERE ($1::TEXT IS NULL OR p.status = $1)
-     ORDER BY (p.status = 'resolved'), p.created_at DESC`,
-    [q.status],
-  );
-  res.json({ reports: rows.map((r) => toProblem(r, { includeReporter: true })) });
-}
+/** GET /api/problem-reports?status=open (admin) - all reports, with the reporter. */
+export async function listAll(req, res) { // admin only
+  const q = validate(req.query, { status: { type: 'enum', values: PROBLEM_STATUSES } }); // optional status filter
+  const { rows } = await query( // all reports with zone and reporter
+    `SELECT p.*, z.name AS zone_name, u.name AS reporter_name, u.email AS reporter_email -- fields
+     FROM problem_reports p -- reports
+     JOIN zones z ON z.id = p.zone_id -- + zone
+     JOIN users u ON u.id = p.user_id -- + reporter
+     WHERE ($1::TEXT IS NULL OR p.status = $1) -- no filter, or the chosen status
+     ORDER BY (p.status = 'resolved'), p.created_at DESC`, // unresolved first, then newest first
+    [q.status], // $1 (may be null)
+  ); // end of query
+  res.json({ reports: rows.map((r) => toProblem(r, { includeReporter: true })) }); // send them with reporter details
+} // end of listAll
 
-/** PATCH /api/problem-reports/:id  { status }  (admin) */
-export async function updateStatus(req, res) {
-  const id = idParam(req.params.id);
-  const data = validate(req.body, { status: { type: 'enum', required: true, values: PROBLEM_STATUSES } });
-  const { rows } = await query(
-    `UPDATE problem_reports SET status = $1 WHERE id = $2
-     RETURNING id, zone_id, category, description, photo_path, status, created_at`,
-    [data.status, id],
-  );
-  if (!rows[0]) throw notFound('Problem report not found.');
-  res.json({ report: toProblem(rows[0]) });
-}
+/** PATCH /api/problem-reports/:id { status } (admin) */
+export async function updateStatus(req, res) { // admin only
+  const id = idParam(req.params.id); // which report
+  const data = validate(req.body, { status: { type: 'enum', required: true, values: PROBLEM_STATUSES } }); // the new status
+  const { rows } = await query( // change it
+    `UPDATE problem_reports SET status = $1 WHERE id = $2 -- set the new status
+     RETURNING id, zone_id, category, description, photo_path, status, created_at`, // give back the updated row
+    [data.status, id], // $1, $2
+  ); // end of query
+  if (!rows[0]) throw notFound('Problem report not found.'); // no such report
+  res.json({ report: toProblem(rows[0]) }); // send it
+} // end of updateStatus

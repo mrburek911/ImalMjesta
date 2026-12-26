@@ -1,0 +1,466 @@
+/**
+ * en.js - all English text of the app.
+ *
+ * In 2.0 this was en.json. JSON cannot contain comments, so 2.1 uses a
+ * JavaScript file instead (same keys, same structure). bs.js has exactly
+ * the same keys in Bosnian. {name} parts are filled in by t(key, { name }).
+ */
+const en = { // the English dictionary
+  app: { // general texts
+    name: 'ImalMjesta', // the app's name
+    tagline: 'Find parking around IUS - shared by drivers, in real time', // short slogan
+    skipToContent: 'Skip to main content', // link for keyboard users that jumps over the menu
+    loading: 'Loading…', // shown while data loads
+    footer: 'ImalMjesta v2.1 · student project · map data © OpenStreetMap contributors', // footer line
+  }, // end of app
+  nav: { // navigation menu
+    label: 'Main navigation', // name of the menu for screen readers
+    menu: 'Menu', // mobile menu button
+    map: 'Map', // link to the map
+    report: 'Report a problem', // link to the problem form
+    stats: 'Statistics', // link to statistics
+    about: 'About', // link to the about page
+    admin: 'Admin', // link to the admin panel
+    profile: 'Profile', // link to the profile
+    login: 'Log in', // link to log in
+    register: 'Register', // link to register
+    logout: 'Log out', // log out button
+    language: 'Language', // label of the language switch
+    display: 'Display', // 2.1: button that opens the display settings
+  }, // end of nav
+  settings: { // 2.1: display settings (theme and text size)
+    title: 'Display settings', // heading of the settings box
+    theme: 'Theme', // label of the theme select
+    themeSystem: 'Same as my device', // follow the operating system's light/dark mode
+    themeLight: 'Light', // always light
+    themeDark: 'Dark', // always dark
+    textSize: 'Text size', // label of the text size select
+    textNormal: 'Normal', // normal text
+    textLarge: 'Large', // bigger text
+    savedHint: 'Saved in this browser only.', // explains where the choice is kept
+  }, // end of settings
+  status: { // zone statuses
+    free: 'Free', // spots available
+    crowded: 'Crowded', // few spots left
+    full: 'Full', // no spots
+    closed: 'Closed (ramp down)', // the ramp blocks the lot
+    unknown: 'Unknown', // no recent reports
+  }, // end of status
+  zoneType: { // kinds of parking
+    free: 'Free parking', // no fee
+    paid: 'Paid parking', // fee per hour
+    private: 'Private parking', // privately run
+  }, // end of zoneType
+  payment: { // payment methods
+    cash: 'Cash', // coins and notes
+    card: 'Card', // bank card
+    sms: 'SMS', // pay by text message
+    ticket_machine: 'Ticket machine', // machine on site
+    mobile_app: 'Mobile app', // pay in an app
+    none: 'No payment needed', // free zones
+  }, // end of payment
+  time: { // time texts
+    justNow: 'just now', // less than a minute ago
+    minutesAgo: '{n} min ago', // e.g. "5 min ago"
+    hoursAgo: '{n} h ago', // e.g. "2 h ago"
+    dayAgo: '1 day ago', // exactly one day
+    daysAgo: '{n} days ago', // several days
+    noLimit: 'No time limit', // zone without a limit
+    limitMinutes: '{n} min', // e.g. "45 min"
+    limitHours: '{n} h', // e.g. "2 h"
+    never: 'no reports yet', // no report at all
+  }, // end of time
+  price: { // prices
+    perHour: '{price} KM / hour', // e.g. "1.00 KM / hour"
+    free: 'Free', // no fee
+  }, // end of price
+  distance: { // 2.1: distances
+    meters: '{n} m', // e.g. "350 m"
+    km: '{n} km', // e.g. "1.2 km"
+  }, // end of distance
+  trust: { // trust level names
+    new: 'New', // 0-9 points
+    reliable: 'Reliable', // 10-29 points
+    trusted: 'Trusted', // 30+ points
+  }, // end of trust
+  map: { // map page
+    title: 'Parking map', // page heading
+    intro: 'Live parking situation around the International University of Sarajevo. Reports from drivers expire after 30 minutes.', // text under the heading
+    mapLabel: 'Map of parking zones', // name of the map region for screen readers
+    filters: 'Filters', // hidden heading of the filter box
+    filterType: 'Zone type', // label of the type checkboxes
+    filterAccessible: 'Accessible spots only', // accessible filter
+    filterFavorites: 'Only my favourites', // 2.1: favourites filter
+    filterMaxPrice: 'Maximum price per hour', // price filter
+    anyPrice: 'Any price', // no price limit
+    applyFilters: 'Apply filters', // (kept for compatibility)
+    resetFilters: 'Reset', // reset button
+    legend: 'Legend', // legend title
+    zoneList: 'All zones', // heading of the zone list
+    zoneListHint: 'Select a zone to see details. Your favourites (★) are listed first.', // hint under the heading
+    accessibleList: 'Accessible parking spots', // heading of the accessible list
+    accessibleHint: 'Zones with spots reserved for people with disabilities. Please report misuse.', // hint
+    noZones: 'No zones match these filters.', // empty list
+    noAccessible: 'No accessible zones match these filters.', // empty accessible list
+    results: '{n} zones shown', // number of zones shown
+    lastRefresh: 'Updated {time}', // time of the last update
+    refresh: 'Refresh now', // manual refresh button
+    nearMe: 'Show notices near me', // "near me" button
+    nearMeOn: 'Showing notices within 1 km of you', // confirmation
+    nearMeOff: 'Show all notices', // button when "near me" is on
+    locationDenied: 'Your location is not available. Showing all notices.', // location error
+    youAreHere: 'You are here', // tooltip of the user's position
+  }, // end of map
+  live: { // 2.1: live update indicator
+    on: 'Live updates on', // connected to the live stream
+    off: 'Refreshes every 30 seconds', // not connected: normal refresh
+  }, // end of live
+  bestSpot: { // 2.1: "best spot now"
+    title: 'Best spot now', // heading of the box
+    button: 'Find the best spot now', // the button
+    searching: 'Finding your location…', // while waiting for the location
+    result: 'Best spot: {zone} - {status}, {distance} from you.', // result with the user's location
+    resultFromIus: 'Best spot: {zone} - {status}, {distance} from the university (your location is not available).', // result without location
+    none: 'No zone shown on the map is reported free or crowded right now. Try again soon or check zones marked "Unknown".', // nothing found
+    rule: 'Free zones come first, then crowded ones; among them the nearest wins. Your location stays in your browser.', // how it decides
+  }, // end of bestSpot
+  favorites: { // 2.1: favourite zones
+    add: 'Add {name} to favourites', // star button (not a favourite yet)
+    remove: 'Remove {name} from favourites', // star button (already a favourite)
+    added: '{name} added to favourites.', // confirmation
+    removed: '{name} removed from favourites.', // confirmation
+    none: 'No favourites match. Use the ☆ button next to a zone to add one.', // empty list with the filter on
+    hint: 'Favourites are saved in this browser only.', // where they are kept
+    legend: 'Favourite', // 2.1: legend entry for the star on markers
+  }, // end of favorites
+  navigate: { // 2.1: directions
+    title: 'Directions', // label of the links
+    google: 'Google Maps', // link text
+    apple: 'Apple Maps', // link text
+    newTab: '(opens in a new tab)', // hidden hint for screen readers
+  }, // end of navigate
+  timer: { // 2.1: parking timer
+    title: 'Parking timer', // heading
+    duration: 'How long will you park?', // label of the duration select
+    start: 'Start timer', // start button
+    stop: 'Stop timer', // stop button
+    running: 'Parked at {zone}', // banner text
+    left: '{time} left', // countdown, e.g. "42:10 left"
+    ended: 'Time is up at {zone}!', // when the time has run out
+    warning: 'Only {n} minutes left at {zone}.', // reminder before the end
+    started: 'Timer started. You will get a reminder 10 minutes before the end.', // confirmation
+    stopped: 'Timer stopped.', // confirmation
+    note: 'Works while this page is open in your browser. Saved in this browser only.', // limitation
+    replaces: 'Starting a new timer replaces the one at {zone}.', // warning when another timer runs
+    showZone: 'Show zone', // link in the banner
+    notificationTitle: 'ImalMjesta parking timer', // title of the browser notification
+  }, // end of timer
+  typical: { // 2.1: typical occupancy
+    title: 'Typical occupancy', // heading
+    now: 'Usually at {hour} on {day}s:', // e.g. "Usually at 08:00 on Mondays:"
+    basedOn: '{n} reports in the last {weeks} weeks', // how much data
+    noData: 'Not enough past reports for this hour yet.', // too little data
+    day: 'Day', // label of the weekday select
+    today: '{day} (today)', // marks today in the select
+    intro: 'Based on reports from the last {weeks} weeks. Hours with fewer than {min} reports are left out.', // explanation
+    hour: 'Hour', // table column
+    usual: 'Usually', // table column
+    reports: 'Reports', // table column
+    empty: 'Not enough data for this day yet.', // no hour has enough data
+    caption: 'Typical occupancy on {day}', // table caption
+  }, // end of typical
+  schedule: { // 2.1: ramp schedule (public)
+    title: 'Planned ramp closures', // heading
+    closedNow: 'Closed by schedule until {time}.', // shown while a closure applies
+    none: 'No planned closures.', // empty list
+    entry: '{day}, {start}–{end}', // e.g. "Sunday, 14:00–18:00"
+  }, // end of schedule
+  alerts: { // 2.1: announcements banner
+    region: 'Announcements', // name of the banner region
+    dismiss: 'Hide this announcement', // close button
+    now: 'Now', // active now
+    upcoming: 'Upcoming', // starts later
+    period: '{start} – {end}', // time range
+    zone: 'Zone: {zone}', // linked zone
+  }, // end of alerts
+  leaving: { // "leaving now"
+    title: 'Spots being freed now', // heading of the list
+    notice: 'Someone is leaving {zone} - {time}', // one notice
+    distance: '{m} m away', // distance of a notice
+    none: 'No one is leaving a spot right now.', // empty list
+    button: "I'm leaving now", // button
+    sent: 'Thanks! Others will see for 5 minutes that a spot is being freed.', // confirmation
+    badge: '{n} leaving', // count in the panel
+  }, // end of leaving
+  panel: { // zone details panel
+    close: 'Close details', // close button
+    status: 'Current status', // label
+    price: 'Price', // label
+    timeLimit: 'Time limit', // label
+    payment: 'Payment', // label
+    reports: 'Active reports', // label
+    lastUpdated: 'Last updated', // label
+    accessible: 'Has accessible spots', // tag text
+    accessibleSpots: 'Accessible spots', // 2.1: label of the spot count
+    notEntered: 'Not entered yet', // 2.1: when the count is unknown
+    ramp: 'This parking has a ramp. When the ramp is down, nobody can park here - report it as "Closed".', // ramp explanation
+    reportStatus: 'How is parking here right now?', // legend of the report buttons
+    loginToReport: 'Log in to report the parking situation.', // for guests
+    reportSent: 'Thank you! Your report is active for 30 minutes.', // confirmation
+    details: 'Zone details', // link to the zone page
+    reportProblem: 'Report a problem here', // link to the problem form
+    openProblems: 'Open problems', // label
+  }, // end of panel
+  zone: { // zone page
+    title: 'Zone details', // heading when the name is unknown
+    notFound: 'This zone does not exist.', // 404 text
+    backToMap: 'Back to the map', // link
+    activeReports: 'Active reports (last 30 minutes)', // heading
+    noReports: 'No active reports. The status is unknown.', // empty list
+    reportedBy: 'Reporter trust level: {level}', // per report
+    expiresIn: 'expires in {n} min', // per report
+    info: 'Information', // heading
+    howStatus: 'The status is calculated from active reports. Reports from users with higher trust count more, and newer reports count more than older ones; if there is a tie, the newest report wins. A planned ramp closure always shows as "Closed".', // explanation
+  }, // end of zone
+  report: { // problem report form
+    title: 'Report a problem', // heading
+    intro: 'Help make parking fairer and more accessible. Reports go to the municipality.', // text under the heading
+    zone: 'Zone', // label
+    chooseZone: 'Choose a zone', // empty option
+    category: 'What is the problem?', // label
+    accessibleGroup: 'Accessible parking', // option group
+    priceGroup: 'Prices and signs', // option group
+    otherGroup: 'Other', // option group
+    description: 'Description', // label
+    descriptionHint: 'What happened, and when? 5 to 1000 characters. Please do not include personal data.', // hint
+    photo: 'Photo (optional)', // label
+    photoHint: 'JPEG, PNG or WebP, max 3 MB.', // hint
+    submit: 'Send report', // button
+    success: 'Thank you! Your report was sent to the municipality.', // confirmation
+    loginRequired: 'You need to log in to report a problem.', // for guests
+    another: 'Send another report', // button after success
+  }, // end of report
+  category: { // problem categories
+    accessible_misuse: 'Accessible spot used without permit', // category
+    accessible_blocked: 'Accessible spot blocked', // category
+    broken_meter: 'Broken ticket machine / meter', // category
+    missing_sign: 'Missing or unclear sign', // category
+    overcharging: 'Overcharging', // category
+    unclear_pricing: 'Unclear pricing', // category
+    other: 'Other problem', // category
+  }, // end of category
+  problemStatus: { // problem handling statuses
+    open: 'Open', // not handled yet
+    in_progress: 'In progress', // being handled
+    resolved: 'Resolved', // done
+  }, // end of problemStatus
+  profile: { // profile page
+    title: 'My profile', // heading
+    loginRequired: 'Log in to see your profile.', // for guests
+    memberSince: 'Member since {date}', // registration date
+    trust: 'Trust', // heading
+    trustPoints: '{n} trust points', // points
+    trustNext: '{n} more points to reach "{level}"', // progress
+    trustMax: 'You have reached the highest trust level.', // at the top
+    trustExplain: 'You get +1 point when a later report from another driver agrees with yours, and −1 when it says the opposite (free vs full). Trusted reports count more on the map.', // explanation
+    role: 'Role', // label
+    roleDriver: 'Driver', // role name
+    roleAdmin: 'Municipality / admin', // role name
+    myStatusReports: 'My recent status reports', // heading
+    myProblemReports: 'My problem reports', // heading
+    noStatusReports: 'You have not reported any parking status yet.', // empty list
+    noProblemReports: 'You have not reported any problems yet.', // empty list
+    active: 'active', // report still counts
+    expired: 'expired', // report no longer counts
+  }, // end of profile
+  stats: { // statistics page
+    title: 'Statistics', // heading
+    intro: 'Based on reports from the last 30 days. Open data for the municipality and everyone.', // text
+    busiestHours: 'Busiest hours', // chart title
+    busiestHoursDesc: 'Number of reports per hour of the day, by status.', // chart description
+    avgPrice: 'Average price by zone type', // chart title
+    avgPriceDesc: 'Average price per hour in KM. Free zones are always 0.', // chart description
+    hotspots: 'Most reported problem locations', // chart title
+    hotspotsDesc: 'Zones with the most problem reports (all time).', // chart description
+    impact: 'Estimated impact', // heading
+    impactDesc: 'How much circling, fuel and CO₂ the community saved by sharing free spots.', // description
+    freeReports: '"Free" reports', // tile label
+    minutesSaved: 'Minutes of circling saved', // tile label
+    fuelSaved: 'Litres of fuel saved', // tile label
+    co2Saved: 'kg of CO₂ avoided', // tile label
+    assumptions: 'Assumptions: each "free" report saves about {min} minutes of searching; a car burns about {fuel} L of fuel per minute while circling; 1 L of fuel produces about {co2} kg CO₂. These are estimates, not measurements.', // explanation
+    hour: 'Hour', // table column
+    reports: 'Reports', // axis title
+    priceKm: 'KM / hour', // axis title
+    problems: 'Problem reports', // label
+    noData: 'Not enough data yet.', // empty chart
+    tableView: 'Show data as a table', // expandable table
+    zone: 'Zone', // table column
+    type: 'Type', // table column
+  }, // end of stats
+  admin: { // admin panel
+    title: 'Admin panel', // heading
+    forbidden: 'This page is only for the municipality / admin.', // for non-admins
+    zones: 'Zones', // section heading
+    addZone: 'Add zone', // form heading
+    editZone: 'Edit zone', // form heading
+    name: 'Name', // label
+    lat: 'Latitude', // label
+    lng: 'Longitude', // label
+    type: 'Type', // label
+    pricePerHour: 'Price per hour (KM)', // label
+    timeLimit: 'Time limit (minutes, empty = none)', // label
+    paymentMethods: 'Payment methods', // label
+    isAccessible: 'Has accessible spots', // checkbox
+    accessibleSpots: 'Number of accessible spots (empty = not known)', // 2.1: label
+    accessibleSpotsHint: 'Only used when "Has accessible spots" is ticked.', // 2.1: hint
+    hasRamp: 'Has a ramp (can be closed)', // checkbox
+    save: 'Save zone', // button
+    cancel: 'Cancel', // button
+    edit: 'Edit', // button
+    delete: 'Delete', // button
+    confirmDelete: 'Delete zone "{name}"? All its reports will be deleted too.', // confirmation dialog
+    saved: 'Zone saved.', // confirmation
+    deleted: 'Zone deleted.', // confirmation
+    pickOnMap: 'Tip: click on the map to fill in the coordinates.', // hint
+    problems: 'Problem reports', // section heading
+    filterStatus: 'Show', // label of the filter
+    all: 'All', // filter option
+    date: 'Date', // column
+    zone: 'Zone', // column
+    category: 'Category', // column
+    description: 'Description', // column
+    photo: 'Photo', // column
+    viewPhoto: 'View photo', // link
+    reporter: 'Reporter', // column
+    status: 'Status', // column
+    statusUpdated: 'Status updated.', // confirmation
+    noProblems: 'No problem reports.', // empty table
+    export: 'Monthly municipality report', // section heading
+    exportDesc: 'Download a CSV file (opens in Excel / LibreOffice).', // description
+    month: 'Month', // label
+    exportProblems: 'Download problem reports (CSV)', // button
+    exportZones: 'Download zone statistics (CSV)', // button
+    actions: 'Actions', // column
+    rampSchedule: 'Ramp schedule', // 2.1: section heading
+    scheduleHint: 'Weekly times when a ramp is down (Sarajevo time). While a closure applies, the zone is shown as "Closed" automatically.', // 2.1: explanation
+    overnightHint: 'A closure over midnight needs two entries, e.g. 22:00–24:00 and 00:00–06:00.', // 2.1: hint
+    rampZone: 'Zone with a ramp', // 2.1: label
+    noRampZones: 'No zone has a ramp yet. Tick "Has a ramp" on a zone first.', // 2.1: empty state
+    weekday: 'Day', // 2.1: label
+    startsAt: 'From', // 2.1: label
+    endsAt: 'Until (24:00 = midnight)', // 2.1: label
+    note: 'Note (optional)', // 2.1: label
+    addEntry: 'Add closure', // 2.1: button
+    entryAdded: 'Closure added.', // 2.1: confirmation
+    entryDeleted: 'Closure deleted.', // 2.1: confirmation
+    noEntries: 'No planned closures for this zone.', // 2.1: empty list
+    deleteEntry: 'Delete closure {entry}', // 2.1: accessible button name
+    confirmDeleteEntry: 'Delete the closure {entry}?', // 2.1: confirmation dialog
+    alerts: 'Announcements', // 2.1: section heading
+    alertHint: 'Shown on every page from 7 days before the start until the end. Write it in the language(s) you want people to read.', // 2.1: explanation
+    alertMessage: 'Message', // 2.1: label
+    alertZone: 'Zone (optional)', // 2.1: label
+    noZone: 'No specific zone', // 2.1: option
+    alertStart: 'Starts', // 2.1: label
+    alertEnd: 'Ends', // 2.1: label
+    addAlert: 'Publish announcement', // 2.1: button
+    alertAdded: 'Announcement published.', // 2.1: confirmation
+    alertDeleted: 'Announcement deleted.', // 2.1: confirmation
+    noAlerts: 'No announcements.', // 2.1: empty table
+    alertPeriod: 'Period', // 2.1: column
+    alertState: 'State', // 2.1: column
+    stateActive: 'Active now', // 2.1: state
+    stateUpcoming: 'Upcoming', // 2.1: state
+    stateEnded: 'Ended', // 2.1: state
+    deleteAlert: 'Delete announcement: {message}', // 2.1: accessible button name
+    confirmDeleteAlert: 'Delete this announcement?', // 2.1: confirmation dialog
+  }, // end of admin
+  auth: { // login / register
+    loginTitle: 'Log in', // heading
+    registerTitle: 'Create an account', // heading
+    name: 'Name', // label
+    email: 'E-mail', // label
+    password: 'Password', // label
+    passwordHint: 'At least 8 characters.', // hint
+    loginButton: 'Log in', // button
+    registerButton: 'Create account', // button
+    noAccount: 'No account yet?', // text before the register link
+    haveAccount: 'Already have an account?', // text before the login link
+    demoHint: 'Demo: amra@example.com / Demo1234!', // demo credentials
+  }, // end of auth
+  about: { // about page
+    title: 'About ImalMjesta', // heading
+    lead: 'ImalMjesta ("Is there a spot?") helps drivers find parking around the International University of Sarajevo, using information shared by other drivers.', // intro
+    whyTitle: 'Why it matters', // heading
+    why1: 'Less circling: when you know where there is a free spot, you drive straight there.', // reason
+    why2: 'Less fuel and CO₂: every minute of searching burns fuel and pollutes the air around the campus and in the neighbourhood.', // reason
+    why3: 'Fairer prices: prices, time limits and payment methods are visible before you park, and anyone can report overcharging or unclear signs.', // reason
+    why4: 'Better accessibility: spots for people with disabilities are shown separately, and misuse can be reported to the municipality.', // reason
+    howTitle: 'How it works', // heading
+    how1: 'Drivers report if a zone is free, crowded or full. Each report counts for 30 minutes, then it expires.', // step
+    how2: 'If several people report, the app combines their reports. Reports from drivers who are often right count more, and fresh reports count more than older ones.', // step
+    how3: 'When you leave a spot, press "I\'m leaving now" so people nearby know a spot is about to be free.', // step
+    how4: 'The municipality sees statistics and problem reports, plans ramp closures, publishes announcements and can download a monthly report.', // step
+    noAccountTitle: 'Useful without an account', // 2.1: heading
+    noAccount1: 'Live map with instant updates, directions, "Best spot now" and the typical occupancy for every hour.', // 2.1: list item
+    noAccount2: 'Favourites and a parking timer with a reminder - saved only in your browser.', // 2.1: list item
+    noAccount3: 'Dark mode and larger text in the "Display" menu.', // 2.1: list item
+    trustTitle: 'Trust points', // heading
+    trustText: 'You get a point when another driver later confirms your report, and lose one when they report the opposite. This keeps information honest without anyone checking manually.', // text
+    privacyTitle: 'Your data', // heading
+    privacyText: 'Other users never see your name next to your reports - only your trust level. Photos can only be viewed by logged-in users and the municipality. Favourites, the timer and display settings never leave your browser.', // text
+    limitsTitle: 'Limits', // heading
+    limitsText: 'The information comes from people, so it can be wrong or out of date. Always follow the signs on the street.', // text
+  }, // end of about
+  form: { // field error reasons (keys match the API's reasons)
+    required: 'This field is required.', // empty required field
+    too_short: 'This is too short.', // text too short
+    too_long: 'This is too long.', // text too long
+    invalid_email: 'Please enter a valid e-mail address.', // bad e-mail
+    not_a_number: 'Please enter a number.', // not a number
+    not_an_integer: 'Please enter a whole number.', // decimals not allowed
+    too_small: 'This value is too small.', // below the minimum
+    too_large: 'This value is too large.', // above the maximum
+    invalid_choice: 'Please choose a valid option.', // not in the list
+    invalid: 'This value is not valid.', // generic
+    free_zone_has_price: 'A free zone cannot have a price.', // price on a free zone
+    closed_not_allowed: 'Only parkings with a ramp can be reported as closed.', // closed without a ramp
+    invalid_time: 'Please enter a time like 14:00.', // 2.1: bad time
+    invalid_date: 'Please enter a valid date and time.', // 2.1: bad date
+    end_before_start: 'The end must be after the start.', // 2.1: reversed period
+    in_the_past: 'The end is already in the past.', // 2.1: period already over
+    too_long_period: 'An announcement can last at most 90 days.', // 2.1: period too long
+    errorSummary: 'Please correct the highlighted fields.', // summary at the top of a form
+  }, // end of form
+  errors: { // error codes from the API
+    UNAUTHORIZED: 'Please log in first.', // 401
+    FORBIDDEN: 'You are not allowed to do this.', // 403
+    NOT_FOUND: 'Not found.', // 404
+    VALIDATION_ERROR: 'Some fields are invalid.', // 400
+    BAD_REQUEST: 'The request was not valid.', // 400 from Express
+    INVALID_JSON: 'The request was not valid.', // 400 bad JSON
+    INVALID_REFERENCE: 'A referenced record does not exist.', // 400 foreign key
+    ALREADY_EXISTS: 'This record already exists.', // 409
+    PAYLOAD_TOO_LARGE: 'The request is too large.', // 413
+    EMAIL_TAKEN: 'This e-mail is already registered.', // 409
+    WRONG_CREDENTIALS: 'Wrong e-mail or password.', // 401
+    REPORT_COOLDOWN: 'You already reported this zone. You can report it again in 5 minutes.', // 429
+    TOO_MANY_REQUESTS: 'Too many requests. Please wait a moment.', // 429
+    TOO_MANY_LISTENERS: 'Live updates are busy right now. The map still refreshes every 30 seconds.', // 2.1: 503
+    NO_RAMP: 'This zone has no ramp.', // 2.1: 400
+    TOO_MANY_ENTRIES: 'This zone already has the maximum number of planned closures.', // 2.1: 400
+    FILE_TOO_LARGE: 'The photo is too large (max 3 MB).', // 400
+    INVALID_FILE_TYPE: 'Only JPEG, PNG or WebP photos are allowed.', // 400
+    UPLOAD_ERROR: 'The photo could not be uploaded.', // 400
+    NETWORK: 'Cannot reach the server. Check your connection.', // no connection
+    SERVER_ERROR: 'Something went wrong. Please try again.', // 500
+    generic: 'Something went wrong.', // anything else
+  }, // end of errors
+  notFound: { // 404 page
+    title: 'Page not found', // heading
+    text: 'The page you are looking for does not exist or has been moved.', // text
+  }, // end of notFound
+}; // end of en
+
+export default en; // used by I18nContext.jsx

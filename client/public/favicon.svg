@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#0b5c6b"/><text x="16" y="23" font-size="20" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-weight="bold">P</text></svg>
+<!-- favicon.svg - the browser tab icon: a white "P" (parking) on a rounded petrol square. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><!-- a 32 x 32 drawing area -->
+  <rect width="32" height="32" rx="7" fill="#0b5c6b"/><!-- the rounded petrol square -->
+  <text x="16" y="23" font-size="20" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-weight="bold">P</text><!-- the white letter P, centred -->
+</svg><!-- end of the drawing -->

@@ -1,34 +1,50 @@
 /**
- * React entry point: global styles + the providers every page needs.
+ * main.jsx - React entry point: global styles + the providers every page needs.
  *
- * Provider order matters:
- *   I18nProvider  - translations (used by everything below)
- *   ToastProvider - toast messages (used by auth actions and pages)
- *   AuthProvider  - the logged-in user
+ * Provider order matters (an inner provider may use the outer ones):
+ *   SettingsProvider     - 2.1 theme and text size (needs nothing)
+ *   I18nProvider         - translations (used by everything below)
+ *   ToastProvider        - toast messages (used by auth, timer and pages)
+ *   LiveUpdatesProvider  - 2.1 instant updates from the server
+ *   FavoritesProvider    - 2.1 favourite zones
+ *   ParkingTimerProvider - 2.1 parking timer (uses translations + toasts)
+ *   AuthProvider         - the logged-in user
  */
-import React from 'react';
-import { createRoot } from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
+import React from 'react'; // React itself (for StrictMode)
+import { createRoot } from 'react-dom/client'; // draws React into the page
+import { BrowserRouter } from 'react-router-dom'; // address-based page switching
 
-import 'leaflet/dist/leaflet.css';
-import './styles/base.css';
-import './styles/components.css';
+import 'leaflet/dist/leaflet.css'; // the map library's styles
+import './styles/base.css'; // colours, fonts, layout basics
+import './styles/components.css'; // styles of the components
 
-import App from './App.jsx';
-import { I18nProvider } from './i18n/I18nContext.jsx';
-import { ToastProvider } from './context/ToastContext.jsx';
-import { AuthProvider } from './context/AuthContext.jsx';
+import App from './App.jsx'; // the routes
+import { SettingsProvider } from './context/SettingsContext.jsx'; // 2.1: display settings
+import { I18nProvider } from './i18n/I18nContext.jsx'; // translations
+import { ToastProvider } from './context/ToastContext.jsx'; // messages
+import { LiveUpdatesProvider } from './context/LiveUpdatesContext.jsx'; // 2.1: live updates
+import { FavoritesProvider } from './context/FavoritesContext.jsx'; // 2.1: favourites
+import { ParkingTimerProvider } from './context/ParkingTimerContext.jsx'; // 2.1: parking timer
+import { AuthProvider } from './context/AuthContext.jsx'; // the user
 
-createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <BrowserRouter>
-      <I18nProvider>
-        <ToastProvider>
-          <AuthProvider>
-            <App />
-          </AuthProvider>
-        </ToastProvider>
-      </I18nProvider>
-    </BrowserRouter>
-  </React.StrictMode>,
-);
+createRoot(document.getElementById('root')).render( // draw the app into <div id="root"> (index.html)
+  <React.StrictMode>{/* extra checks during development */}
+    <BrowserRouter>{/* enables <Routes> and <Link> */}
+      <SettingsProvider>{/* 2.1: theme + text size */}
+        <I18nProvider>{/* translations */}
+          <ToastProvider>{/* messages */}
+            <LiveUpdatesProvider>{/* 2.1: live connection */}
+              <FavoritesProvider>{/* 2.1: favourites */}
+                <ParkingTimerProvider>{/* 2.1: timer */}
+                  <AuthProvider>{/* the user */}
+                    <App />{/* the pages */}
+                  </AuthProvider>{/* end of AuthProvider */}
+                </ParkingTimerProvider>{/* end of ParkingTimerProvider */}
+              </FavoritesProvider>{/* end of FavoritesProvider */}
+            </LiveUpdatesProvider>{/* end of LiveUpdatesProvider */}
+          </ToastProvider>{/* end of ToastProvider */}
+        </I18nProvider>{/* end of I18nProvider */}
+      </SettingsProvider>{/* end of SettingsProvider */}
+    </BrowserRouter>{/* end of BrowserRouter */}
+  </React.StrictMode>, // end of StrictMode
+); // end of render

@@ -1,15 +1,16 @@
-<!doctype html>
-<html lang="bs">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="ImalMjesta - live parking availability around the International University of Sarajevo, Ilidža." />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>ImalMjesta</title>
-  </head>
-  <body>
-    <noscript>ImalMjesta needs JavaScript. / ImalMjesta zahtijeva JavaScript.</noscript>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
-</html>
+<!doctype html><!-- tells the browser this is a modern HTML5 page -->
+<html lang="bs"><!-- the page language (Bosnian by default; the app updates it when the language changes) -->
+  <head><!-- information about the page (not shown) -->
+    <meta charset="utf-8" /><!-- text encoding: UTF-8 shows č, ć, ž, š, đ correctly -->
+    <meta name="viewport" content="width=device-width, initial-scale=1" /><!-- phones use the real screen width (no zoomed-out desktop view) -->
+    <meta name="description" content="ImalMjesta - live parking availability around the International University of Sarajevo, Ilidža." /><!-- short description for search engines -->
+    <meta name="color-scheme" content="light dark" /><!-- 2.1: the page supports light and dark mode -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><!-- the tab icon (client/public/favicon.svg) -->
+    <title>ImalMjesta</title><!-- tab title until React sets the page title -->
+  </head><!-- end of head -->
+  <body><!-- the visible page -->
+    <noscript>ImalMjesta needs JavaScript. / ImalMjesta zahtijeva JavaScript.</noscript><!-- shown only when JavaScript is turned off -->
+    <div id="root"></div><!-- React draws the whole app inside this element (see src/main.jsx) -->
+    <script type="module" src="/src/main.jsx"></script><!-- the app's entry file (Vite bundles it for production) -->
+  </body><!-- end of body -->
+</html><!-- end of the page -->

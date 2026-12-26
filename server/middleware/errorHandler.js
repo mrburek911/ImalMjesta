@@ -1,59 +1,59 @@
 /**
- * Central error handling. Every error in the API ends up here and is sent
- * in the same JSON shape:  { error: { code, message, details? } }
+ * errorHandler.js - central error handling. Every error in the API ends up
+ * here and is sent in the same JSON shape:  { error: { code, message, details? } }
  */
-import multer from 'multer';
-import { HttpError } from '../utils/httpError.js';
+import multer from 'multer'; // upload library (to recognise its errors)
+import { HttpError } from '../utils/httpError.js'; // our own error class
 
-/** Unknown /api/* route. */
-export function apiNotFound(_req, res) {
-  res.status(404).json({ error: { code: 'NOT_FOUND', message: 'API route not found.' } });
-}
+/** Handler for an unknown /api/* route: always a JSON 404. */
+export function apiNotFound(_req, res) { // placed after all API routes
+  res.status(404).json({ error: { code: 'NOT_FOUND', message: 'API route not found.' } }); // JSON, not the React page
+} // end of apiNotFound
 
-// Map PostgreSQL error codes to friendly API errors, so a constraint
-// violation that slips past validation still yields a 4xx, not a 500.
-const PG_ERRORS = {
-  '23505': [409, 'ALREADY_EXISTS', 'This record already exists.'],
-  '23503': [400, 'INVALID_REFERENCE', 'A referenced record does not exist.'],
-  '23514': [400, 'VALIDATION_ERROR', 'A value is not allowed.'],
-  '22P02': [400, 'VALIDATION_ERROR', 'A value has the wrong format.'],
-};
+// PostgreSQL error codes mapped to friendly API errors, so a database rule
+// that slips past validation still gives a 4xx answer, not a 500.
+const PG_ERRORS = { // code -> [HTTP status, our code, message]
+  '23505': [409, 'ALREADY_EXISTS', 'This record already exists.'], // unique rule broken
+  '23503': [400, 'INVALID_REFERENCE', 'A referenced record does not exist.'], // foreign key rule broken
+  '23514': [400, 'VALIDATION_ERROR', 'A value is not allowed.'], // CHECK rule broken
+  '22P02': [400, 'VALIDATION_ERROR', 'A value has the wrong format.'], // text could not be converted
+}; // end of PG_ERRORS
 
-// eslint-disable-next-line no-unused-vars -- Express needs 4 arguments to treat this as an error handler
-export function errorHandler(err, req, res, _next) {
-  if (err instanceof HttpError) {
-    return res.status(err.status).json({
-      error: { code: err.code, message: err.message, ...(err.details && { details: err.details }) },
-    });
-  }
+/**
+ * Express error handler. Express recognises it by its 4 parameters, so
+ * "_next" must stay even though it is not used.
+ */
+export function errorHandler(err, req, res, _next) { // registered last in app.js
+  if (err instanceof HttpError) { // our own, expected errors
+    return res.status(err.status).json({ // send status and JSON
+      error: { code: err.code, message: err.message, ...(err.details && { details: err.details }) }, // add details only if present
+    }); // end of json
+  } // end of the HttpError case
 
-  // Upload errors from multer (file too large, too many files...)
-  if (err instanceof multer.MulterError) {
-    const code = err.code === 'LIMIT_FILE_SIZE' ? 'FILE_TOO_LARGE' : 'UPLOAD_ERROR';
-    return res.status(400).json({ error: { code, message: err.message } });
-  }
+  if (err instanceof multer.MulterError) { // upload errors (file too large, too many files ...)
+    const code = err.code === 'LIMIT_FILE_SIZE' ? 'FILE_TOO_LARGE' : 'UPLOAD_ERROR'; // pick our code
+    return res.status(400).json({ error: { code, message: err.message } }); // 400 Bad Request
+  } // end of the multer case
 
-  // Malformed JSON body
-  if (err.type === 'entity.parse.failed') {
-    return res.status(400).json({ error: { code: 'INVALID_JSON', message: 'Request body is not valid JSON.' } });
-  }
-  if (err.type === 'entity.too.large') {
-    return res.status(413).json({ error: { code: 'PAYLOAD_TOO_LARGE', message: 'Request body is too large.' } });
-  }
+  if (err.type === 'entity.parse.failed') { // the request body was not valid JSON
+    return res.status(400).json({ error: { code: 'INVALID_JSON', message: 'Request body is not valid JSON.' } }); // 400
+  } // end of the JSON case
+  if (err.type === 'entity.too.large') { // the request body was larger than allowed
+    return res.status(413).json({ error: { code: 'PAYLOAD_TOO_LARGE', message: 'Request body is too large.' } }); // 413
+  } // end of the size case
 
-  // Errors from Express itself or its helpers (e.g. a missing upload file)
-  // carry a 4xx status that is safe to show.
-  if (err.expose && err.status >= 400 && err.status < 500) {
-    const code = err.status === 404 ? 'NOT_FOUND' : 'BAD_REQUEST';
-    return res.status(err.status).json({ error: { code, message: err.message } });
-  }
+  // Errors from Express itself carry a 4xx status that is safe to show.
+  if (err.expose && err.status >= 400 && err.status < 500) { // "expose" means the message is safe for users
+    const code = err.status === 404 ? 'NOT_FOUND' : 'BAD_REQUEST'; // choose our code
+    return res.status(err.status).json({ error: { code, message: err.message } }); // send it
+  } // end of the Express case
 
-  if (err.code && PG_ERRORS[err.code]) {
-    const [status, code, message] = PG_ERRORS[err.code];
-    return res.status(status).json({ error: { code, message } });
-  }
+  if (err.code && PG_ERRORS[err.code]) { // a known database error
+    const [status, code, message] = PG_ERRORS[err.code]; // look up the mapping
+    return res.status(status).json({ error: { code, message } }); // send the friendly version
+  } // end of the database case
 
-  // Anything else is a bug: log it, but never leak internals to the client.
-  console.error(`[${new Date().toISOString()}] ${req.method} ${req.originalUrl}`, err);
-  res.status(500).json({ error: { code: 'SERVER_ERROR', message: 'Something went wrong. Please try again.' } });
-}
+  // Anything else is a bug: log the details, but never show them to the user.
+  console.error(`[${new Date().toISOString()}] ${req.method} ${req.originalUrl}`, err); // time, method, address and error
+  res.status(500).json({ error: { code: 'SERVER_ERROR', message: 'Something went wrong. Please try again.' } }); // generic answer
+} // end of errorHandler

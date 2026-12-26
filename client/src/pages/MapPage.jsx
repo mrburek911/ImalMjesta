@@ -1,33 +1,46 @@
 /**
- * Map page: filters, Leaflet map, zone panel, "leaving now" notices,
- * accessible zones and the full zone list. Polls the API every 30 seconds.
+ * MapPage.jsx - the map page ("/"): filters, 2.1 "Best spot now", the
+ * Leaflet map, the zone panel, "leaving now" notices, accessible zones and
+ * the full zone list.
+ *
+ * Data: reloads instantly when the server announces a change (2.1 live
+ * updates) and also every 30 seconds as a fallback.
+ * 2.1 also adds favourites (filter, star buttons, listed first, star on the
+ * marker) and the live-updates indicator.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { MapContainer, TileLayer, Marker, CircleMarker, Tooltip, useMap } from 'react-leaflet';
-import L from 'leaflet';
-import { zones as zonesApi, leaving as leavingApi } from '../services/api.js';
-import { useI18n } from '../i18n/I18nContext.jsx';
-import { useAuth } from '../context/AuthContext.jsx';
-import { useToast } from '../context/ToastContext.jsx';
-import useFormat from '../hooks/useFormat.js';
-import usePageTitle from '../hooks/usePageTitle.js';
-import usePolling from '../hooks/usePolling.js';
-import useZoneActions from '../hooks/useZoneActions.js';
-import ZoneDetails from '../components/ZoneDetails.jsx';
-import { StatusBadge } from '../components/StatusBadge.jsx';
-import { IUS_CENTER, TILE_URL, TILE_ATTRIBUTION, zoneIcon } from '../components/mapConfig.js';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'; // React hooks
+import { MapContainer, TileLayer, Marker, CircleMarker, Tooltip, useMap } from 'react-leaflet'; // React wrappers for Leaflet
+import L from 'leaflet'; // Leaflet itself (for bounds)
+import { zones as zonesApi, leaving as leavingApi } from '../services/api.js'; // the API
+import { useI18n } from '../i18n/I18nContext.jsx'; // translations
+import { useAuth } from '../context/AuthContext.jsx'; // the logged-in user
+import { useToast } from '../context/ToastContext.jsx'; // on-page messages
+import { useFavorites } from '../context/FavoritesContext.jsx'; // 2.1: favourites
+import { useLiveConnected, useLiveEvent } from '../context/LiveUpdatesContext.jsx'; // 2.1: live updates
+import useFormat from '../hooks/useFormat.js'; // formatting
+import usePageTitle from '../hooks/usePageTitle.js'; // tab title
+import usePolling from '../hooks/usePolling.js'; // fallback refresh
+import useZoneActions from '../hooks/useZoneActions.js'; // report / leaving actions
+import ZoneDetails from '../components/ZoneDetails.jsx'; // the panel content
+import FavoriteButton from '../components/FavoriteButton.jsx'; // 2.1: star button
+import { StatusBadge } from '../components/StatusBadge.jsx'; // status pill
+import { IUS_CENTER, TILE_URL, TILE_ATTRIBUTION, zoneIcon } from '../components/mapConfig.js'; // map settings
+import { findBestSpot } from '../utils/bestSpot.js'; // 2.1: "best spot now"
 
-const POLL_INTERVAL_MS = 30_000;
-const ALL_TYPES = ['free', 'paid', 'private'];
-const DEFAULT_FILTERS = { types: ALL_TYPES, accessible: false, maxPrice: '' };
-const PRICE_OPTIONS = [
-  { value: '0', label: '0 KM' },
-  { value: '0.5', label: '0,50 KM' },
-  { value: '1', label: '1,00 KM' },
-  { value: '1.5', label: '1,50 KM' },
-  { value: '2', label: '2,00 KM' },
-  { value: '3', label: '3,00 KM' },
-];
+const POLL_INTERVAL_MS = 30_000; // fallback refresh every 30 seconds
+const LIVE_DEBOUNCE_MS = 400; // 2.1: several live events in a row cause only one reload
+const ALL_TYPES = ['free', 'paid', 'private']; // the zone types
+const DEFAULT_FILTERS = { types: ALL_TYPES, accessible: false, maxPrice: '', favorites: false }; // no filtering (2.1: + favourites)
+const PRICE_OPTIONS = [ // choices of the price filter
+  { value: '0', label: '0 KM' }, // free only
+  { value: '0.5', label: '0,50 KM' }, // up to 0.50
+  { value: '1', label: '1,00 KM' }, // up to 1.00
+  { value: '1.5', label: '1,50 KM' }, // up to 1.50
+  { value: '2', label: '2,00 KM' }, // up to 2.00
+  { value: '3', label: '3,00 KM' }, // up to 3.00
+]; // end of PRICE_OPTIONS
+const IUS_ORIGIN = { lat: IUS_CENTER[0], lng: IUS_CENTER[1] }; // 2.1: fallback origin for "best spot now"
+const LEGEND = [['free', '✓'], ['crowded', '◐'], ['full', '✕'], ['closed', '⊘'], ['unknown', '?']]; // legend entries: status + symbol
 
 // ---------------------------------------------------------------------------
 // Map helpers
@@ -36,442 +49,538 @@ const PRICE_OPTIONS = [
 /**
  * One zone marker. The icon is memoised on what it shows, so polling does
  * not replace the marker element (that would drop keyboard focus).
- * After every icon change we (re)apply the accessible name and Enter/Space.
+ * After every render we (re)apply the accessible name and Enter/Space.
+ * @param {object} props zone, label, isFavorite, onOpen, registerMarker
  */
-function ZoneMarker({ zone, label, onOpen, registerMarker }) {
-  const markerRef = useRef(null);
-  const icon = useMemo(
-    () => zoneIcon(zone),
-    // Deliberately limited dependencies: rebuild only when the look changes.
-    [zone.status, zone.isAccessible, zone.leavingCount > 0],
-  );
+function ZoneMarker({ zone, label, isFavorite, onOpen, registerMarker }) { // used by the page
+  const markerRef = useRef(null); // the Leaflet marker
+  const icon = useMemo( // build the icon ...
+    () => zoneIcon(zone, isFavorite), // ... with the status symbol (2.1: and the star)
+    [zone.status, zone.isAccessible, zone.leavingCount > 0, isFavorite], // deliberately limited: rebuild only when the look changes
+  ); // end of useMemo
 
-  useEffect(() => {
-    const marker = markerRef.current;
-    const node = marker?.getElement();
-    if (!node) return;
-    registerMarker(zone.id, marker);
-    node.setAttribute('role', 'button');
-    node.setAttribute('aria-label', label);
-    node.setAttribute('title', zone.name);
-    node.onkeydown = (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        onOpen(zone.id, node);
-      }
-    };
-  });
+  useEffect(() => { // after every render
+    const marker = markerRef.current; // the Leaflet marker
+    const node = marker?.getElement(); // its HTML element
+    if (!node) return; // not drawn yet
+    registerMarker(zone.id, marker); // let the page find it (to return focus)
+    node.setAttribute('role', 'button'); // screen readers: it is a button
+    node.setAttribute('aria-label', label); // e.g. "IUS: Free, 1,00 KM / h"
+    node.setAttribute('title', zone.name); // tooltip for mouse users
+    node.onkeydown = (e) => { // keyboard support
+      if (e.key === 'Enter' || e.key === ' ') { // Enter or Space
+        e.preventDefault(); // Space would scroll the page
+        onOpen(zone.id, node); // open the panel
+      } // end of the key check
+    }; // end of onkeydown
+  }); // no dependency list: runs after every render
 
-  useEffect(() => () => registerMarker(zone.id, null), [zone.id, registerMarker]);
+  useEffect(() => () => registerMarker(zone.id, null), [zone.id, registerMarker]); // forget the marker when it disappears
 
-  return (
-    <Marker
-      ref={markerRef}
-      position={[zone.lat, zone.lng]}
-      icon={icon}
-      keyboard
-      riseOnHover
-      eventHandlers={{ click: (e) => onOpen(zone.id, e.target.getElement()) }}
-    />
-  );
-}
+  return ( // the marker
+    <Marker // react-leaflet marker
+      ref={markerRef} // gives access to the Leaflet object
+      position={[zone.lat, zone.lng]} // where
+      icon={icon} // the round status icon
+      keyboard // reachable with Tab
+      riseOnHover // comes to the front on hover
+      eventHandlers={{ click: (e) => onOpen(zone.id, e.target.getElement()) }} // open the panel on click
+    /> // end of the marker
+  ); // end of return
+} // end of ZoneMarker
 
-/** On first load, zoom so that every zone is visible (also on small phones). */
-function FitToZones({ zones }) {
-  const map = useMap();
-  const done = useRef(false);
-  useEffect(() => {
-    if (done.current || zones.length === 0) return;
-    done.current = true;
-    map.fitBounds(L.latLngBounds(zones.map((z) => [z.lat, z.lng])), { padding: [40, 40], maxZoom: 17 });
-  }, [zones, map]);
-  return null;
-}
+/**
+ * On first load, zoom so that every zone is visible (also on small phones).
+ * @param {{zones: object[]}} props the zones
+ */
+function FitToZones({ zones }) { // renders nothing
+  const map = useMap(); // the Leaflet map
+  const done = useRef(false); // only once
+  useEffect(() => { // when zones arrive
+    if (done.current || zones.length === 0) return; // already done or nothing to fit
+    done.current = true; // do not do it again
+    map.fitBounds(L.latLngBounds(zones.map((z) => [z.lat, z.lng])), { padding: [40, 40], maxZoom: 17 }); // zoom to all zones
+  }, [zones, map]); // when these change
+  return null; // nothing to draw
+} // end of FitToZones
 
-/** Keep the selected zone in view. */
-function PanToZone({ zone }) {
-  const map = useMap();
-  const id = zone?.id;
-  useEffect(() => {
-    if (!zone) return;
+/**
+ * Keep the selected zone in view.
+ * @param {{zone: object|null}} props the selected zone
+ */
+function PanToZone({ zone }) { // renders nothing
+  const map = useMap(); // the Leaflet map
+  const id = zone?.id; // the selected id
+  useEffect(() => { // when another zone is selected
+    if (!zone) return; // nothing selected
     map.invalidateSize(); // the side panel may have just made the map narrower
-    map.panTo([zone.lat, zone.lng]);
-    // Deliberately limited dependencies: only when another zone is selected.
-  }, [id, map]);
-  return null;
-}
+    map.panTo([zone.lat, zone.lng]); // move the map
+  }, [id, map]); // deliberately limited: only when another zone is selected
+  return null; // nothing to draw
+} // end of PanToZone
 
 /**
  * Leaflet only notices window resizes. Opening or closing the side panel
  * changes the map's width without one, so watch the container itself.
  */
-function KeepMapSized() {
-  const map = useMap();
-  useEffect(() => {
-    if (typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(() => map.invalidateSize());
-    observer.observe(map.getContainer());
-    return () => observer.disconnect();
-  }, [map]);
-  return null;
-}
+function KeepMapSized() { // renders nothing
+  const map = useMap(); // the Leaflet map
+  useEffect(() => { // set up once
+    if (typeof ResizeObserver === 'undefined') return undefined; // very old browsers
+    const observer = new ResizeObserver(() => map.invalidateSize()); // recalculate on size change
+    observer.observe(map.getContainer()); // watch the map's box
+    return () => observer.disconnect(); // stop watching on unmount
+  }, [map]); // when the map changes (never)
+  return null; // nothing to draw
+} // end of KeepMapSized
 
 // ---------------------------------------------------------------------------
 // Lists
 // ---------------------------------------------------------------------------
 
-function ZoneListItem({ zone, onOpen }) {
-  const { timeAgo, formatPrice } = useFormat();
-  return (
-    <li>
-      <button type="button" className="zone-list__item" onClick={(e) => onOpen(zone.id, e.currentTarget)}>
-        <span className="zone-list__name">
-          {zone.isAccessible && <span aria-hidden="true">♿ </span>}
-          {zone.name}
-        </span>
-        <span className="zone-list__meta">
-          <StatusBadge status={zone.status} />
-          <span>{formatPrice(zone.pricePerHour)}</span>
-          <span className="muted">{timeAgo(zone.lastUpdated)}</span>
-        </span>
-      </button>
-    </li>
-  );
-}
+/**
+ * One zone in a list: a button that opens the panel, and (2.1) a star
+ * button next to it. They are siblings, because a button may not contain
+ * another button.
+ * @param {{zone: object, onOpen: Function}} props the zone and the open function
+ */
+function ZoneListItem({ zone, onOpen }) { // used by the lists below
+  const { timeAgo, formatPrice } = useFormat(); // formatting
+  return ( // the list item
+    <li className="zone-list__row">{/* button + star side by side */}
+      <button type="button" className="zone-list__item" onClick={(e) => onOpen(zone.id, e.currentTarget)}>{/* opens the panel */}
+        <span className="zone-list__name">{/* name line */}
+          {zone.isAccessible && <span aria-hidden="true">♿ </span>}{/* wheelchair symbol */}
+          {zone.name}{/* the name */}
+        </span>{/* end of the name */}
+        <span className="zone-list__meta">{/* details line */}
+          <StatusBadge status={zone.status} />{/* status */}
+          <span>{formatPrice(zone.pricePerHour)}</span>{/* price */}
+          <span className="muted">{timeAgo(zone.lastUpdated)}</span>{/* last report */}
+        </span>{/* end of the details */}
+      </button>{/* end of the button */}
+      <FavoriteButton zone={zone} />{/* 2.1: ☆ / ★ */}
+    </li> // end of the item
+  ); // end of return
+} // end of ZoneListItem
 
 // ---------------------------------------------------------------------------
 // Page
 // ---------------------------------------------------------------------------
 
-export default function MapPage() {
-  const { t } = useI18n();
-  const { user } = useAuth();
-  const showToast = useToast();
-  const { timeAgo, formatPrice, formatClock, errorMessage } = useFormat();
-  const { report, leave, busy } = useZoneActions();
-  usePageTitle(t('map.title'));
+export default function MapPage() { // the route "/"
+  const { t } = useI18n(); // translate function
+  const { user } = useAuth(); // the user (or null)
+  const showToast = useToast(); // show messages
+  const { isFavorite } = useFavorites(); // 2.1: favourites
+  const liveConnected = useLiveConnected(); // 2.1: is the live stream open?
+  const { timeAgo, formatPrice, formatClock, formatDistance, errorMessage } = useFormat(); // formatting
+  const { report, leave, busy } = useZoneActions(); // report actions
+  usePageTitle(t('map.title')); // tab title
 
-  const [filters, setFilters] = useState(DEFAULT_FILTERS);
-  const [zones, setZones] = useState([]);
-  const [notices, setNotices] = useState([]);
-  const [selectedId, setSelectedId] = useState(null);
+  const [filters, setFilters] = useState(DEFAULT_FILTERS); // the filter choices
+  const [zones, setZones] = useState([]); // zones from the API
+  const [notices, setNotices] = useState([]); // "leaving now" notices
+  const [selectedId, setSelectedId] = useState(null); // the zone in the panel
   const [position, setPosition] = useState(null); // { lat, lng } when "near me" is on
-  const [lastRefresh, setLastRefresh] = useState(null);
+  const [lastRefresh, setLastRefresh] = useState(null); // time of the last successful load
   const [focusToken, setFocusToken] = useState(0); // bump to focus the panel heading
+  const [best, setBest] = useState(null); // 2.1: "best spot" result: { text } or null
+  const [searching, setSearching] = useState(false); // 2.1: waiting for the location
 
-  const requestId = useRef(0);
+  const requestId = useRef(0); // number of the newest request
   const triggerRef = useRef(null); // element to focus again when the panel closes
   const markersRef = useRef(new Map()); // zoneId -> Leaflet marker
-  const headingRef = useRef(null);
+  const headingRef = useRef(null); // the panel heading
+  const liveTimer = useRef(null); // 2.1: debounce timer for live events
 
   // ----- data loading ------------------------------------------------------
-  const refresh = useCallback(async () => {
-    const id = ++requestId.current;
-    try {
-      const [zoneResult, noticeResult] = await Promise.all([
-        filters.types.length === 0
-          ? Promise.resolve({ zones: [] }) // nothing ticked -> nothing to show
-          : zonesApi.list({ type: filters.types, accessible: filters.accessible, maxPrice: filters.maxPrice }),
-        leavingApi.list(position),
-      ]);
+  const refresh = useCallback(async () => { // load zones and notices
+    const id = ++requestId.current; // this request's number
+    try { // the requests may fail
+      const [zoneResult, noticeResult] = await Promise.all([ // both at the same time
+        filters.types.length === 0 // no type ticked ...
+          ? Promise.resolve({ zones: [] }) // ... nothing to show
+          : zonesApi.list({ type: filters.types, accessible: filters.accessible, maxPrice: filters.maxPrice }), // the filtered zones
+        leavingApi.list(position), // the notices (near me or all)
+      ]); // end of Promise.all
       if (id !== requestId.current) return; // a newer request has started: ignore this answer
-      setZones(zoneResult.zones);
-      setNotices(noticeResult.notices);
-      setLastRefresh(new Date());
-    } catch (err) {
-      if (id === requestId.current) showToast(errorMessage(err), 'error');
-    }
-  }, [filters, position, showToast, errorMessage]);
+      setZones(zoneResult.zones); // show the zones
+      setNotices(noticeResult.notices); // show the notices
+      setLastRefresh(new Date()); // remember the time
+    } catch (err) { // failed
+      if (id === requestId.current) showToast(errorMessage(err), 'error'); // explain (only for the newest request)
+    } // end of try/catch
+  }, [filters, position, showToast, errorMessage]); // rebuilt when filters or position change
 
-  useEffect(() => {
-    refresh();
-  }, [refresh]);
-  usePolling(refresh, POLL_INTERVAL_MS);
+  useEffect(() => { // load at the start and after every filter change
+    refresh(); // load
+  }, [refresh]); // when refresh changes
+  usePolling(refresh, POLL_INTERVAL_MS); // fallback: every 30 seconds
+
+  useLiveEvent('zones', () => { // 2.1: the server says zones changed
+    clearTimeout(liveTimer.current); // cancel a pending reload
+    liveTimer.current = setTimeout(refresh, LIVE_DEBOUNCE_MS); // reload a moment later (once for a burst)
+  }); // end of useLiveEvent
+  useEffect(() => () => clearTimeout(liveTimer.current), []); // cancel a pending reload on unmount
+
+  // ----- zones shown -------------------------------------------------------
+  const shownZones = useMemo( // 2.1: the favourites filter works in the browser (favourites are not on the server)
+    () => (filters.favorites ? zones.filter((z) => isFavorite(z.id)) : zones), // all or favourites only
+    [zones, filters.favorites, isFavorite], // recalculate when these change
+  ); // end of useMemo
+  const sortedZones = useMemo( // 2.1: favourites first, otherwise the API's alphabetical order
+    () => [...shownZones].sort((a, b) => Number(isFavorite(b.id)) - Number(isFavorite(a.id))), // sort() keeps the order of equal items
+    [shownZones, isFavorite], // recalculate when these change
+  ); // end of useMemo
+  const accessibleZones = sortedZones.filter((z) => z.isAccessible); // zones with accessible spots
 
   // ----- panel -------------------------------------------------------------
-  const selectedZone = zones.find((z) => z.id === selectedId) ?? null;
+  const selectedZone = zones.find((z) => z.id === selectedId) ?? null; // the zone in the panel (or none)
 
-  const openPanel = useCallback((zoneId, trigger) => {
-    triggerRef.current = trigger ?? null;
-    setSelectedId(zoneId);
-    setFocusToken((n) => n + 1);
-  }, []);
+  const openPanel = useCallback((zoneId, trigger) => { // open a zone
+    triggerRef.current = trigger ?? null; // remember what to focus when it closes
+    setSelectedId(zoneId); // select it
+    setFocusToken((n) => n + 1); // ask for focus on the heading
+  }, []); // never changes
 
-  const closePanel = useCallback(() => {
-    const closedId = selectedId;
-    setSelectedId(null);
-    let target = triggerRef.current;
-    // A marker element may have been replaced since; use the current one.
-    if (target && !target.isConnected) target = markersRef.current.get(closedId)?.getElement() ?? null;
-    target?.focus();
-  }, [selectedId]);
+  const closePanel = useCallback(() => { // close the panel
+    const closedId = selectedId; // the zone being closed
+    setSelectedId(null); // nothing selected
+    let target = triggerRef.current; // the element that opened it
+    if (target && !target.isConnected) target = markersRef.current.get(closedId)?.getElement() ?? null; // a marker may have been replaced since: use the current one
+    target?.focus(); // give focus back
+  }, [selectedId]); // rebuilt when the selection changes
 
-  const registerMarker = useCallback((zoneId, marker) => {
-    if (marker) markersRef.current.set(zoneId, marker);
-    else markersRef.current.delete(zoneId);
-  }, []);
+  const registerMarker = useCallback((zoneId, marker) => { // markers register themselves
+    if (marker) markersRef.current.set(zoneId, marker); // add
+    else markersRef.current.delete(zoneId); // remove
+  }, []); // never changes
 
-  // Move focus to the panel heading when it opens or after an action.
-  useEffect(() => {
-    if (focusToken > 0 && selectedZone) headingRef.current?.focus();
-    // Deliberately limited dependencies: only on explicit focus requests.
-  }, [focusToken]);
+  useEffect(() => { // move focus to the panel heading when it opens or after an action
+    if (focusToken > 0 && selectedZone) headingRef.current?.focus(); // focus the heading
+  }, [focusToken]); // deliberately limited: only on explicit focus requests
 
-  // Escape closes the panel.
-  useEffect(() => {
-    if (!selectedZone) return undefined;
-    const onKey = (e) => {
-      if (e.key === 'Escape') closePanel();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [selectedZone, closePanel]);
+  useEffect(() => { // Escape closes the panel
+    if (!selectedZone) return undefined; // nothing open
+    const onKey = (e) => { // a key was pressed
+      if (e.key === 'Escape') closePanel(); // Escape: close
+    }; // end of onKey
+    document.addEventListener('keydown', onKey); // listen
+    return () => document.removeEventListener('keydown', onKey); // stop listening
+  }, [selectedZone, closePanel]); // when these change
 
-  function updateZone(updated) {
-    setZones((list) => list.map((z) => (z.id === updated.id ? { ...z, ...updated } : z)));
-    setFocusToken((n) => n + 1);
-  }
+  /**
+   * Put an updated zone into the list.
+   * @param {object} updated the zone from the API
+   */
+  function updateZone(updated) { // after a report
+    setZones((list) => list.map((z) => (z.id === updated.id ? { ...z, ...updated } : z))); // replace it
+    setFocusToken((n) => n + 1); // keep focus in the panel
+  } // end of updateZone
 
-  async function handleReport(zone, status) {
-    const updated = await report(zone, status);
-    if (updated) updateZone(updated);
-  }
+  async function handleReport(zone, status) { // a status button was pressed
+    const updated = await report(zone, status); // send the report
+    if (updated) updateZone(updated); // show the new status
+  } // end of handleReport
 
-  async function handleLeaving(zone) {
-    const updated = await leave(zone);
-    if (updated) {
-      updateZone(updated);
+  async function handleLeaving(zone) { // "I'm leaving now" was pressed
+    const updated = await leave(zone); // send the notice
+    if (updated) { // success
+      updateZone(updated); // show the new count
       refresh(); // show the new notice in the list
-    }
-  }
+    } // end of the success case
+  } // end of handleLeaving
 
   // ----- filters -----------------------------------------------------------
-  function toggleType(type, checked) {
-    setFilters((f) => ({
-      ...f,
-      types: checked ? ALL_TYPES.filter((x) => x === type || f.types.includes(x)) : f.types.filter((x) => x !== type),
-    }));
-  }
+  function toggleType(type, checked) { // a type checkbox changed
+    setFilters((f) => ({ // new filters
+      ...f, // keep the rest
+      types: checked ? ALL_TYPES.filter((x) => x === type || f.types.includes(x)) : f.types.filter((x) => x !== type), // add or remove (keeps a fixed order)
+    })); // end of setFilters
+  } // end of toggleType
 
-  // ----- "near me" ---------------------------------------------------------
-  function toggleNearMe() {
-    if (position) {
-      setPosition(null);
-      return;
-    }
-    if (!navigator.geolocation) {
-      showToast(t('map.locationDenied'), 'error');
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setPosition({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        showToast(t('map.nearMeOn'));
-      },
-      () => showToast(t('map.locationDenied'), 'error'),
-      { enableHighAccuracy: false, timeout: 10_000, maximumAge: 60_000 },
-    );
-  }
+  // ----- location ----------------------------------------------------------
+  /**
+   * Ask the browser for the location.
+   * @returns {Promise<{lat: number, lng: number}>} the position (rejects when not available)
+   */
+  function getLocation() { // used by "near me" and "best spot"
+    return new Promise((resolve, reject) => { // wrap the callback API in a promise
+      if (!navigator.geolocation) { // not supported
+        reject(new Error('no geolocation')); // fail
+        return; // stop
+      } // end of the support check
+      navigator.geolocation.getCurrentPosition( // ask (the browser shows a permission prompt)
+        (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }), // success
+        reject, // denied / timeout / error
+        { enableHighAccuracy: false, timeout: 10_000, maximumAge: 60_000 }, // fast, max 10 s, a 1-minute-old position is fine
+      ); // end of getCurrentPosition
+    }); // end of the promise
+  } // end of getLocation
 
-  const accessibleZones = zones.filter((z) => z.isAccessible);
-  const markerLabel = (zone) => `${zone.name}: ${t(`status.${zone.status}`)}, ${formatPrice(zone.pricePerHour)}`;
+  async function toggleNearMe() { // "Show notices near me"
+    if (position) { // already on
+      setPosition(null); // switch off
+      return; // done
+    } // end of the off case
+    try { // the location may be unavailable
+      setPosition(await getLocation()); // switch on (reloads the notices)
+      showToast(t('map.nearMeOn')); // confirmation
+    } catch { // denied or failed
+      showToast(t('map.locationDenied'), 'error'); // explain
+    } // end of try/catch
+  } // end of toggleNearMe
 
-  return (
-    <div className="container map-page">
-      <div className="page-intro">
-        <h1>{t('map.title')}</h1>
-        <p>{t('map.intro')}</p>
-      </div>
+  // ----- 2.1: best spot now ------------------------------------------------
+  async function handleBestSpot(event) { // "Find the best spot now"
+    const button = event.currentTarget; // focus returns here when the panel closes
+    setSearching(true); // show "Finding your location…"
+    setBest(null); // clear the old result
+    let origin = IUS_ORIGIN; // fallback: the university
+    let fromIus = true; // remember which origin was used
+    try { // the location may be unavailable
+      origin = position ?? (await getLocation()); // "near me" position, or ask now
+      fromIus = false; // the user's own location
+    } catch { // denied / failed
+      /* keep the university as the origin */
+    } // end of try/catch
+    setSearching(false); // done waiting
+    const found = findBestSpot(shownZones, origin); // free first, then nearest
+    if (!found) { // nothing free or crowded
+      setBest({ text: t('bestSpot.none') }); // explain
+      return; // stop
+    } // end of the empty case
+    setBest({ // the result text (kept as text: it describes that moment)
+      text: t(fromIus ? 'bestSpot.resultFromIus' : 'bestSpot.result', { // with or without the user's location
+        zone: found.zone.name, // the zone name
+        status: t(`status.${found.zone.status}`), // "Free" / "Crowded"
+        distance: formatDistance(found.distanceMeters), // "350 m"
+      }), // end of t
+    }); // end of setBest
+    openPanel(found.zone.id, button); // show the zone's details
+  } // end of handleBestSpot
 
-      {/* Filters: every change reloads the zones immediately */}
-      <section className="card filters" aria-labelledby="filters-title">
-        <h2 id="filters-title" className="visually-hidden">
-          {t('map.filters')}
-        </h2>
-        <form className="filters__form" onSubmit={(e) => e.preventDefault()}>
-          <fieldset className="filters__group">
-            <legend>{t('map.filterType')}</legend>
-            {ALL_TYPES.map((type) => (
-              <label key={type} className="check">
-                <input
-                  type="checkbox"
-                  name="type"
-                  value={type}
-                  checked={filters.types.includes(type)}
-                  onChange={(e) => toggleType(type, e.target.checked)}
-                />{' '}
-                <span>{t(`zoneType.${type}`)}</span>
-              </label>
-            ))}
-          </fieldset>
-          <div className="filters__group">
-            <label className="check">
-              <input
-                type="checkbox"
-                name="accessible"
-                checked={filters.accessible}
-                onChange={(e) => setFilters((f) => ({ ...f, accessible: e.target.checked }))}
-              />{' '}
-              <span aria-hidden="true">♿</span> <span>{t('map.filterAccessible')}</span>
-            </label>
-            <label htmlFor="max-price" className="field-label">
-              {t('map.filterMaxPrice')}
-            </label>
-            <select
-              id="max-price"
-              name="maxPrice"
-              value={filters.maxPrice}
-              onChange={(e) => setFilters((f) => ({ ...f, maxPrice: e.target.value }))}
-            >
-              <option value="">{t('map.anyPrice')}</option>
-              {PRICE_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="filters__actions">
-            <button type="button" className="btn btn--ghost" onClick={() => setFilters(DEFAULT_FILTERS)}>
-              {t('map.resetFilters')}
-            </button>
-            <button type="button" className="btn btn--ghost" onClick={refresh}>
-              {t('map.refresh')}
-            </button>
-          </div>
-        </form>
-        <p className="filters__meta">
-          <span aria-live="polite">{t('map.results', { n: zones.length })}</span>
-          <span className="muted">{lastRefresh ? t('map.lastRefresh', { time: formatClock(lastRefresh) }) : ''}</span>
-          <span className="muted">{t('map.autoRefresh')}</span>
-        </p>
-      </section>
+  const markerLabel = (zone) => `${zone.name}: ${t(`status.${zone.status}`)}, ${formatPrice(zone.pricePerHour)}`; // accessible marker name
 
-      <div className={`map-layout${selectedZone ? ' map-layout--with-panel' : ''}`}>
-        <div role="region" aria-label={t('map.mapLabel')} className="map-region">
-          <MapContainer center={IUS_CENTER} zoom={16} className="map" scrollWheelZoom>
-            <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} maxZoom={19} />
-            <FitToZones zones={zones} />
-            <PanToZone zone={selectedZone} />
-            <KeepMapSized />
-            {zones.map((zone) => (
-              <ZoneMarker
-                key={zone.id}
-                zone={zone}
-                label={markerLabel(zone)}
-                onOpen={openPanel}
-                registerMarker={registerMarker}
-              />
-            ))}
-            {position && (
-              <CircleMarker center={[position.lat, position.lng]} radius={8} className="user-marker">
-                <Tooltip>{t('map.youAreHere')}</Tooltip>
-              </CircleMarker>
-            )}
-          </MapContainer>
-        </div>
+  return ( // what the page draws
+    <div className="container map-page">{/* page width */}
+      <div className="page-intro">{/* heading + intro */}
+        <h1>{t('map.title')}</h1>{/* "Parking map" */}
+        <p>{t('map.intro')}</p>{/* explanation */}
+      </div>{/* end of the intro */}
 
-        {/* Side panel (bottom sheet on phones) with the selected zone */}
-        {selectedZone && (
-          <aside className="zone-panel" aria-labelledby="zone-panel-title">
-            <button
-              type="button"
-              className="icon-button zone-panel__close"
-              aria-label={t('panel.close')}
-              title={t('panel.close')}
-              onClick={closePanel}
-            >
-              <span aria-hidden="true">×</span>
-            </button>
-            <ZoneDetails
-              zone={selectedZone}
-              user={user}
-              busy={busy}
-              onReport={handleReport}
-              onLeaving={handleLeaving}
-              headingId="zone-panel-title"
-              headingRef={headingRef}
-            />
-          </aside>
-        )}
-      </div>
+      <section className="card filters" aria-labelledby="filters-title">{/* filters: every change reloads at once */}
+        <h2 id="filters-title" className="visually-hidden">{/* heading for screen readers only */}
+          {t('map.filters')}{/* "Filters" */}
+        </h2>{/* end of the heading */}
+        <form className="filters__form" onSubmit={(e) => e.preventDefault()}>{/* Enter must not reload the page */}
+          <fieldset className="filters__group">{/* type checkboxes */}
+            <legend>{t('map.filterType')}</legend>{/* "Zone type" */}
+            {ALL_TYPES.map((type) => ( // one checkbox per type
+              <label key={type} className="check">{/* clicking the text ticks the box */}
+                <input // the checkbox
+                  type="checkbox" // a checkbox
+                  name="type" // form name
+                  value={type} // e.g. "paid"
+                  checked={filters.types.includes(type)} // ticked when in the filter
+                  onChange={(e) => toggleType(type, e.target.checked)} // update the filter
+                />{' '}{/* a space */}
+                <span>{t(`zoneType.${type}`)}</span>{/* e.g. "Paid" */}
+              </label> // end of the checkbox
+            ))}{/* end of the checkboxes */}
+          </fieldset>{/* end of the types */}
+          <div className="filters__group">{/* other filters */}
+            <label className="check">{/* accessible filter */}
+              <input // the checkbox
+                type="checkbox" // a checkbox
+                name="accessible" // form name
+                checked={filters.accessible} // current value
+                onChange={(e) => setFilters((f) => ({ ...f, accessible: e.target.checked }))} // update
+              />{' '}{/* a space */}
+              <span aria-hidden="true">♿</span> <span>{t('map.filterAccessible')}</span>{/* "Accessible spots only" */}
+            </label>{/* end of the checkbox */}
+            <label className="check">{/* 2.1: favourites filter */}
+              <input // the checkbox
+                type="checkbox" // a checkbox
+                name="favorites" // form name
+                checked={filters.favorites} // current value
+                onChange={(e) => setFilters((f) => ({ ...f, favorites: e.target.checked }))} // update (no reload needed)
+              />{' '}{/* a space */}
+              <span aria-hidden="true">★</span> <span>{t('map.filterFavorites')}</span>{/* "Only my favourites" */}
+            </label>{/* end of the checkbox */}
+            <label htmlFor="max-price" className="field-label">{/* price label */}
+              {t('map.filterMaxPrice')}{/* "Maximum price per hour" */}
+            </label>{/* end of the label */}
+            <select // the price select
+              id="max-price" // linked to the label
+              name="maxPrice" // form name
+              value={filters.maxPrice} // current value
+              onChange={(e) => setFilters((f) => ({ ...f, maxPrice: e.target.value }))} // update
+            >{/* end of the opening tag */}
+              <option value="">{t('map.anyPrice')}</option>{/* "Any price" */}
+              {PRICE_OPTIONS.map((o) => ( // one option per price
+                <option key={o.value} value={o.value}>{/* the value */}
+                  {o.label}{/* e.g. "1,00 KM" */}
+                </option> // end of the option
+              ))}{/* end of the options */}
+            </select>{/* end of the select */}
+          </div>{/* end of the other filters */}
+          <div className="filters__actions">{/* buttons */}
+            <button type="button" className="btn btn--ghost" onClick={() => setFilters(DEFAULT_FILTERS)}>{/* reset */}
+              {t('map.resetFilters')}{/* "Reset" */}
+            </button>{/* end of the button */}
+            <button type="button" className="btn btn--ghost" onClick={refresh}>{/* reload now */}
+              {t('map.refresh')}{/* "Refresh now" */}
+            </button>{/* end of the button */}
+          </div>{/* end of the buttons */}
+        </form>{/* end of the form */}
+        <p className="filters__meta">{/* counters and status */}
+          <span aria-live="polite">{t('map.results', { n: shownZones.length })}</span>{/* "6 zones shown" (announced on change) */}
+          <span className="muted">{lastRefresh ? t('map.lastRefresh', { time: formatClock(lastRefresh) }) : ''}</span>{/* "Updated 14:05" */}
+          <span className={`live-indicator${liveConnected ? ' is-on' : ''}`}>{/* 2.1: live status */}
+            <span className="live-indicator__dot" aria-hidden="true" />{/* green or grey dot */}
+            {t(liveConnected ? 'live.on' : 'live.off')}{/* "Live updates on" / "Refreshes every 30 seconds" */}
+          </span>{/* end of the indicator */}
+        </p>{/* end of the meta line */}
+        {filters.favorites && shownZones.length === 0 && zones.length > 0 && <p className="muted">{t('favorites.none')}</p>}{/* 2.1: no favourites match */}
+      </section>{/* end of the filters */}
 
-      <ul className="legend" aria-labelledby="legend-title">
-        <li id="legend-title" className="legend__title">
-          {t('map.legend')}
-        </li>
-        {[
-          ['free', '✓'],
-          ['crowded', '◐'],
-          ['full', '✕'],
-          ['closed', '⊘'],
-          ['unknown', '?'],
-        ].map(([status, symbol]) => (
-          <li key={status}>
-            <span className={`legend__marker zone-marker zone-marker--${status}`} aria-hidden="true">
-              {symbol}
-            </span>{' '}
-            <span>{t(`status.${status}`)}</span>
-          </li>
-        ))}
-        <li>
-          <span className="legend__marker zone-marker zone-marker--unknown zone-marker--accessible" aria-hidden="true">
-            ?
-          </span>{' '}
-          <span>{t('panel.accessible')}</span>
-        </li>
-      </ul>
+      <section className="card best-spot" aria-labelledby="best-spot-title">{/* 2.1: best spot now */}
+        <h2 id="best-spot-title">{t('bestSpot.title')}</h2>{/* "Best spot now" */}
+        <p className="muted">{t('bestSpot.rule')}</p>{/* how it decides */}
+        <button type="button" className="btn btn--primary" onClick={handleBestSpot} disabled={searching}>{/* find it */}
+          {searching ? t('bestSpot.searching') : t('bestSpot.button')}{/* "Finding your location…" / "Find the best spot now" */}
+        </button>{/* end of the button */}
+        <p className="best-spot__result" role="status">{/* the result is read out by screen readers */}
+          {best?.text ?? ''}{/* the result text, or nothing */}
+        </p>{/* end of the result */}
+      </section>{/* end of best spot */}
 
-      <div className="map-lists">
-        {/* "Leaving now" notices, refreshed every 30 seconds */}
-        <section className="card" aria-labelledby="leaving-title">
-          <h2 id="leaving-title">{t('leaving.title')}</h2>
-          <button type="button" className="btn btn--ghost btn--small" aria-pressed={!!position} onClick={toggleNearMe}>
-            {position ? t('map.nearMeOff') : t('map.nearMe')}
-          </button>
-          <ul className="plain-list" aria-live="polite">
-            {notices.length === 0 && <li className="muted">{t('leaving.none')}</li>}
-            {notices.map((n) => (
-              <li key={n.id} className="leaving-item">
-                <span aria-hidden="true">🚗 </span>
-                <button type="button" className="link-button" onClick={(e) => openPanel(n.zoneId, e.currentTarget)}>
-                  {t('leaving.notice', { zone: n.zoneName, time: timeAgo(n.createdAt) })}
-                </button>
-                {n.distanceMeters !== null && (
-                  <span className="muted"> · {t('leaving.distance', { m: n.distanceMeters })}</span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
+      <div className={`map-layout${selectedZone ? ' map-layout--with-panel' : ''}`}>{/* map + panel */}
+        <div role="region" aria-label={t('map.mapLabel')} className="map-region">{/* named map region */}
+          <MapContainer center={IUS_CENTER} zoom={16} className="map" scrollWheelZoom>{/* the Leaflet map */}
+            <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} maxZoom={19} />{/* OpenStreetMap images */}
+            <FitToZones zones={shownZones} />{/* zoom to the zones once */}
+            <PanToZone zone={selectedZone} />{/* follow the selection */}
+            <KeepMapSized />{/* react to panel opening */}
+            {shownZones.map((zone) => ( // one marker per zone
+              <ZoneMarker // the marker
+                key={zone.id} // React key
+                zone={zone} // the zone
+                label={markerLabel(zone)} // its accessible name
+                isFavorite={isFavorite(zone.id)} // 2.1: star on favourites
+                onOpen={openPanel} // open the panel
+                registerMarker={registerMarker} // register for focus return
+              /> // end of the marker
+            ))}{/* end of the markers */}
+            {position && ( // "near me" is on: show the user's position
+              <CircleMarker center={[position.lat, position.lng]} radius={8} className="user-marker">{/* blue dot */}
+                <Tooltip>{t('map.youAreHere')}</Tooltip>{/* "You are here" */}
+              </CircleMarker> // end of the dot
+            )}{/* end of the position check */}
+          </MapContainer>{/* end of the map */}
+        </div>{/* end of the map region */}
 
-        {/* Accessible Parking Guard: accessible spots shown separately */}
-        <section className="card card--accessible" aria-labelledby="accessible-title">
-          <h2 id="accessible-title">
-            <span aria-hidden="true">♿ </span>
-            {t('map.accessibleList')}
-          </h2>
-          <p className="muted">{t('map.accessibleHint')}</p>
-          <ul className="zone-list">
-            {accessibleZones.length === 0 && <li className="muted">{t('map.noAccessible')}</li>}
-            {accessibleZones.map((zone) => (
-              <ZoneListItem key={zone.id} zone={zone} onOpen={openPanel} />
-            ))}
-          </ul>
-        </section>
+        {selectedZone && ( // side panel (bottom sheet on phones) with the selected zone
+          <aside className="zone-panel" aria-labelledby="zone-panel-title">{/* named by the zone heading */}
+            <button // close button
+              type="button" // not a form submit
+              className="icon-button zone-panel__close" // round button in the corner
+              aria-label={t('panel.close')} // "Close details"
+              title={t('panel.close')} // tooltip
+              onClick={closePanel} // close
+            >{/* end of the opening tag */}
+              <span aria-hidden="true">×</span>{/* the visible cross */}
+            </button>{/* end of the button */}
+            <ZoneDetails // the zone information
+              zone={selectedZone} // the zone
+              user={user} // the user
+              busy={busy} // a request is running
+              onReport={handleReport} // status buttons
+              onLeaving={handleLeaving} // "I'm leaving now"
+              headingId="zone-panel-title" // heading id
+              headingRef={headingRef} // heading ref (focus)
+              idPrefix="panel" // unique ids
+            />{/* end of the details */}
+          </aside> // end of the panel
+        )}{/* end of the panel check */}
+      </div>{/* end of map + panel */}
 
-        {/* Same zones as the map, as a keyboard / screen-reader friendly list */}
-        <section className="card" aria-labelledby="zone-list-title">
-          <h2 id="zone-list-title">{t('map.zoneList')}</h2>
-          <p className="muted">{t('map.zoneListHint')}</p>
-          <ul className="zone-list">
-            {zones.length === 0 && <li className="muted">{t('map.noZones')}</li>}
-            {zones.map((zone) => (
-              <ZoneListItem key={zone.id} zone={zone} onOpen={openPanel} />
-            ))}
-          </ul>
-        </section>
-      </div>
-    </div>
-  );
-}
+      <ul className="legend" aria-labelledby="legend-title">{/* the legend */}
+        <li id="legend-title" className="legend__title">{/* its title */}
+          {t('map.legend')}{/* "Legend" */}
+        </li>{/* end of the title */}
+        {LEGEND.map(([status, symbol]) => ( // one entry per status
+          <li key={status}>{/* entry */}
+            <span className={`legend__marker zone-marker zone-marker--${status}`} aria-hidden="true">{/* a small marker */}
+              {symbol}{/* its symbol */}
+            </span>{' '}{/* a space */}
+            <span>{t(`status.${status}`)}</span>{/* the status name */}
+          </li> // end of the entry
+        ))}{/* end of the statuses */}
+        <li>{/* accessible entry */}
+          <span className="legend__marker zone-marker zone-marker--unknown zone-marker--accessible" aria-hidden="true">{/* marker with a blue ring */}
+            ?{/* symbol */}
+          </span>{' '}{/* a space */}
+          <span>{t('panel.accessible')}</span>{/* "Has accessible spots" */}
+        </li>{/* end of the entry */}
+        <li>{/* 2.1: favourite entry */}
+          <span className="legend__marker zone-marker zone-marker--unknown zone-marker--favorite" aria-hidden="true">{/* marker with a star */}
+            ?{/* symbol */}
+          </span>{' '}{/* a space */}
+          <span>{t('favorites.legend')}</span>{/* "Favourite" */}
+        </li>{/* end of the entry */}
+      </ul>{/* end of the legend */}
+
+      <div className="map-lists">{/* the lists under the map */}
+        <section className="card" aria-labelledby="leaving-title">{/* "leaving now" notices */}
+          <h2 id="leaving-title">{t('leaving.title')}</h2>{/* "Spots being freed now" */}
+          <button type="button" className="btn btn--ghost btn--small" aria-pressed={!!position} onClick={toggleNearMe}>{/* toggle button */}
+            {position ? t('map.nearMeOff') : t('map.nearMe')}{/* "Show all notices" / "Show notices near me" */}
+          </button>{/* end of the button */}
+          <ul className="plain-list" aria-live="polite">{/* new notices are announced */}
+            {notices.length === 0 && <li className="muted">{t('leaving.none')}</li>}{/* empty list */}
+            {notices.map((n) => ( // one item per notice
+              <li key={n.id} className="leaving-item">{/* the notice */}
+                <span aria-hidden="true">🚗 </span>{/* car symbol */}
+                <button type="button" className="link-button" onClick={(e) => openPanel(n.zoneId, e.currentTarget)}>{/* opens the zone */}
+                  {t('leaving.notice', { zone: n.zoneName, time: timeAgo(n.createdAt) })}{/* "Someone is leaving X - 2 min ago" */}
+                </button>{/* end of the button */}
+                {n.distanceMeters !== null && ( // distance known ("near me" on)
+                  <span className="muted"> · {t('leaving.distance', { m: n.distanceMeters })}</span> // "350 m away"
+                )}{/* end of the distance check */}
+              </li> // end of the notice
+            ))}{/* end of the notices */}
+          </ul>{/* end of the list */}
+        </section>{/* end of the notices card */}
+
+        <section className="card card--accessible" aria-labelledby="accessible-title">{/* accessible spots shown separately */}
+          <h2 id="accessible-title">{/* heading */}
+            <span aria-hidden="true">♿ </span>{/* symbol */}
+            {t('map.accessibleList')}{/* "Accessible parking spots" */}
+          </h2>{/* end of the heading */}
+          <p className="muted">{t('map.accessibleHint')}</p>{/* explanation */}
+          <ul className="zone-list">{/* the zones */}
+            {accessibleZones.length === 0 && <li className="muted">{t('map.noAccessible')}</li>}{/* empty list */}
+            {accessibleZones.map((zone) => ( // one item per zone
+              <ZoneListItem key={zone.id} zone={zone} onOpen={openPanel} /> // the item
+            ))}{/* end of the zones */}
+          </ul>{/* end of the list */}
+        </section>{/* end of the accessible card */}
+
+        <section className="card" aria-labelledby="zone-list-title">{/* same zones as the map, as a keyboard / screen-reader friendly list */}
+          <h2 id="zone-list-title">{t('map.zoneList')}</h2>{/* "All zones" */}
+          <p className="muted">{t('map.zoneListHint')}</p>{/* explanation (favourites first) */}
+          <p className="hint">{t('favorites.hint')}</p>{/* 2.1: "Favourites are saved in this browser only." */}
+          <ul className="zone-list">{/* the zones */}
+            {sortedZones.length === 0 && <li className="muted">{t('map.noZones')}</li>}{/* empty list */}
+            {sortedZones.map((zone) => ( // one item per zone
+              <ZoneListItem key={zone.id} zone={zone} onOpen={openPanel} /> // the item
+            ))}{/* end of the zones */}
+          </ul>{/* end of the list */}
+        </section>{/* end of the zone list card */}
+      </div>{/* end of the lists */}
+    </div> // end of the page
+  ); // end of return
+} // end of MapPage

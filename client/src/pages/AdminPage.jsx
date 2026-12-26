@@ -1,552 +1,583 @@
 /**
- * Admin / municipality panel:
- *  1. zones: add, edit, delete (click the map to fill in coordinates)
- *  2. problem reports: change status open / in progress / resolved
- *  3. monthly CSV export
+ * AdminPage.jsx - admin / municipality panel (/admin):
+ *  1. zones: add, edit, delete (click the map to fill in coordinates);
+ *     2.1: number of accessible spots
+ *  2. 2.1: ramp schedule (components/admin/RampScheduleAdmin.jsx)
+ *  3. 2.1: announcements (components/admin/AlertsAdmin.jsx)
+ *  4. problem reports: change status open / in progress / resolved
+ *  5. monthly CSV export
  * The server enforces the admin role on every route; hiding this page for
  * other users is only for a friendlier experience.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { MapContainer, TileLayer, CircleMarker, Marker, Tooltip, useMap, useMapEvents } from 'react-leaflet';
-import { zones as zonesApi, problemReports, admin } from '../services/api.js';
-import { useI18n } from '../i18n/I18nContext.jsx';
-import { useAuth } from '../context/AuthContext.jsx';
-import { useToast } from '../context/ToastContext.jsx';
-import useFormat from '../hooks/useFormat.js';
-import usePageTitle from '../hooks/usePageTitle.js';
-import { StatusBadge, TypeTag } from '../components/StatusBadge.jsx';
-import { FieldError, FormErrorSummary, fieldProps } from '../components/FormErrors.jsx';
-import { IUS_CENTER, TILE_URL, TILE_ATTRIBUTION, PICK_ICON } from '../components/mapConfig.js';
+import { useCallback, useEffect, useRef, useState } from 'react'; // React hooks
+import { Link } from 'react-router-dom'; // links inside the app
+import { MapContainer, TileLayer, CircleMarker, Marker, Tooltip, useMap, useMapEvents } from 'react-leaflet'; // map parts
+import { zones as zonesApi, problemReports, admin } from '../services/api.js'; // the API
+import { useI18n } from '../i18n/I18nContext.jsx'; // translations
+import { useAuth } from '../context/AuthContext.jsx'; // the user
+import { useToast } from '../context/ToastContext.jsx'; // on-page messages
+import useFormat from '../hooks/useFormat.js'; // formatting
+import usePageTitle from '../hooks/usePageTitle.js'; // tab title
+import { StatusBadge, TypeTag } from '../components/StatusBadge.jsx'; // badges
+import { FieldError, FormErrorSummary, fieldProps } from '../components/FormErrors.jsx'; // accessible errors
+import { IUS_CENTER, TILE_URL, TILE_ATTRIBUTION, PICK_ICON } from '../components/mapConfig.js'; // map settings
+import RampScheduleAdmin from '../components/admin/RampScheduleAdmin.jsx'; // 2.1: ramp schedule section
+import AlertsAdmin from '../components/admin/AlertsAdmin.jsx'; // 2.1: announcements section
 
-const ZONE_TYPES = ['free', 'paid', 'private'];
-const PAYMENT_METHODS = ['cash', 'card', 'ticket_machine', 'sms', 'mobile_app'];
-const PROBLEM_STATUSES = ['open', 'in_progress', 'resolved'];
-const ZONE_FIELDS = ['name', 'lat', 'lng', 'type', 'pricePerHour', 'timeLimitMinutes', 'paymentMethods', 'isAccessible', 'hasRamp'];
+const ZONE_TYPES = ['free', 'paid', 'private']; // zone types
+const PAYMENT_METHODS = ['cash', 'card', 'ticket_machine', 'sms', 'mobile_app']; // payment methods
+const PROBLEM_STATUSES = ['open', 'in_progress', 'resolved']; // problem handling states
+const ZONE_FIELDS = ['name', 'lat', 'lng', 'type', 'pricePerHour', 'timeLimitMinutes', 'paymentMethods', 'isAccessible', 'accessibleSpots', 'hasRamp']; // the zone form's fields (API names)
 
-const EMPTY_ZONE = {
-  id: null,
-  name: '',
-  lat: '',
-  lng: '',
-  type: 'free',
-  pricePerHour: '0',
-  timeLimitMinutes: '',
-  paymentMethods: [],
-  isAccessible: false,
-  hasRamp: false,
-};
+const EMPTY_ZONE = { // a fresh zone form
+  id: null, // null = new zone
+  name: '', // name
+  lat: '', // latitude (text while typing)
+  lng: '', // longitude (text while typing)
+  type: 'free', // type
+  pricePerHour: '0', // price (text while typing)
+  timeLimitMinutes: '', // empty = no limit
+  paymentMethods: [], // none ticked
+  isAccessible: false, // no accessible spots
+  accessibleSpots: '', // 2.1: empty = not known
+  hasRamp: false, // no ramp
+}; // end of EMPTY_ZONE
 
-const currentMonth = () => new Date().toISOString().slice(0, 7);
+const currentMonth = () => new Date().toISOString().slice(0, 7); // "YYYY-MM"
 
 // ---------------------------------------------------------------------------
 // Admin map
 // ---------------------------------------------------------------------------
 
-/** Clicking the map fills in the coordinates (6 decimals ≈ 10 cm). */
-function PickOnClick({ onPick }) {
-  useMapEvents({
-    click: (e) => onPick(e.latlng.lat.toFixed(6), e.latlng.lng.toFixed(6)),
-  });
-  return null;
-}
+/**
+ * Clicking the map fills in the coordinates (6 decimals ≈ 10 cm).
+ * @param {{onPick: Function}} props called with (lat, lng) as text
+ */
+function PickOnClick({ onPick }) { // renders nothing
+  useMapEvents({ // listen to map events
+    click: (e) => onPick(e.latlng.lat.toFixed(6), e.latlng.lng.toFixed(6)), // a click: send the position
+  }); // end of useMapEvents
+  return null; // nothing to draw
+} // end of PickOnClick
 
-/** Centre the map on a zone when the admin starts editing it. */
-function FlyTo({ target }) {
-  const map = useMap();
-  useEffect(() => {
-    if (target) map.setView([target.lat, target.lng], 17);
-  }, [target, map]);
-  return null;
-}
+/**
+ * Centre the map on a zone when the admin starts editing it.
+ * @param {{target: {lat: number, lng: number}|null}} props where to go
+ */
+function FlyTo({ target }) { // renders nothing
+  const map = useMap(); // the Leaflet map
+  useEffect(() => { // when the target changes
+    if (target) map.setView([target.lat, target.lng], 17); // move and zoom in
+  }, [target, map]); // when these change
+  return null; // nothing to draw
+} // end of FlyTo
 
 // ---------------------------------------------------------------------------
 // Zone form
 // ---------------------------------------------------------------------------
 
-function ZoneForm({ form, setForm, error, saving, onSubmit, onCancel, titleRef }) {
-  const { t } = useI18n();
-  const isFree = form.type === 'free';
+/**
+ * The add / edit zone form.
+ * @param {object} props form, setForm, error, saving, onSubmit, onCancel, titleRef
+ */
+function ZoneForm({ form, setForm, error, saving, onSubmit, onCancel, titleRef }) { // used by the page
+  const { t } = useI18n(); // translate function
+  const isFree = form.type === 'free'; // free zones have no price
 
-  const update = (e) => {
-    const { name, value, type, checked } = e.target;
-    setForm((f) => {
-      const next = { ...f, [name]: type === 'checkbox' ? checked : value };
-      // Free zones cannot have a price: lock it to 0.
-      if (name === 'type' && value === 'free') next.pricePerHour = '0';
-      return next;
-    });
-  };
+  const update = (e) => { // any field changed
+    const { name, value, type, checked } = e.target; // what changed
+    setForm((f) => { // new form values
+      const next = { ...f, [name]: type === 'checkbox' ? checked : value }; // checkboxes give true/false
+      if (name === 'type' && value === 'free') next.pricePerHour = '0'; // free zones cannot have a price: lock it to 0
+      return next; // the new values
+    }); // end of setForm
+  }; // end of update
 
-  const togglePayment = (method, checked) =>
-    setForm((f) => ({
-      ...f,
-      paymentMethods: checked
-        ? PAYMENT_METHODS.filter((m) => m === method || f.paymentMethods.includes(m))
-        : f.paymentMethods.filter((m) => m !== method),
-    }));
+  const togglePayment = (method, checked) => // a payment checkbox changed
+    setForm((f) => ({ // new form values
+      ...f, // keep the rest
+      paymentMethods: checked // ticked?
+        ? PAYMENT_METHODS.filter((m) => m === method || f.paymentMethods.includes(m)) // add (keeps a fixed order)
+        : f.paymentMethods.filter((m) => m !== method), // remove
+    })); // end of setForm
 
-  return (
-    <form noValidate onSubmit={onSubmit}>
-      <h3 ref={titleRef} tabIndex={-1}>
-        {form.id ? `${t('admin.editZone')}: ${form.name}` : t('admin.addZone')}
-      </h3>
-      <FormErrorSummary error={error} fields={ZONE_FIELDS} />
+  return ( // the form
+    <form noValidate onSubmit={onSubmit}>{/* our own accessible messages */}
+      <h3 ref={titleRef} tabIndex={-1}>{/* focusable by code */}
+        {form.id ? `${t('admin.editZone')}: ${form.name}` : t('admin.addZone')}{/* "Edit zone: X" or "Add zone" */}
+      </h3>{/* end of the heading */}
+      <FormErrorSummary error={error} fields={ZONE_FIELDS} />{/* the summary at the top */}
 
-      <div className="field">
-        <label htmlFor="zone-name">{t('admin.name')}</label>
-        <input {...fieldProps('name', error, undefined, 'zone-name')} type="text" maxLength={120} required value={form.name} onChange={update} />
-        <FieldError name="name" error={error} id="zone-name" />
-      </div>
+      <div className="field">{/* name */}
+        <label htmlFor="zone-name">{t('admin.name')}</label>{/* "Name" */}
+        <input {...fieldProps('name', error, undefined, 'zone-name')} type="text" maxLength={120} required value={form.name} onChange={update} />{/* the input */}
+        <FieldError name="name" error={error} id="zone-name" />{/* its error */}
+      </div>{/* end of the field */}
 
-      <div className="grid grid--2">
-        <div className="field">
-          <label htmlFor="zone-lat">{t('admin.lat')}</label>
-          <input {...fieldProps('lat', error, undefined, 'zone-lat')} type="number" step="0.000001" min="-90" max="90" required value={form.lat} onChange={update} />
-          <FieldError name="lat" error={error} id="zone-lat" />
-        </div>
-        <div className="field">
-          <label htmlFor="zone-lng">{t('admin.lng')}</label>
-          <input {...fieldProps('lng', error, undefined, 'zone-lng')} type="number" step="0.000001" min="-180" max="180" required value={form.lng} onChange={update} />
-          <FieldError name="lng" error={error} id="zone-lng" />
-        </div>
-      </div>
+      <div className="grid grid--2">{/* coordinates side by side */}
+        <div className="field">{/* latitude */}
+          <label htmlFor="zone-lat">{t('admin.lat')}</label>{/* "Latitude" */}
+          <input {...fieldProps('lat', error, undefined, 'zone-lat')} type="number" step="0.000001" min="-90" max="90" required value={form.lat} onChange={update} />{/* the input */}
+          <FieldError name="lat" error={error} id="zone-lat" />{/* its error */}
+        </div>{/* end of the field */}
+        <div className="field">{/* longitude */}
+          <label htmlFor="zone-lng">{t('admin.lng')}</label>{/* "Longitude" */}
+          <input {...fieldProps('lng', error, undefined, 'zone-lng')} type="number" step="0.000001" min="-180" max="180" required value={form.lng} onChange={update} />{/* the input */}
+          <FieldError name="lng" error={error} id="zone-lng" />{/* its error */}
+        </div>{/* end of the field */}
+      </div>{/* end of the row */}
 
-      <div className="grid grid--2">
-        <div className="field">
-          <label htmlFor="zone-type">{t('admin.type')}</label>
-          <select {...fieldProps('type', error, undefined, 'zone-type')} required value={form.type} onChange={update}>
-            {ZONE_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {t(`zoneType.${type}`)}
-              </option>
-            ))}
-          </select>
-          <FieldError name="type" error={error} id="zone-type" />
-        </div>
-        <div className="field">
-          <label htmlFor="zone-price">{t('admin.pricePerHour')}</label>
-          <input
-            {...fieldProps('pricePerHour', error, undefined, 'zone-price')}
-            type="number"
-            step="0.05"
-            min="0"
-            disabled={isFree}
-            value={isFree ? '0' : form.pricePerHour}
-            onChange={update}
-          />
-          <FieldError name="pricePerHour" error={error} id="zone-price" />
-        </div>
-      </div>
+      <div className="grid grid--2">{/* type and price side by side */}
+        <div className="field">{/* type */}
+          <label htmlFor="zone-type">{t('admin.type')}</label>{/* "Type" */}
+          <select {...fieldProps('type', error, undefined, 'zone-type')} required value={form.type} onChange={update}>{/* the select */}
+            {ZONE_TYPES.map((type) => ( // one option per type
+              <option key={type} value={type}>{/* the key */}
+                {t(`zoneType.${type}`)}{/* the name */}
+              </option> // end of the option
+            ))}{/* end of the options */}
+          </select>{/* end of the select */}
+          <FieldError name="type" error={error} id="zone-type" />{/* its error */}
+        </div>{/* end of the field */}
+        <div className="field">{/* price */}
+          <label htmlFor="zone-price">{t('admin.pricePerHour')}</label>{/* "Price per hour (KM)" */}
+          <input // the input
+            {...fieldProps('pricePerHour', error, undefined, 'zone-price')} // id, name, aria attributes
+            type="number" // a number
+            step="0.05" // 5 fening steps
+            min="0" // not negative
+            disabled={isFree} // locked for free zones
+            value={isFree ? '0' : form.pricePerHour} // 0 for free zones
+            onChange={update} // store typing
+          />{/* end of the input */}
+          <FieldError name="pricePerHour" error={error} id="zone-price" />{/* its error */}
+        </div>{/* end of the field */}
+      </div>{/* end of the row */}
 
-      <div className="field">
-        <label htmlFor="zone-limit">{t('admin.timeLimit')}</label>
-        <input {...fieldProps('timeLimitMinutes', error, undefined, 'zone-limit')} type="number" step="1" min="1" value={form.timeLimitMinutes} onChange={update} />
-        <FieldError name="timeLimitMinutes" error={error} id="zone-limit" />
-      </div>
+      <div className="field">{/* time limit */}
+        <label htmlFor="zone-limit">{t('admin.timeLimit')}</label>{/* "Time limit (minutes, empty = none)" */}
+        <input {...fieldProps('timeLimitMinutes', error, undefined, 'zone-limit')} type="number" step="1" min="1" value={form.timeLimitMinutes} onChange={update} />{/* the input */}
+        <FieldError name="timeLimitMinutes" error={error} id="zone-limit" />{/* its error */}
+      </div>{/* end of the field */}
 
-      <fieldset className="field">
-        <legend>{t('admin.paymentMethods')}</legend>
-        {PAYMENT_METHODS.map((method) => (
-          <label key={method} className="check">
-            <input
-              type="checkbox"
-              name="paymentMethods"
-              value={method}
-              checked={form.paymentMethods.includes(method)}
-              onChange={(e) => togglePayment(method, e.target.checked)}
-            />{' '}
-            <span>{t(`payment.${method}`)}</span>
-          </label>
-        ))}
-      </fieldset>
+      <fieldset className="field">{/* payment methods */}
+        <legend>{t('admin.paymentMethods')}</legend>{/* "Payment methods" */}
+        {PAYMENT_METHODS.map((method) => ( // one checkbox per method
+          <label key={method} className="check">{/* clicking the text ticks the box */}
+            <input // the checkbox
+              type="checkbox" // a checkbox
+              name="paymentMethods" // form name
+              value={method} // e.g. "cash"
+              checked={form.paymentMethods.includes(method)} // ticked when chosen
+              onChange={(e) => togglePayment(method, e.target.checked)} // add or remove
+            />{' '}{/* a space */}
+            <span>{t(`payment.${method}`)}</span>{/* e.g. "Cash" */}
+          </label> // end of the checkbox
+        ))}{/* end of the checkboxes */}
+      </fieldset>{/* end of the payment methods */}
 
-      <label className="check field">
-        <input type="checkbox" name="isAccessible" checked={form.isAccessible} onChange={update} /> <span aria-hidden="true">♿</span>{' '}
-        <span>{t('admin.isAccessible')}</span>
-      </label>
-      <label className="check field">
-        <input type="checkbox" name="hasRamp" checked={form.hasRamp} onChange={update} /> <span aria-hidden="true">⊘</span>{' '}
-        <span>{t('admin.hasRamp')}</span>
-      </label>
+      <label className="check field">{/* accessible checkbox */}
+        <input type="checkbox" name="isAccessible" checked={form.isAccessible} onChange={update} /> <span aria-hidden="true">♿</span>{' '}{/* checkbox + symbol */}
+        <span>{t('admin.isAccessible')}</span>{/* "Has accessible spots" */}
+      </label>{/* end of the checkbox */}
+      <div className="field">{/* 2.1: number of accessible spots */}
+        <label htmlFor="zone-accessible-spots">{t('admin.accessibleSpots')}</label>{/* "Number of accessible spots (empty = not known)" */}
+        <input // the input
+          {...fieldProps('accessibleSpots', error, 'zone-accessible-hint', 'zone-accessible-spots')} // id, name, aria + hint
+          type="number" // a number
+          step="1" // whole numbers
+          min="1" // at least 1
+          max="500" // same limit as the API
+          disabled={!form.isAccessible} // only for zones with accessible spots
+          value={form.isAccessible ? form.accessibleSpots : ''} // empty when not accessible
+          onChange={update} // store typing
+        />{/* end of the input */}
+        <span id="zone-accessible-hint" className="hint">{t('admin.accessibleSpotsHint')}</span>{/* "Only used when ... is ticked." */}
+        <FieldError name="accessibleSpots" error={error} id="zone-accessible-spots" />{/* its error */}
+      </div>{/* end of the field */}
+      <label className="check field">{/* ramp checkbox */}
+        <input type="checkbox" name="hasRamp" checked={form.hasRamp} onChange={update} /> <span aria-hidden="true">⊘</span>{' '}{/* checkbox + symbol */}
+        <span>{t('admin.hasRamp')}</span>{/* "Has a ramp (can be closed)" */}
+      </label>{/* end of the checkbox */}
 
-      <div className="button-row">
-        <button type="submit" className="btn" disabled={saving}>
-          {t('admin.save')}
-        </button>
-        <button type="button" className="btn btn--ghost" onClick={onCancel}>
-          {t('admin.cancel')}
-        </button>
-      </div>
-    </form>
-  );
-}
+      <div className="button-row">{/* buttons */}
+        <button type="submit" className="btn" disabled={saving}>{/* save */}
+          {t('admin.save')}{/* "Save zone" */}
+        </button>{/* end of the button */}
+        <button type="button" className="btn btn--ghost" onClick={onCancel}>{/* cancel */}
+          {t('admin.cancel')}{/* "Cancel" */}
+        </button>{/* end of the button */}
+      </div>{/* end of the buttons */}
+    </form> // end of the form
+  ); // end of return
+} // end of ZoneForm
 
 // ---------------------------------------------------------------------------
 // Page
 // ---------------------------------------------------------------------------
 
-export default function AdminPage() {
-  const { t } = useI18n();
-  const { user } = useAuth();
-  const showToast = useToast();
-  const { formatPrice, formatDate, errorMessage } = useFormat();
-  usePageTitle(t('admin.title'));
+export default function AdminPage() { // the route "/admin"
+  const { t } = useI18n(); // translate function
+  const { user } = useAuth(); // the user
+  const showToast = useToast(); // show messages
+  const { formatPrice, formatDate, errorMessage } = useFormat(); // formatting
+  usePageTitle(t('admin.title')); // tab title
 
-  const [zones, setZones] = useState([]);
-  const [problems, setProblems] = useState([]);
-  const [problemFilter, setProblemFilter] = useState('');
-  const [form, setForm] = useState(EMPTY_ZONE);
-  const [formError, setFormError] = useState(null);
-  const [saving, setSaving] = useState(false);
-  const [flyTarget, setFlyTarget] = useState(null);
-  const [exportMonth, setExportMonth] = useState(currentMonth);
-  const [exporting, setExporting] = useState(false);
-  const [updatingId, setUpdatingId] = useState(null);
-  const formTitleRef = useRef(null);
-  const exportMonthRef = useRef(null);
+  const [zones, setZones] = useState([]); // all zones
+  const [problems, setProblems] = useState([]); // problem reports
+  const [problemFilter, setProblemFilter] = useState(''); // '' = all statuses
+  const [form, setForm] = useState(EMPTY_ZONE); // the zone form
+  const [formError, setFormError] = useState(null); // the zone form's error
+  const [saving, setSaving] = useState(false); // saving a zone
+  const [flyTarget, setFlyTarget] = useState(null); // where the map should move
+  const [exportMonth, setExportMonth] = useState(currentMonth); // the CSV month
+  const [exporting, setExporting] = useState(false); // a download is running
+  const [updatingId, setUpdatingId] = useState(null); // problem whose status is being changed
+  const formTitleRef = useRef(null); // the zone form heading
+  const exportMonthRef = useRef(null); // the month input
 
-  const isAdmin = user?.role === 'admin';
+  const isAdmin = user?.role === 'admin'; // only admins may use the page
 
-  const loadZones = useCallback(async () => {
-    setZones((await zonesApi.list()).zones);
-  }, []);
+  const loadZones = useCallback(async () => { // load all zones
+    setZones((await zonesApi.list()).zones); // store them
+  }, []); // never changes
 
-  const loadProblems = useCallback(async () => {
-    setProblems((await problemReports.list(problemFilter || undefined)).reports);
-  }, [problemFilter]);
+  const loadProblems = useCallback(async () => { // load problem reports
+    setProblems((await problemReports.list(problemFilter || undefined)).reports); // with the status filter
+  }, [problemFilter]); // rebuilt when the filter changes
 
-  useEffect(() => {
-    if (isAdmin) loadZones().catch((err) => showToast(errorMessage(err), 'error'));
-    // Deliberately limited dependencies: load once per admin session.
-  }, [isAdmin, loadZones]);
+  useEffect(() => { // load the zones once per admin session
+    if (isAdmin) loadZones().catch((err) => showToast(errorMessage(err), 'error')); // explain a failure
+  }, [isAdmin, loadZones]); // deliberately limited: showToast/errorMessage never change in practice
 
-  useEffect(() => {
-    if (isAdmin) loadProblems().catch((err) => showToast(errorMessage(err), 'error'));
-    // Deliberately limited dependencies: reload when the filter changes.
-  }, [isAdmin, loadProblems]);
+  useEffect(() => { // load the problems, again when the filter changes
+    if (isAdmin) loadProblems().catch((err) => showToast(errorMessage(err), 'error')); // explain a failure
+  }, [isAdmin, loadProblems]); // deliberately limited: as above
 
-  if (!isAdmin) {
-    return (
-      <div className="container">
-        <h1>{t('admin.title')}</h1>
-        <p className="form-error">{t('admin.forbidden')}</p>
-      </div>
-    );
-  }
+  if (!isAdmin) { // not an admin
+    return ( // a message
+      <div className="container">{/* page width */}
+        <h1>{t('admin.title')}</h1>{/* "Admin panel" */}
+        <p className="form-error">{t('admin.forbidden')}</p>{/* "This page is only for ..." */}
+      </div> // end of the page
+    ); // end of return
+  } // end of the role check
 
   // ----- zones -------------------------------------------------------------
-  function resetForm() {
-    setForm(EMPTY_ZONE);
-    setFormError(null);
-  }
+  function resetForm() { // back to an empty form
+    setForm(EMPTY_ZONE); // empty values
+    setFormError(null); // no error
+  } // end of resetForm
 
-  function editZone(zone) {
-    setFormError(null);
-    setForm({
-      id: zone.id,
-      name: zone.name,
-      lat: String(zone.lat),
-      lng: String(zone.lng),
-      type: zone.type,
-      pricePerHour: String(zone.pricePerHour),
-      timeLimitMinutes: zone.timeLimitMinutes ? String(zone.timeLimitMinutes) : '',
-      paymentMethods: zone.paymentMethods,
-      isAccessible: zone.isAccessible,
-      hasRamp: zone.hasRamp,
-    });
-    setFlyTarget({ lat: zone.lat, lng: zone.lng });
-    formTitleRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    formTitleRef.current?.focus({ preventScroll: true });
-  }
+  function editZone(zone) { // an "Edit" button
+    setFormError(null); // no error
+    setForm({ // fill the form with the zone's values (as text for the inputs)
+      id: zone.id, // which zone
+      name: zone.name, // name
+      lat: String(zone.lat), // latitude
+      lng: String(zone.lng), // longitude
+      type: zone.type, // type
+      pricePerHour: String(zone.pricePerHour), // price
+      timeLimitMinutes: zone.timeLimitMinutes ? String(zone.timeLimitMinutes) : '', // limit or empty
+      paymentMethods: zone.paymentMethods, // methods
+      isAccessible: zone.isAccessible, // accessible?
+      accessibleSpots: zone.accessibleSpots ? String(zone.accessibleSpots) : '', // 2.1: number or empty
+      hasRamp: zone.hasRamp, // ramp?
+    }); // end of setForm
+    setFlyTarget({ lat: zone.lat, lng: zone.lng }); // move the map to the zone
+    formTitleRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); // scroll to the form
+    formTitleRef.current?.focus({ preventScroll: true }); // focus its heading
+  } // end of editZone
 
-  /** The JSON shape the API expects. */
-  function zonePayload() {
-    return {
-      name: form.name,
-      lat: form.lat,
-      lng: form.lng,
-      type: form.type,
-      pricePerHour: form.type === 'free' ? 0 : form.pricePerHour,
-      timeLimitMinutes: form.timeLimitMinutes || null,
-      paymentMethods: form.paymentMethods,
-      isAccessible: form.isAccessible,
-      hasRamp: form.hasRamp,
-    };
-  }
+  /**
+   * The JSON shape the API expects.
+   * @returns {object} the zone data
+   */
+  function zonePayload() { // used when saving
+    return { // the data
+      name: form.name, // name
+      lat: form.lat, // latitude (the API converts text to a number)
+      lng: form.lng, // longitude
+      type: form.type, // type
+      pricePerHour: form.type === 'free' ? 0 : form.pricePerHour, // 0 for free zones
+      timeLimitMinutes: form.timeLimitMinutes || null, // empty = no limit
+      paymentMethods: form.paymentMethods, // methods
+      isAccessible: form.isAccessible, // accessible?
+      accessibleSpots: form.isAccessible && form.accessibleSpots ? form.accessibleSpots : null, // 2.1: number, or null when unknown / not accessible
+      hasRamp: form.hasRamp, // ramp?
+    }; // end of the data
+  } // end of zonePayload
 
-  async function saveZone(event) {
-    event.preventDefault();
-    setFormError(null);
-    setSaving(true);
-    try {
-      if (form.id) await zonesApi.update(form.id, zonePayload());
-      else await zonesApi.create(zonePayload());
-      showToast(t('admin.saved'), 'success');
-      resetForm();
-      await loadZones();
-    } catch (err) {
-      setFormError(err);
-    } finally {
-      setSaving(false);
-    }
-  }
+  async function saveZone(event) { // the zone form was sent
+    event.preventDefault(); // no page reload
+    setFormError(null); // clear the old error
+    setSaving(true); // disable the button
+    try { // the request may fail
+      if (form.id) await zonesApi.update(form.id, zonePayload()); // change an existing zone
+      else await zonesApi.create(zonePayload()); // or create a new one
+      showToast(t('admin.saved'), 'success'); // confirmation
+      resetForm(); // empty form
+      await loadZones(); // reload the table
+    } catch (err) { // e.g. invalid values
+      setFormError(err); // show them in the form
+    } finally { // in both cases
+      setSaving(false); // enable the button again
+    } // end of try/catch/finally
+  } // end of saveZone
 
-  async function deleteZone(zone) {
-    if (!window.confirm(t('admin.confirmDelete', { name: zone.name }))) return;
-    try {
-      await zonesApi.remove(zone.id);
-      showToast(t('admin.deleted'), 'success');
-      if (form.id === zone.id) resetForm();
-      await Promise.all([loadZones(), loadProblems()]);
-    } catch (err) {
-      showToast(errorMessage(err), 'error');
-    }
-  }
+  async function deleteZone(zone) { // a "Delete" button
+    if (!window.confirm(t('admin.confirmDelete', { name: zone.name }))) return; // ask first
+    try { // the request may fail
+      await zonesApi.remove(zone.id); // delete it
+      showToast(t('admin.deleted'), 'success'); // confirmation
+      if (form.id === zone.id) resetForm(); // it was being edited: clear the form
+      await Promise.all([loadZones(), loadProblems()]); // its problems were deleted too
+    } catch (err) { // failed
+      showToast(errorMessage(err), 'error'); // explain
+    } // end of try/catch
+  } // end of deleteZone
 
   // ----- problem reports ---------------------------------------------------
-  async function changeProblemStatus(report, status) {
-    setUpdatingId(report.id);
-    try {
-      await problemReports.updateStatus(report.id, status);
-      showToast(t('admin.statusUpdated'), 'success');
+  async function changeProblemStatus(report, status) { // a status select changed
+    setUpdatingId(report.id); // disable that select
+    try { // the request may fail
+      await problemReports.updateStatus(report.id, status); // save it
+      showToast(t('admin.statusUpdated'), 'success'); // confirmation
       if (problemFilter) await loadProblems(); // it may no longer match the filter
-      else setProblems((list) => list.map((p) => (p.id === report.id ? { ...p, status } : p)));
-    } catch (err) {
-      showToast(errorMessage(err), 'error');
-    } finally {
-      setUpdatingId(null);
-    }
-  }
+      else setProblems((list) => list.map((p) => (p.id === report.id ? { ...p, status } : p))); // update it in place
+    } catch (err) { // failed
+      showToast(errorMessage(err), 'error'); // explain
+    } finally { // in both cases
+      setUpdatingId(null); // enable the select again
+    } // end of try/catch/finally
+  } // end of changeProblemStatus
 
   // ----- CSV export --------------------------------------------------------
-  async function downloadCsv(type) {
-    if (!exportMonth) {
-      exportMonthRef.current?.focus();
-      return;
-    }
-    setExporting(true);
-    try {
-      const { blob, filename } = await admin.exportCsv(type, exportMonth);
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      document.body.append(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
-    } catch (err) {
-      showToast(errorMessage(err), 'error');
-    } finally {
-      setExporting(false);
-    }
-  }
+  async function downloadCsv(type) { // a download button
+    if (!exportMonth) { // no month chosen
+      exportMonthRef.current?.focus(); // point to the field
+      return; // stop
+    } // end of the check
+    setExporting(true); // disable the buttons
+    try { // the request may fail
+      const { blob, filename } = await admin.exportCsv(type, exportMonth); // the file
+      const url = URL.createObjectURL(blob); // a temporary address for it
+      const link = document.createElement('a'); // an invisible link
+      link.href = url; // pointing to the file
+      link.download = filename; // download instead of open
+      document.body.append(link); // must be in the page for some browsers
+      link.click(); // start the download
+      link.remove(); // remove the link
+      URL.revokeObjectURL(url); // free the memory
+    } catch (err) { // failed
+      showToast(errorMessage(err), 'error'); // explain
+    } finally { // in both cases
+      setExporting(false); // enable the buttons again
+    } // end of try/catch/finally
+  } // end of downloadCsv
 
-  const pickPosition = (lat, lng) => setForm((f) => ({ ...f, lat, lng }));
-  const pickLat = Number.parseFloat(form.lat);
-  const pickLng = Number.parseFloat(form.lng);
-  const hasPick = Number.isFinite(pickLat) && Number.isFinite(pickLng);
+  const pickPosition = (lat, lng) => setForm((f) => ({ ...f, lat, lng })); // a map click fills in the coordinates
+  const pickLat = Number.parseFloat(form.lat); // latitude as a number
+  const pickLng = Number.parseFloat(form.lng); // longitude as a number
+  const hasPick = Number.isFinite(pickLat) && Number.isFinite(pickLng); // both valid: show the pin
 
-  return (
-    <div className="container">
-      <h1>{t('admin.title')}</h1>
+  return ( // what the page draws
+    <div className="container">{/* page width */}
+      <h1>{t('admin.title')}</h1>{/* "Admin panel" */}
 
-      {/* Zones: form + map + table */}
-      <section className="card" aria-labelledby="zones-title">
-        <h2 id="zones-title">{t('admin.zones')}</h2>
-        <div className="grid grid--2">
-          <ZoneForm
-            form={form}
-            setForm={setForm}
-            error={formError}
-            saving={saving}
-            onSubmit={saveZone}
-            onCancel={resetForm}
-            titleRef={formTitleRef}
-          />
-          <div>
-            <p className="hint">{t('admin.pickOnMap')}</p>
-            <div role="region" aria-label={t('map.mapLabel')}>
-              <MapContainer center={IUS_CENTER} zoom={16} className="map map--small">
-                <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} maxZoom={19} />
-                <PickOnClick onPick={pickPosition} />
-                <FlyTo target={flyTarget} />
-                {zones.map((z) => (
-                  <CircleMarker key={z.id} center={[z.lat, z.lng]} radius={6} className="admin-zone-dot">
-                    <Tooltip>{z.name}</Tooltip>
-                  </CircleMarker>
-                ))}
-                {hasPick && <Marker position={[pickLat, pickLng]} icon={PICK_ICON} keyboard={false} />}
-              </MapContainer>
-            </div>
-          </div>
-        </div>
+      <section className="card" aria-labelledby="zones-title">{/* zones: form + map + table */}
+        <h2 id="zones-title">{t('admin.zones')}</h2>{/* "Zones" */}
+        <div className="grid grid--2">{/* form and map side by side */}
+          <ZoneForm // the form
+            form={form} // values
+            setForm={setForm} // setter
+            error={formError} // error
+            saving={saving} // busy
+            onSubmit={saveZone} // save
+            onCancel={resetForm} // cancel
+            titleRef={formTitleRef} // heading ref
+          />{/* end of the form */}
+          <div>{/* map column */}
+            <p className="hint">{t('admin.pickOnMap')}</p>{/* "Tip: click on the map ..." */}
+            <div role="region" aria-label={t('map.mapLabel')}>{/* named map region */}
+              <MapContainer center={IUS_CENTER} zoom={16} className="map map--small">{/* the map */}
+                <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} maxZoom={19} />{/* OpenStreetMap images */}
+                <PickOnClick onPick={pickPosition} />{/* click to pick */}
+                <FlyTo target={flyTarget} />{/* follow the edited zone */}
+                {zones.map((z) => ( // a dot per existing zone
+                  <CircleMarker key={z.id} center={[z.lat, z.lng]} radius={6} className="admin-zone-dot">{/* small dot */}
+                    <Tooltip>{z.name}</Tooltip>{/* name on hover */}
+                  </CircleMarker> // end of the dot
+                ))}{/* end of the dots */}
+                {hasPick && <Marker position={[pickLat, pickLng]} icon={PICK_ICON} keyboard={false} />}{/* the picked position */}
+              </MapContainer>{/* end of the map */}
+            </div>{/* end of the region */}
+          </div>{/* end of the map column */}
+        </div>{/* end of the row */}
 
-        <div className="table-wrap">
-          <table>
-            <caption className="visually-hidden">{t('admin.zones')}</caption>
-            <thead>
-              <tr>
-                <th scope="col">{t('admin.name')}</th>
-                <th scope="col">{t('admin.type')}</th>
-                <th scope="col" className="num">
-                  {t('panel.price')}
-                </th>
-                <th scope="col">{t('panel.status')}</th>
-                <th scope="col">{t('admin.actions')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {zones.map((z) => (
-                <tr key={z.id}>
-                  <th scope="row">
-                    {z.isAccessible && <span aria-hidden="true">♿ </span>}
-                    {z.hasRamp && <span aria-hidden="true">⊘ </span>}
-                    {z.name}
-                  </th>
-                  <td>
-                    <TypeTag type={z.type} />
-                  </td>
-                  <td className="num">{formatPrice(z.pricePerHour)}</td>
-                  <td>
-                    <StatusBadge status={z.status} />
-                  </td>
-                  <td>
-                    <div className="cell-actions">
-                      <button
-                        type="button"
-                        className="btn btn--small btn--secondary"
-                        aria-label={`${t('admin.edit')}: ${z.name}`}
-                        onClick={() => editZone(z)}
-                      >
-                        {t('admin.edit')}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn--small btn--danger"
-                        aria-label={`${t('admin.delete')}: ${z.name}`}
-                        onClick={() => deleteZone(z)}
-                      >
-                        {t('admin.delete')}
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+        <div className="table-wrap">{/* scrolls sideways on narrow screens */}
+          <table>{/* all zones */}
+            <caption className="visually-hidden">{t('admin.zones')}</caption>{/* table name for screen readers */}
+            <thead>{/* header */}
+              <tr>{/* header row */}
+                <th scope="col">{t('admin.name')}</th>{/* "Name" */}
+                <th scope="col">{t('admin.type')}</th>{/* "Type" */}
+                <th scope="col" className="num">{/* right-aligned */}
+                  {t('panel.price')}{/* "Price" */}
+                </th>{/* end of the cell */}
+                <th scope="col">{t('panel.status')}</th>{/* "Current status" */}
+                <th scope="col">{t('admin.actions')}</th>{/* "Actions" */}
+              </tr>{/* end of the header row */}
+            </thead>{/* end of the header */}
+            <tbody>{/* body */}
+              {zones.map((z) => ( // one row per zone
+                <tr key={z.id}>{/* the row */}
+                  <th scope="row">{/* the name is the row header */}
+                    {z.isAccessible && <span aria-hidden="true">♿ </span>}{/* accessible symbol */}
+                    {z.hasRamp && <span aria-hidden="true">⊘ </span>}{/* ramp symbol */}
+                    {z.name}{/* the name */}
+                  </th>{/* end of the header cell */}
+                  <td>{/* type */}
+                    <TypeTag type={z.type} />{/* "Paid" ... */}
+                  </td>{/* end of the cell */}
+                  <td className="num">{formatPrice(z.pricePerHour)}</td>{/* price */}
+                  <td>{/* status */}
+                    <StatusBadge status={z.status} />{/* "Free" ... */}
+                  </td>{/* end of the cell */}
+                  <td>{/* actions */}
+                    <div className="cell-actions">{/* buttons side by side */}
+                      <button // edit button
+                        type="button" // not a form submit
+                        className="btn btn--small btn--secondary" // small grey button
+                        aria-label={`${t('admin.edit')}: ${z.name}`} // "Edit: IUS"
+                        onClick={() => editZone(z)} // fill the form
+                      >{/* end of the opening tag */}
+                        {t('admin.edit')}{/* "Edit" */}
+                      </button>{/* end of the button */}
+                      <button // delete button
+                        type="button" // not a form submit
+                        className="btn btn--small btn--danger" // small red button
+                        aria-label={`${t('admin.delete')}: ${z.name}`} // "Delete: IUS"
+                        onClick={() => deleteZone(z)} // delete after confirmation
+                      >{/* end of the opening tag */}
+                        {t('admin.delete')}{/* "Delete" */}
+                      </button>{/* end of the button */}
+                    </div>{/* end of the buttons */}
+                  </td>{/* end of the actions */}
+                </tr> // end of the row
+              ))}{/* end of the rows */}
+            </tbody>{/* end of the body */}
+          </table>{/* end of the table */}
+        </div>{/* end of the wrapper */}
+      </section>{/* end of the zones card */}
 
-      {/* Problem reports */}
-      <section className="card" aria-labelledby="problems-title">
-        <h2 id="problems-title">{t('admin.problems')}</h2>
-        <div className="field filters__inline">
-          <label htmlFor="problem-filter">{t('admin.filterStatus')}</label>
-          <select id="problem-filter" value={problemFilter} onChange={(e) => setProblemFilter(e.target.value)}>
-            <option value="">{t('admin.all')}</option>
-            {PROBLEM_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {t(`problemStatus.${s}`)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="table-wrap">
-          <table id="problems-table">
-            <caption className="visually-hidden">{t('admin.problems')}</caption>
-            <thead>
-              <tr>
-                <th scope="col">{t('admin.date')}</th>
-                <th scope="col">{t('admin.zone')}</th>
-                <th scope="col">{t('admin.category')}</th>
-                <th scope="col">{t('admin.description')}</th>
-                <th scope="col">{t('admin.photo')}</th>
-                <th scope="col">{t('admin.reporter')}</th>
-                <th scope="col">{t('admin.status')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {problems.length === 0 && (
-                <tr>
-                  <td colSpan={7} className="muted">
-                    {t('admin.noProblems')}
-                  </td>
-                </tr>
-              )}
-              {problems.map((p) => (
-                <tr key={p.id}>
-                  <td>{formatDate(p.createdAt, true)}</td>
-                  <td>
-                    <Link to={`/zones/${p.zoneId}`}>{p.zoneName}</Link>
-                  </td>
-                  <td>{t(`category.${p.category}`)}</td>
-                  {/* React escapes text, so user descriptions cannot inject HTML. */}
-                  <td className="description-cell">{p.description}</td>
-                  <td>
-                    {p.photoUrl ? (
-                      <a href={p.photoUrl} target="_blank" rel="noopener noreferrer">
-                        {t('admin.viewPhoto')}
-                      </a>
-                    ) : (
-                      '-'
-                    )}
-                  </td>
-                  <td>
-                    {p.reporterName}
-                    <br />
-                    <span className="muted">{p.reporterEmail}</span>
-                  </td>
-                  <td>
-                    {/* Each select has its own (hidden) label, e.g. "Status: IUS Parking A". */}
-                    <label htmlFor={`problem-status-${p.id}`} className="visually-hidden">
-                      {`${t('admin.status')}: ${p.zoneName}`}
-                    </label>
-                    <select
-                      id={`problem-status-${p.id}`}
-                      value={p.status}
-                      disabled={updatingId === p.id}
-                      onChange={(e) => changeProblemStatus(p, e.target.value)}
-                    >
-                      {PROBLEM_STATUSES.map((s) => (
-                        <option key={s} value={s}>
-                          {t(`problemStatus.${s}`)}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      <RampScheduleAdmin zones={zones} />{/* 2.1: ramp schedule */}
+      <AlertsAdmin zones={zones} />{/* 2.1: announcements */}
 
-      {/* Monthly CSV export */}
-      <section className="card" aria-labelledby="export-title">
-        <h2 id="export-title">{t('admin.export')}</h2>
-        <p className="muted">{t('admin.exportDesc')}</p>
-        <div className="field filters__inline">
-          <label htmlFor="export-month">{t('admin.month')}</label>
-          <input
-            ref={exportMonthRef}
-            id="export-month"
-            type="month"
-            required
-            value={exportMonth}
-            onChange={(e) => setExportMonth(e.target.value)}
-          />
-        </div>
-        <div className="button-row">
-          <button type="button" className="btn" disabled={exporting} onClick={() => downloadCsv('problems')}>
-            {t('admin.exportProblems')}
-          </button>
-          <button type="button" className="btn btn--secondary" disabled={exporting} onClick={() => downloadCsv('zones')}>
-            {t('admin.exportZones')}
-          </button>
-        </div>
-      </section>
-    </div>
-  );
-}
+      <section className="card" aria-labelledby="problems-title">{/* problem reports */}
+        <h2 id="problems-title">{t('admin.problems')}</h2>{/* "Problem reports" */}
+        <div className="field filters__inline">{/* status filter */}
+          <label htmlFor="problem-filter">{t('admin.filterStatus')}</label>{/* "Show" */}
+          <select id="problem-filter" value={problemFilter} onChange={(e) => setProblemFilter(e.target.value)}>{/* the filter */}
+            <option value="">{t('admin.all')}</option>{/* "All" */}
+            {PROBLEM_STATUSES.map((s) => ( // one option per status
+              <option key={s} value={s}>{/* the key */}
+                {t(`problemStatus.${s}`)}{/* the name */}
+              </option> // end of the option
+            ))}{/* end of the options */}
+          </select>{/* end of the select */}
+        </div>{/* end of the filter */}
+        <div className="table-wrap">{/* scrolls sideways on narrow screens */}
+          <table id="problems-table">{/* the reports */}
+            <caption className="visually-hidden">{t('admin.problems')}</caption>{/* table name for screen readers */}
+            <thead>{/* header */}
+              <tr>{/* header row */}
+                <th scope="col">{t('admin.date')}</th>{/* "Date" */}
+                <th scope="col">{t('admin.zone')}</th>{/* "Zone" */}
+                <th scope="col">{t('admin.category')}</th>{/* "Category" */}
+                <th scope="col">{t('admin.description')}</th>{/* "Description" */}
+                <th scope="col">{t('admin.photo')}</th>{/* "Photo" */}
+                <th scope="col">{t('admin.reporter')}</th>{/* "Reporter" */}
+                <th scope="col">{t('admin.status')}</th>{/* "Status" */}
+              </tr>{/* end of the header row */}
+            </thead>{/* end of the header */}
+            <tbody>{/* body */}
+              {problems.length === 0 && ( // no reports
+                <tr>{/* one row */}
+                  <td colSpan={7} className="muted">{/* across all columns */}
+                    {t('admin.noProblems')}{/* "No problem reports." */}
+                  </td>{/* end of the cell */}
+                </tr> // end of the row
+              )}{/* end of the empty check */}
+              {problems.map((p) => ( // one row per report
+                <tr key={p.id}>{/* the row */}
+                  <td>{formatDate(p.createdAt, true)}</td>{/* date and time */}
+                  <td>{/* zone */}
+                    <Link to={`/zones/${p.zoneId}`}>{p.zoneName}</Link>{/* link to the zone */}
+                  </td>{/* end of the cell */}
+                  <td>{t(`category.${p.category}`)}</td>{/* category */}
+                  <td className="description-cell">{p.description}</td>{/* React escapes text, so descriptions cannot inject HTML */}
+                  <td>{/* photo */}
+                    {p.photoUrl ? ( // a photo exists
+                      <a href={p.photoUrl} target="_blank" rel="noopener noreferrer">{/* opens in a new tab */}
+                        {t('admin.viewPhoto')}{/* "View photo" */}
+                      </a> // end of the link
+                    ) : ( // no photo
+                      '-' // a dash
+                    )}{/* end of the choice */}
+                  </td>{/* end of the cell */}
+                  <td>{/* reporter */}
+                    {p.reporterName}{/* name */}
+                    <br />{/* new line */}
+                    <span className="muted">{p.reporterEmail}</span>{/* e-mail */}
+                  </td>{/* end of the cell */}
+                  <td>{/* status */}
+                    <label htmlFor={`problem-status-${p.id}`} className="visually-hidden">{/* each select has its own hidden label */}
+                      {`${t('admin.status')}: ${p.zoneName}`}{/* e.g. "Status: IUS Parking A" */}
+                    </label>{/* end of the label */}
+                    <select // the status select
+                      id={`problem-status-${p.id}`} // linked to the label
+                      value={p.status} // current status
+                      disabled={updatingId === p.id} // while saving
+                      onChange={(e) => changeProblemStatus(p, e.target.value)} // save the new status
+                    >{/* end of the opening tag */}
+                      {PROBLEM_STATUSES.map((s) => ( // one option per status
+                        <option key={s} value={s}>{/* the key */}
+                          {t(`problemStatus.${s}`)}{/* the name */}
+                        </option> // end of the option
+                      ))}{/* end of the options */}
+                    </select>{/* end of the select */}
+                  </td>{/* end of the cell */}
+                </tr> // end of the row
+              ))}{/* end of the rows */}
+            </tbody>{/* end of the body */}
+          </table>{/* end of the table */}
+        </div>{/* end of the wrapper */}
+      </section>{/* end of the problems card */}
+
+      <section className="card" aria-labelledby="export-title">{/* monthly CSV export */}
+        <h2 id="export-title">{t('admin.export')}</h2>{/* "Monthly municipality report" */}
+        <p className="muted">{t('admin.exportDesc')}</p>{/* explanation */}
+        <div className="field filters__inline">{/* month */}
+          <label htmlFor="export-month">{t('admin.month')}</label>{/* "Month" */}
+          <input // the month input
+            ref={exportMonthRef} // focus it when empty
+            id="export-month" // linked to the label
+            type="month" // month picker
+            required // must not be empty
+            value={exportMonth} // current value
+            onChange={(e) => setExportMonth(e.target.value)} // store it
+          />{/* end of the input */}
+        </div>{/* end of the field */}
+        <div className="button-row">{/* buttons */}
+          <button type="button" className="btn" disabled={exporting} onClick={() => downloadCsv('problems')}>{/* problems CSV */}
+            {t('admin.exportProblems')}{/* "Download problem reports (CSV)" */}
+          </button>{/* end of the button */}
+          <button type="button" className="btn btn--secondary" disabled={exporting} onClick={() => downloadCsv('zones')}>{/* zones CSV */}
+            {t('admin.exportZones')}{/* "Download zone statistics (CSV)" */}
+          </button>{/* end of the button */}
+        </div>{/* end of the buttons */}
+      </section>{/* end of the export card */}
+    </div> // end of the page
+  ); // end of return
+} // end of AdminPage

@@ -1,14 +1,22 @@
-import { Router } from 'express';
-import { requireRole } from '../middleware/auth.js';
-import * as zones from '../controllers/zonesController.js';
+/**
+ * routes/zones.js - zones under /api/zones, including (2.1) typical
+ * occupancy and the ramp schedule.
+ */
+import { Router } from 'express'; // Express router
+import { requireRole } from '../middleware/auth.js'; // role check
+import * as zones from '../controllers/zonesController.js'; // zone handlers
+import * as ramp from '../controllers/rampSchedulesController.js'; // 2.1: ramp schedule handlers
 
-const router = Router();
+const router = Router(); // create the group
 
-router.get('/', zones.listZones);
-router.get('/:id', zones.getZone);
+router.get('/', zones.listZones); // GET /api/zones (public)
+router.get('/:id', zones.getZone); // GET /api/zones/:id (public)
+router.get('/:id/typical', zones.typicalOccupancy); // 2.1: GET /api/zones/:id/typical?day=1..7 (public)
 // Only the municipality/admin can change zone data.
-router.post('/', requireRole('admin'), zones.createZone);
-router.put('/:id', requireRole('admin'), zones.updateZone);
-router.delete('/:id', requireRole('admin'), zones.deleteZone);
+router.post('/', requireRole('admin'), zones.createZone); // POST /api/zones
+router.put('/:id', requireRole('admin'), zones.updateZone); // PUT /api/zones/:id
+router.delete('/:id', requireRole('admin'), zones.deleteZone); // DELETE /api/zones/:id
+router.post('/:id/ramp-schedule', requireRole('admin'), ramp.createEntry); // 2.1: POST /api/zones/:id/ramp-schedule
+router.delete('/:id/ramp-schedule/:entryId', requireRole('admin'), ramp.deleteEntry); // 2.1: DELETE /api/zones/:id/ramp-schedule/:entryId
 
-export default router;
+export default router; // used in app.js
