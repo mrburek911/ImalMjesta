@@ -6,7 +6,7 @@ import { test } from 'node:test'; // Node's built-in test runner
 import assert from 'node:assert/strict'; // strict comparison helpers
 import { distanceMeters } from '../../client/src/utils/geo.js'; // distance
 import { findBestSpot } from '../../client/src/utils/bestSpot.js'; // best spot now
-import { createTimer, durationOptions, defaultDuration, formatCountdown, timerPhase, isValidTimer } from '../../client/src/utils/timerMath.js'; // timer maths
+import { createParking, withTimer, isForgotten, durationOptions, defaultDuration, formatCountdown, timerPhase, isValidParking } from '../../client/src/utils/timerMath.js'; // timer maths
 import { safeNextPath } from '../../client/src/utils/safeNext.js'; // login redirect check
 import { createFormatters } from '../../client/src/utils/format.js'; // formatters
 import { walkingMinutes, walkToIus, MAX_WALK_MINUTES, IUS_ENTRANCE, DETOUR_FACTOR, WALK_METERS_PER_MINUTE } from '../../client/src/utils/walking.js'; // 2.2: walking time
@@ -42,16 +42,30 @@ test('timer helpers calculate durations, phases and countdowns', () => { // one 
   assert.deepEqual(durationOptions(45), [15, 30, 45, 60, 90, 120, 180, 240]); // a zone limit is added in order
   assert.equal(defaultDuration(45), 45); // the zone limit is pre-selected
   assert.equal(defaultDuration(null), 60); // otherwise 60 minutes
-  const timer = createTimer({ id: 1, name: 'A' }, 30, 0); // 30-minute timer starting at time 0
+  const timer = withTimer(createParking({ id: 1, name: 'A' }, 0), 30, 0); // 30-minute timer starting at time 0
   assert.equal(timer.endsAt, 30 * 60_000); // ends after 30 minutes
-  assert.ok(isValidTimer(timer)); // it is a valid timer
+  assert.ok(isValidParking(timer)); // it is valid
   assert.equal(timerPhase(timer, 0), 'running'); // at the start
   assert.equal(timerPhase(timer, 21 * 60_000), 'warning'); // 9 minutes left
   assert.equal(timerPhase(timer, 30 * 60_000), 'ended'); // time is up
   assert.equal(formatCountdown(65 * 60_000 + 9_000), '1:05:09'); // with hours
   assert.equal(formatCountdown(42 * 60_000 + 10_000), '42:10'); // without hours
   assert.equal(formatCountdown(-5000), '0:00'); // never negative
-  assert.equal(isValidTimer({ zoneId: 'x' }), false); // damaged data is rejected
+  assert.equal(isValidParking({ zoneId: 'x' }), false); // damaged data is rejected
+}); // end of test
+
+test('2.7 a parking spot works without a timer and is forgotten after a day', () => { // one test case
+  const HOUR = 60 * 60_000; // one hour in milliseconds
+  const parking = createParking({ id: 4, name: 'B' }, 1000); // parked, no timer
+  assert.equal(parking.endsAt, null); // no end
+  assert.ok(isValidParking(JSON.parse(JSON.stringify(parking)))); // survives being saved and read
+  assert.equal(timerPhase(parking, 1000 + 5 * HOUR), 'none'); // never "time is up"
+  assert.equal(isForgotten(parking, 1000 + 24 * HOUR), false); // exactly one day: still there
+  assert.equal(isForgotten(parking, 1001 + 24 * HOUR), true); // longer: forgotten
+  const timed = withTimer(parking, 240, 1000 + 20 * HOUR); // a timer started late
+  assert.equal(timed.startedAt, 1000); // still parked since the beginning
+  assert.equal(isForgotten(timed, 1000 + 40 * HOUR), false); // counted from the end of the timer
+  assert.equal(isValidParking({ ...parking, endsAt: 500 }), false); // an end before the start is damaged data
 }); // end of test
 
 test('safeNextPath only allows paths on this site', () => { // one test case

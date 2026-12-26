@@ -7,7 +7,8 @@
  * star, directions, the parking timer, "usually at this hour", the planned
  * closure note and the number of accessible spots. 2.2 adds the walking
  * time to the university, how and where to pay, the arrival forecast,
- * "Notify me when free" and the one-tap "Still free?" confirmation.
+ * "Notify me when free" and the one-tap "Still free?" confirmation. 2.7: the
+ * main button is "I parked here", and the timer appears after parking.
  *
  * Props:
  *   zone, user
@@ -25,6 +26,8 @@ import useFormat from '../hooks/useFormat.js'; // formatting
 import { StatusBadge, TypeTag, AccessibleTag, STATUS_SYMBOLS, AccessTag } from './StatusBadge.jsx'; // badges
 import FavoriteButton from './FavoriteButton.jsx'; // 2.1: star
 import NavigateLinks from './NavigateLinks.jsx'; // 2.1: directions
+import ParkButton from './ParkButton.jsx'; // 2.7: "I parked here" / "I'm leaving now"
+import { useParking } from '../context/ParkingContext.jsx'; // 2.7: where the driver is parked
 import TimerControls from './TimerControls.jsx'; // 2.1: parking timer
 import TypicalNow from './TypicalNow.jsx'; // 2.1: usual status at this hour
 import ArrivalForecast from './ArrivalForecast.jsx'; // 2.2: forecast for the arrival time
@@ -67,6 +70,7 @@ export function ConfirmStatusButton({ zone, onReport, busy, className = '' }) { 
  */
 function ReportActions({ zone, user, onReport, onLeaving, busy }) { // used below
   const { t } = useI18n(); // translate function
+  const { parking } = useParking(); // 2.7: where the driver is parked
   const location = useLocation(); // the current address
   const online = useOnline(); // 2.4: is the server reachable?
 
@@ -103,10 +107,12 @@ function ReportActions({ zone, user, onReport, onLeaving, busy }) { // used belo
           ))}{/* end of the buttons */}
         </div>{/* end of the row */}
       </fieldset>{/* end of the group */}
-      <button type="button" className="btn btn--secondary" disabled={busy || !online} onClick={() => onLeaving(zone)}>{/* "I'm leaving now" */}
-        <span aria-hidden="true">🚗 </span>{/* car symbol */}
-        {t('leaving.button')}{/* the text */}
-      </button>{/* end of the button */}
+      {parking?.zoneId !== zone.id && ( // 2.7: for drivers who did not press "I parked here" (otherwise the main button says it)
+        <button type="button" className="btn btn--secondary" disabled={busy || !online} onClick={() => onLeaving(zone)}>{/* "I'm leaving now" */}
+          <span aria-hidden="true">🚗 </span>{/* car symbol */}
+          {t('leaving.button')}{/* the text */}
+        </button> // end of the button
+      )}{/* end of the parking check */}
     </div> // end of the actions
   ); // end of return
 } // end of ReportActions
@@ -225,11 +231,12 @@ export default function ZoneDetails({ // the main component
       <ArrivalForecast zoneId={zone.id} zoneStatus={zone.status} idPrefix={idPrefix} />{/* 2.2: "In 20 minutes it will probably be: Crowded" */}
       <NavigateLinks zone={zone} />{/* 2.1: Google Maps / Apple Maps */}
 
+      <ParkButton zone={zone} onLeaving={onLeaving} busy={busy} />{/* 2.7: "I parked here" / "I'm leaving now" (no account needed) */}
+      <TimerControls zone={zone} idPrefix={idPrefix} />{/* 2.1: parking timer (2.7: only while parked here) */}
+
       <ReportActions zone={zone} user={user} onReport={onReport} onLeaving={onLeaving} busy={busy} />{/* report buttons */}
 
       <WatchButton zone={zone} idPrefix={idPrefix} />{/* 2.2: notify me when free (no account needed) */}
-
-      <TimerControls zone={zone} idPrefix={idPrefix} />{/* 2.1: parking timer */}
 
       {showLinks && ( // links to other pages
         <p className="zone-links">{/* two links */}

@@ -41,7 +41,7 @@ export default function AboutPage() { // the route "/about"
           ))}{/* end of the items */}
         </ul>{/* end of the list */}
 
-        <h2>{t('about.newTitle')}</h2>{/* 2.6: "New in version 2.6" */}
+        <h2>{t('about.newTitle')}</h2>{/* 2.7: "New in version 2.7" */}
         <ul>{/* features */}
           {[1, 2, 3].map((n) => ( // three items
             <li key={n}>{t(`about.new${n}`)}</li> // one item

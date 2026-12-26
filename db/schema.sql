@@ -1,7 +1,7 @@
 -- =====================================================================
--- ImalMjesta 2.6 - database schema (PostgreSQL 13 or newer)
+-- ImalMjesta 2.7 - database schema (PostgreSQL 13 or newer)
 --
--- How to run it:  npm run db:reset   (or: psql -d imalmjesta_26 -f db/schema.sql)
+-- How to run it:  npm run db:reset   (or: psql -d imalmjesta_27 -f db/schema.sql)
 -- WARNING: this file deletes and recreates all tables (for development).
 --
 -- Design notes:

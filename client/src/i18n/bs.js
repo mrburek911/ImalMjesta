@@ -10,7 +10,7 @@ const bs = { // the Bosnian dictionary
     name: 'ImalMjesta', // the app's name
     skipToContent: 'Preskoči na glavni sadržaj', // link for keyboard users that jumps over the menu
     loading: 'Učitavanje…', // shown while data loads
-    footer: 'ImalMjesta v2.6 · studentski projekat · podaci karte © OpenStreetMap saradnici', // footer line
+    footer: 'ImalMjesta v2.7 · studentski projekat · podaci karte © OpenStreetMap saradnici', // footer line
   }, // end of app
   nav: { // navigation menu
     label: 'Glavna navigacija', // name of the menu for screen readers
@@ -162,10 +162,22 @@ const bs = { // the Bosnian dictionary
     started: 'Tajmer je pokrenut. Podsjetnik stiže 10 minuta prije isteka.', // confirmation
     stopped: 'Tajmer je zaustavljen.', // confirmation
     note: 'Radi dok je ova stranica otvorena u pregledniku. Čuva se samo u ovom pregledniku.', // limitation
-    replaces: 'Novi tajmer zamjenjuje onaj za {zone}.', // warning when another timer runs
     showZone: 'Prikaži zonu', // link in the banner
     notificationTitle: 'ImalMjesta parking tajmer', // title of the browser notification
   }, // end of timer
+  parking: { // 2.7: "I parked here" / "I'm leaving now"
+    region: 'Vaš parking', // name of the banner for screen readers
+    button: 'Parkiram ovdje', // main button of a zone
+    howFull: 'Koliko je puno?', // question after parking
+    howFullNow: 'Koliko je puno sada?', // question after leaving
+    saved: 'Vaše parking mjesto se čuva samo u ovom pregledniku.', // where the parking spot is stored
+    thanks: 'Hvala!', // heading after leaving
+    done: 'Gotovo', // closes the dialog after parking
+    skip: 'Preskoči', // closes the dialog without a report
+    ended: 'Parkiranje je završeno.', // guest: confirmation
+    endedOffline: 'Parkiranje je završeno. Niste na mreži, pa drugi vozači nisu obaviješteni.', // confirmation without a connection
+    replaces: 'Već ste označeni kao parkirani: {zone}. Novi parking to zamjenjuje.', // hint while parked in another zone
+  }, // end of parking
   typical: { // 2.1: typical occupancy
     title: 'Uobičajena zauzetost', // heading
     now: 'Obično u {hour} ({day}):', // e.g. "Obično u 08:00 (ponedjeljak):"
@@ -200,7 +212,7 @@ const bs = { // the Bosnian dictionary
     distance: 'udaljeno {m} m', // distance of a notice
     none: 'Trenutno niko ne oslobađa mjesto.', // empty list
     button: 'Upravo odlazim', // button
-    sent: 'Hvala! Drugi će 5 minuta vidjeti da se mjesto oslobađa.', // confirmation
+    sent: 'Drugi će 5 minuta vidjeti da se mjesto oslobađa.', // text of the dialog after leaving
     badge: '{n} odlazi', // count in the panel
   }, // end of leaving
   panel: { // zone details panel
@@ -405,16 +417,16 @@ const bs = { // the Bosnian dictionary
     howTitle: 'Kako radi', // heading
     how1: 'Vozači prijavljuju da li je zona slobodna, s gužvom ili puna. Svaka prijava vrijedi 30 minuta, a zatim istekne.', // step
     how2: 'Ako više ljudi prijavi, aplikacija kombinuje njihove prijave. Prijave vozača koji su često u pravu vrijede više, a svježe prijave vrijede više od starijih.', // step
-    how3: 'Kada napuštate mjesto, pritisnite "Upravo odlazim" da ljudi u blizini znaju da će se mjesto osloboditi.', // step
+    how3: 'Kada parkirate, pritisnite "Parkiram ovdje" i recite koliko je puno. Kada odlazite, pritisnite "Upravo odlazim", da drugi znaju da će se mjesto osloboditi.', // 2.7: step
     how4: 'Općina vidi statistiku i prijave problema, planira zatvaranja rampe, objavljuje obavještenja i može preuzeti mjesečni izvještaj.', // step
     noAccountTitle: 'Korisno i bez računa', // 2.1: heading
     noAccount1: 'Karta uživo s trenutnim ažuriranjima, upute za vožnju, "Najbolje mjesto sada" i uobičajena zauzetost za svaki sat.', // 2.1: list item
-    noAccount2: 'Favoriti i parking tajmer s podsjetnikom - čuvaju se samo u vašem pregledniku.', // 2.1: list item
+    noAccount2: 'Favoriti, gdje ste parkirali i parking tajmer s podsjetnikom - čuvaju se samo u vašem pregledniku.', // 2.1: list item
     noAccount3: 'Tamni način i veći tekst u meniju "Prikaz".', // 2.1: list item
-    newTitle: 'Novo u verziji 2.6', // 2.6: heading
-    new1: 'Sigurniji računi: nakon 10 pogrešnih lozinki, pogađanje za taj račun je blokirano 15 minuta.', // 2.6: list item
-    new2: 'Pravednije prijave: ista prijava poslana mnogo puta odjednom sada se računa samo jednom.', // 2.6: list item
-    new3: 'Parkinzi su isti kao u verziji 2.5: 39 zona.', // 2.6: list item
+    newTitle: 'Novo u verziji 2.7', // 2.7: heading
+    new1: '"Parkiram ovdje": jedno dugme čuva gdje ste parkirali i pita koliko je puno. Dovoljan je jedan dodir.', // 2.7: list item
+    new2: '"Upravo odlazim": javlja drugima da se mjesto oslobađa i završava vaše parkiranje i tajmer.', // 2.7: list item
+    new3: 'Što više vozača koristi ova dva dugmeta, to manje mjesta pokazuje "Nepoznato".', // 2.7: list item
     sourceTitle: 'Odakle dolaze zone', // 2.4: heading
     sourceText: 'Zone oko IUS-a unio je projektni tim. Ostale dolaze s OpenStreetMapa (© OpenStreetMap saradnici), a podaci su preuzeti 21. decembra 2026. Projektni tim poznaje mjesta na Pejtonu, Lužanima, oko terminala i u Sokolović-koloniji, ali nije svugdje provjerio cijene i pravila. Ono što ne znamo prikazano je kao "nije poznato" ili "nije uneseno".', // 2.4: text
     moreTitle: 'Šta još može', // 2.4: heading for the 2.2 features

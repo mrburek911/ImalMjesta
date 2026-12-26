@@ -2,8 +2,8 @@
  * api.test.js - automated tests of the real API against a real database.
  *
  * SAFETY: these tests DELETE and recreate all data, so they only ever use a
- * database whose name ends with "_test" (default: imalmjesta_26_test).
- * Create it once:  sudo -u postgres psql -c "CREATE DATABASE imalmjesta_26_test OWNER imalmjesta;"
+ * database whose name ends with "_test" (default: imalmjesta_27_test).
+ * Create it once:  sudo -u postgres psql -c "CREATE DATABASE imalmjesta_27_test OWNER imalmjesta;"
  * Run with:        npm test
  */
 import { test, before, after } from 'node:test'; // Node's built-in test runner
@@ -12,7 +12,7 @@ import { execFileSync } from 'node:child_process'; // runs the db-reset script a
 import { once } from 'node:events'; // waits for one event (e.g. "listening")
 import { fileURLToPath } from 'node:url'; // file URL -> path
 
-const TEST_DB = process.env.PGDATABASE_TEST || 'imalmjesta_26_test'; // the test database name
+const TEST_DB = process.env.PGDATABASE_TEST || 'imalmjesta_27_test'; // the test database name
 if (!TEST_DB.endsWith('_test')) throw new Error(`Refusing to run: "${TEST_DB}" does not end with "_test".`); // never touch real data
 process.env.PGDATABASE = TEST_DB; // set BEFORE the server code is loaded, so dotenv does not override it
 const ROOT = fileURLToPath(new URL('../../', import.meta.url)); // the project folder

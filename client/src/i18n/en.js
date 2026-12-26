@@ -10,7 +10,7 @@ const en = { // the English dictionary
     name: 'ImalMjesta', // the app's name
     skipToContent: 'Skip to main content', // link for keyboard users that jumps over the menu
     loading: 'Loading…', // shown while data loads
-    footer: 'ImalMjesta v2.6 · student project · map data © OpenStreetMap contributors', // footer line
+    footer: 'ImalMjesta v2.7 · student project · map data © OpenStreetMap contributors', // footer line
   }, // end of app
   nav: { // navigation menu
     label: 'Main navigation', // name of the menu for screen readers
@@ -155,17 +155,29 @@ const en = { // the English dictionary
     duration: 'How long will you park?', // label of the duration select
     start: 'Start timer', // start button
     stop: 'Stop timer', // stop button
-    running: 'Parked at {zone}', // banner text
+    running: 'Parked: {zone}', // banner text
     left: '{time} left', // countdown, e.g. "42:10 left"
     ended: 'Time is up at {zone}!', // when the time has run out
     warning: 'Only {n} minutes left at {zone}.', // reminder before the end
     started: 'Timer started. You will get a reminder 10 minutes before the end.', // confirmation
     stopped: 'Timer stopped.', // confirmation
     note: 'Works while this page is open in your browser. Saved in this browser only.', // limitation
-    replaces: 'Starting a new timer replaces the one at {zone}.', // warning when another timer runs
     showZone: 'Show zone', // link in the banner
     notificationTitle: 'ImalMjesta parking timer', // title of the browser notification
   }, // end of timer
+  parking: { // 2.7: "I parked here" / "I'm leaving now"
+    region: 'Your parking', // name of the banner for screen readers
+    button: 'I parked here', // main button of a zone
+    howFull: 'How full is it?', // question after parking
+    howFullNow: 'How full is it now?', // question after leaving
+    saved: 'Your parking spot is saved only in this browser.', // where the parking spot is stored
+    thanks: 'Thank you!', // heading after leaving
+    done: 'Done', // closes the dialog after parking
+    skip: 'Skip', // closes the dialog without a report
+    ended: 'Parking ended.', // guest: confirmation
+    endedOffline: 'Parking ended. You are offline, so other drivers were not told.', // confirmation without a connection
+    replaces: 'You are marked as parked at {zone}. Parking here replaces that.', // hint while parked in another zone
+  }, // end of parking
   typical: { // 2.1: typical occupancy
     title: 'Typical occupancy', // heading
     now: 'Usually at {hour} on {day}s:', // e.g. "Usually at 08:00 on Mondays:"
@@ -200,7 +212,7 @@ const en = { // the English dictionary
     distance: '{m} m away', // distance of a notice
     none: 'No one is leaving a spot right now.', // empty list
     button: "I'm leaving now", // button
-    sent: 'Thanks! Others will see for 5 minutes that a spot is being freed.', // confirmation
+    sent: 'Others will see for 5 minutes that a spot is being freed.', // text of the dialog after leaving
     badge: '{n} leaving', // count in the panel
   }, // end of leaving
   panel: { // zone details panel
@@ -405,16 +417,16 @@ const en = { // the English dictionary
     howTitle: 'How it works', // heading
     how1: 'Drivers report if a zone is free, crowded or full. Each report counts for 30 minutes, then it expires.', // step
     how2: 'If several people report, the app combines their reports. Reports from drivers who are often right count more, and fresh reports count more than older ones.', // step
-    how3: 'When you leave a spot, press "I\'m leaving now" so people nearby know a spot is about to be free.', // step
+    how3: 'When you park, press "I parked here" and say how full it is. When you go, press "I\'m leaving now", so others know that a spot is about to be free.', // 2.7: step
     how4: 'The municipality sees statistics and problem reports, plans ramp closures, publishes announcements and can download a monthly report.', // step
     noAccountTitle: 'Useful without an account', // 2.1: heading
     noAccount1: 'Live map with instant updates, directions, "Best spot now" and the typical occupancy for every hour.', // 2.1: list item
-    noAccount2: 'Favourites and a parking timer with a reminder - saved only in your browser.', // 2.1: list item
+    noAccount2: 'Favourites, where you parked, and a parking timer with a reminder - saved only in your browser.', // 2.1: list item
     noAccount3: 'Dark mode and larger text in the "Display" menu.', // 2.1: list item
-    newTitle: 'New in version 2.6', // 2.6: heading
-    new1: 'Safer accounts: after 10 wrong passwords, an account cannot be guessed any further for 15 minutes.', // 2.6: list item
-    new2: 'Fairer reports: sending the same report many times at once now counts only once.', // 2.6: list item
-    new3: 'The parking places are the same as in version 2.5: 39 zones.', // 2.6: list item
+    newTitle: 'New in version 2.7', // 2.7: heading
+    new1: '"I parked here": one button saves where you parked and asks how full it is. One tap is enough.', // 2.7: list item
+    new2: '"I\'m leaving now": tells others that a spot is being freed, and ends your parking and the timer.', // 2.7: list item
+    new3: 'The more drivers use the two buttons, the fewer places show "Unknown".', // 2.7: list item
     sourceTitle: 'Where the zones come from', // 2.4: heading
     sourceText: 'The zones around IUS come from the project team. The others come from OpenStreetMap (© OpenStreetMap contributors) and were read on 21 December 2026. The project team knows the places in Pejton, Lužani, around the terminal and in Sokolović-kolonija, but has not checked prices and rules everywhere. What we do not know is shown as "not known" or "not entered".', // 2.4: text
     moreTitle: 'What else it can do', // 2.4: heading for the 2.2 features

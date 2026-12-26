@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url'; // converts this module's URL (file://
 import dotenv from 'dotenv'; // library that reads KEY=value lines from a .env file into process.env
 
 // The project root folder: one level above this "server" folder.
-export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); // absolute path of ImalMjesta_2.6
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); // absolute path of ImalMjesta_2.7
 export const PRIVATE_DIR = path.join(ROOT, '#_NOT_FOR_GITHUB'); // folder with private files
 export const ENV_FILE = path.join(PRIVATE_DIR, '.env'); // the private settings file
 

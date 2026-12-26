@@ -10,7 +10,7 @@
  *   WatchProvider        - 2.2 "notify me when free" (uses translations, toasts, live updates)
  *   GuideProvider        - 2.2 first-visit guide (uses translations)
  *   FavoritesProvider    - 2.1 favourite zones
- *   ParkingTimerProvider - 2.1 parking timer (uses translations + toasts)
+ *   ParkingProvider     - 2.1 parking timer, 2.7 "I parked here" (uses translations + toasts)
  *   AuthProvider         - the logged-in user
  */
 import React from 'react'; // React itself (for StrictMode)
@@ -30,7 +30,7 @@ import { LiveUpdatesProvider } from './context/LiveUpdatesContext.jsx'; // 2.1: 
 import { WatchProvider } from './context/WatchContext.jsx'; // 2.2: notify me when free
 import { GuideProvider } from './context/GuideContext.jsx'; // 2.2: first-visit guide
 import { FavoritesProvider } from './context/FavoritesContext.jsx'; // 2.1: favourites
-import { ParkingTimerProvider } from './context/ParkingTimerContext.jsx'; // 2.1: parking timer
+import { ParkingProvider } from './context/ParkingContext.jsx'; // 2.1: parking timer, 2.7: "I parked here"
 import { AuthProvider } from './context/AuthContext.jsx'; // the user
 
 createRoot(document.getElementById('root')).render( // draw the app into <div id="root"> (index.html)
@@ -44,11 +44,11 @@ createRoot(document.getElementById('root')).render( // draw the app into <div id
                 <WatchProvider>{/* 2.2: notify me when free */}
                   <GuideProvider>{/* 2.2: first-visit guide */}
                     <FavoritesProvider>{/* 2.1: favourites */}
-                      <ParkingTimerProvider>{/* 2.1: timer */}
+                      <ParkingProvider>{/* 2.7: where the driver is parked, and the timer */}
                         <AuthProvider>{/* the user */}
                           <App />{/* the pages */}
                         </AuthProvider>{/* end of AuthProvider */}
-                      </ParkingTimerProvider>{/* end of ParkingTimerProvider */}
+                      </ParkingProvider>{/* end of ParkingProvider */}
                     </FavoritesProvider>{/* end of FavoritesProvider */}
                   </GuideProvider>{/* end of GuideProvider */}
                 </WatchProvider>{/* end of WatchProvider */}

@@ -2,7 +2,7 @@
  * QuickReport.jsx - 2.2 content of the small popup that opens when a zone
  * marker is clicked (or chosen with Enter / Space): the zone's status, the
  * report buttons (one tap), "Still free? Confirm", and a "Details" button
- * that opens the full side panel. Guests see a login link instead of the
+ * that opens the full side panel. 2.7: + "I parked here". Guests see a login link instead of the
  * report buttons.
  *
  * Focus: the popup heading receives focus when the popup opens; Escape
@@ -13,6 +13,8 @@ import { Link, useLocation } from 'react-router-dom'; // links + current address
 import { useI18n } from '../i18n/I18nContext.jsx'; // translations
 import useFormat from '../hooks/useFormat.js'; // formatting
 import { StatusBadge, STATUS_SYMBOLS, AccessTag } from './StatusBadge.jsx'; // status pill + symbols
+import ParkButton from './ParkButton.jsx'; // 2.7: "I parked here" / "I'm leaving now"
+import useZoneActions from '../hooks/useZoneActions.js'; // 2.7: the "leaving" action
 import { ConfirmStatusButton } from './ZoneDetails.jsx'; // "Still free? Confirm"
 import { OfflineNote } from './OfflineBanner.jsx'; // 2.4: "Reporting needs an internet connection."
 import { useOnline } from '../context/ConnectionContext.jsx'; // 2.4: is there a connection?
@@ -33,6 +35,7 @@ export default function QuickReport({ zone, user, busy, onReport, onDetails, onC
   const { timeAgo, formatPrice } = useFormat(); // formatting
   const location = useLocation(); // the current address
   const online = useOnline(); // 2.4: is the server reachable?
+  const { leave, busy: leavingBusy } = useZoneActions(); // 2.7: "I'm leaving now" (the map updates through live updates)
   const headingRef = useRef(null); // the popup heading
   const headingId = `quick-${zone.id}-title`; // unique id (one popup per marker)
 
@@ -61,6 +64,7 @@ export default function QuickReport({ zone, user, busy, onReport, onDetails, onC
         {zone.access !== 'public' && ' '}{/* 2.5: a space before the tag */}
         <AccessTag access={zone.access} />{/* 2.5: "Customers only" (nothing for public zones) */}
       </p>{/* end of the status line */}
+      <ParkButton zone={zone} onLeaving={leave} busy={busy || leavingBusy} />{/* 2.7: "I parked here" / "I'm leaving now" */}
       <OfflineNote />{/* 2.4: why the buttons are switched off (nothing while online) */}
       {user ? ( // logged in: the report buttons
         <>{/* confirm + buttons */}

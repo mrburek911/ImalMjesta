@@ -13,7 +13,7 @@ import { once } from 'node:events'; // waits for one event (e.g. "listening")
 import { createServer } from 'node:net'; // finds a free port
 import { fileURLToPath } from 'node:url'; // file URL -> path
 
-const TEST_DB = process.env.PGDATABASE_TEST || 'imalmjesta_26_test'; // the test database name
+const TEST_DB = process.env.PGDATABASE_TEST || 'imalmjesta_27_test'; // the test database name
 if (!TEST_DB.endsWith('_test')) throw new Error(`Refusing to run: "${TEST_DB}" does not end with "_test".`); // never touch real data
 process.env.PGDATABASE = TEST_DB; // set BEFORE the server code is loaded, so dotenv does not override it
 const ROOT = fileURLToPath(new URL('../../', import.meta.url)); // the project folder

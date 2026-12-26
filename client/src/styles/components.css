@@ -167,6 +167,14 @@
 .navigate-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); } /* 2.1: directions */
 .navigate-links__label { font-weight: 600; } /* "Directions:" */
 
+/* 2.7: "I parked here" button and its dialog */
+.park-button { margin: var(--space-3) 0; } /* space around it */
+.park-button .btn { width: 100%; } /* the full width: easy to hit on a phone */
+.park-button .hint { margin: var(--space-1) 0 0; } /* close to the button */
+.quick-report .park-button { margin: var(--space-2) 0; } /* less space in the map popup */
+.parking-dialog__sent { margin: 0 0 var(--space-3); font-weight: 700; } /* "Thank you! ..." */
+.parking-dialog .status-buttons { margin-bottom: var(--space-3); } /* space below the question */
+.parking-dialog h2 { overflow-wrap: anywhere; } /* long zone names fit on small phones */
 .timer-controls { border-top: 1px solid var(--color-border); padding-top: var(--space-3); margin: var(--space-3) 0; } /* 2.1: timer box */
 .timer-controls__title { font-size: 1rem; } /* "Parking timer" */
 .timer-controls__row { display: flex; flex-wrap: wrap; gap: var(--space-2); } /* select + button */
@@ -485,6 +493,10 @@ details.data-table summary { cursor: pointer; color: var(--color-brand); font-we
 .quick-report-popup .leaflet-popup-tip { background: var(--color-surface); color: var(--color-text); } /* ... and its tip follow the theme */
 .quick-report-popup .leaflet-popup-content { margin: var(--space-3) var(--space-4); font-size: 1rem; line-height: 1.45; font-family: var(--font); } /* page font size (Leaflet uses 12px) */
 .quick-report-popup .leaflet-popup-content { max-width: calc(100vw - 120px); } /* on phones the popup must fit inside the map (max-width beats Leaflet's inline width) */
+/* 2.7: on a small phone the popup can be higher than the map: scroll inside it, so every button can be reached */
+.leaflet-container { container-type: size; } /* lets the next rule measure the map ("cqh" = percent of its height) */
+.quick-report-popup .leaflet-popup-content { max-height: calc(100cqh - 100px); overflow-y: auto; } /* minus the popup's tip and the space around it */
+.quick-report-popup .leaflet-popup-content { margin: calc(var(--space-3) - 4px) calc(var(--space-4) - 4px); padding: 4px; } /* the same space as before, but the focus ring of the buttons is not cut off */
 .quick-report-popup a { color: var(--color-brand); } /* links in the theme colour (Leaflet sets blue) */
 .leaflet-container .quick-report-popup a.leaflet-popup-close-button { color: var(--color-muted); width: 32px; height: 32px; font-size: 22px; line-height: 32px; } /* bigger close button */
 .quick-report { display: grid; gap: var(--space-2); } /* stacked content */

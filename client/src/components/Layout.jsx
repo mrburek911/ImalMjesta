@@ -1,6 +1,6 @@
 /**
  * Layout.jsx - page frame: skip link, header (brand, navigation, language
- * switch, 2.1 display settings), 2.1 announcement and timer banners,
+ * switch, 2.1 display settings), 2.1 announcement and parking banners,
  * <main> with the current page (<Outlet />), and footer.
  * 2.4: on phones a navigation bar at the bottom (BottomNav.jsx) replaces the
  * menu button in the header, and an offline message can appear.
@@ -13,7 +13,8 @@ import { useToast } from '../context/ToastContext.jsx'; // on-page messages
 import useFormat from '../hooks/useFormat.js'; // error messages
 import DisplaySettings from './DisplaySettings.jsx'; // 2.1: theme + text size
 import AlertBanner from './AlertBanner.jsx'; // 2.1: announcements
-import TimerBanner from './TimerBanner.jsx'; // 2.1: running parking timer
+import ParkingBanner from './ParkingBanner.jsx'; // 2.1: running parking timer, 2.7: "Parked: ..."
+import ParkingDialog from './ParkingDialog.jsx'; // 2.7: "How full is it?" after parking and leaving
 import OfflineBanner from './OfflineBanner.jsx'; // 2.4: "You are offline"
 import BottomNav from './BottomNav.jsx'; // 2.4: navigation bar on phones
 import { useGuide } from '../context/GuideContext.jsx'; // 2.2: reopen the first-visit guide
@@ -167,7 +168,7 @@ export default function Layout() { // used as the parent route in App.jsx
       <div ref={bannersRef}>{/* 2.4: all banners together (measured for the map height) */}
         <OfflineBanner />{/* 2.4: "You are offline" (empty while online) */}
         <AlertBanner />{/* 2.1: announcements (renders nothing when there are none) */}
-        <TimerBanner />{/* 2.1: running timer (renders nothing without a timer) */}
+        <ParkingBanner />{/* 2.7: where the driver is parked, and the timer (renders nothing when not parked) */}
       </div>{/* end of the banners */}
 
       <main id="main" ref={mainRef} tabIndex={-1}>{/* the skip link target; focusable by code */}
@@ -181,6 +182,7 @@ export default function Layout() { // used as the parent route in App.jsx
         </p>{/* end of the line */}
       </footer>{/* end of the footer */}
 
+      <ParkingDialog />{/* 2.7: hidden until "I parked here" or "I'm leaving now" */}
       <BottomNav user={user} menuOpen={menuOpen} onToggleMenu={() => setMenuOpen((open) => !open)} menuRef={menuButtonRef} />{/* 2.4: only visible on phones */}
     </> // end of the fragment
   ); // end of return

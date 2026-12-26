@@ -23,7 +23,7 @@ if (process.env.NODE_ENV === 'production') { // not checked on your own computer
 } // end of the production check
 
 const server = app.listen(PORT, () => { // start listening for requests
-  console.log(`ImalMjesta 2.6 running on http://localhost:${PORT}`); // tell the developer where to open it
+  console.log(`ImalMjesta 2.7 running on http://localhost:${PORT}`); // tell the developer where to open it
 }); // end of app.listen
 
 /**

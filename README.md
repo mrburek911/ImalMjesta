@@ -10,7 +10,7 @@ it at once. Less circling means less time, fuel and CO₂.
 
 **For drivers**
 - Map of 39 parking zones with live status, in Bosnian and English
-- One-tap status reports and "I'm leaving now" notices
+- One-tap status reports and "I parked here" / "I'm leaving now"
 - Parking timer, favourites, "best spot now" and an arrival forecast
 - Notification when a watched zone becomes free (while the app is open)
 - Prices, places to pay, accessible spots and ramp schedules where known
@@ -46,8 +46,8 @@ The commands below are for Linux.
 ```bash
 sudo systemctl start postgresql
 sudo -u postgres psql -c "CREATE ROLE imalmjesta LOGIN PASSWORD 'your_password';"
-sudo -u postgres psql -c "CREATE DATABASE imalmjesta_26 OWNER imalmjesta;"
-sudo -u postgres psql -c "CREATE DATABASE imalmjesta_26_test OWNER imalmjesta;"
+sudo -u postgres psql -c "CREATE DATABASE imalmjesta_27 OWNER imalmjesta;"
+sudo -u postgres psql -c "CREATE DATABASE imalmjesta_27_test OWNER imalmjesta;"
 ```
 
 **2. Add your settings**
@@ -85,7 +85,7 @@ before putting the app on a server.
 ```bash
 npm test
 ```
-58 automated tests. They use only the `imalmjesta_26_test` database.
+59 automated tests. They use only the `imalmjesta_27_test` database.
 
 ## Project structure
 
