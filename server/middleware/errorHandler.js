@@ -41,6 +41,13 @@ export function errorHandler(err, req, res, _next) {
     return res.status(413).json({ error: { code: 'PAYLOAD_TOO_LARGE', message: 'Request body is too large.' } });
   }
 
+  // Errors from Express itself or its helpers (e.g. a missing upload file)
+  // carry a 4xx status that is safe to show.
+  if (err.expose && err.status >= 400 && err.status < 500) {
+    const code = err.status === 404 ? 'NOT_FOUND' : 'BAD_REQUEST';
+    return res.status(err.status).json({ error: { code, message: err.message } });
+  }
+
   if (err.code && PG_ERRORS[err.code]) {
     const [status, code, message] = PG_ERRORS[err.code];
     return res.status(status).json({ error: { code, message } });

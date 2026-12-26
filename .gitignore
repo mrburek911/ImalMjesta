@@ -1,9 +1,12 @@
-# Private settings and uploaded files
+# Private, machine-specific files (secrets, user photos). See #_NOT_FOR_GITHUB/README.txt
 \#_NOT_FOR_GITHUB/
-.env
 
-# Installed packages
+# Recreated by "npm install"
 node_modules/
 
-# Logs
+# Recreated by "npm run build"
+client/dist/
+
+# Safety net: never commit an .env file, wherever it is
+.env
 *.log

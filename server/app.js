@@ -1,13 +1,17 @@
 /**
- * ImalMjesta - Express application entry point.
+ * ImalMjesta 2.0 - Express application entry point.
  *
- * One process serves both:
- *   /api/*      JSON REST API (the only thing a future React app will need)
+ * One process serves:
+ *   /api/*      JSON REST API (unchanged from v1.0)
  *   /uploads/*  user photos from #_NOT_FOR_GITHUB/uploads (logged-in users only)
- *   /*          static frontend files from /public
+ *   /*          the built React app from client/dist ("npm run build")
+ *
+ * During development the React app is served by Vite instead
+ * (http://localhost:5173), which forwards /api and /uploads to this server.
  */
 import { ROOT, ENV_FILE, UPLOAD_DIR } from './config.js'; // must be first: loads #_NOT_FOR_GITHUB/.env
 import path from 'node:path';
+import { existsSync } from 'node:fs';
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
@@ -36,16 +40,16 @@ const app = express();
 if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
 
 // --- Security headers -------------------------------------------------
-// The Content-Security-Policy only allows scripts/styles from our own origin
-// and the two CDNs we use (Leaflet on unpkg, Chart.js on jsDelivr), and map
+// The Content-Security-Policy only allows scripts and styles from our own
+// origin (React, Leaflet and Chart.js are bundled by Vite, no CDNs), and map
 // tiles from OpenStreetMap. Inline <script> is blocked, which limits XSS.
 app.use(
   helmet({
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", 'https://unpkg.com', 'https://cdn.jsdelivr.net'],
-        styleSrc: ["'self'", 'https://unpkg.com'],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'"],
         imgSrc: ["'self'", 'data:', 'blob:', 'https://tile.openstreetmap.org'],
         connectSrc: ["'self'"],
         objectSrc: ["'none'"],
@@ -62,8 +66,9 @@ app.use(
   }),
 );
 
-// CORS is only enabled when a separate frontend origin is configured
-// (e.g. a React dev server later). Same-origin use needs no CORS.
+// CORS is only enabled when a separate frontend origin is configured.
+// Not needed normally: in development Vite proxies /api, so requests stay
+// same-origin; in production Express serves the React app itself.
 if (process.env.CORS_ORIGIN) {
   app.use(cors({ origin: process.env.CORS_ORIGIN, credentials: true }));
 }
@@ -97,10 +102,44 @@ app.use('/api', api);
 // Photos of misuse may show licence plates, so only logged-in users can
 // view them. Filenames are random, and nosniff (helmet) stops the browser
 // from treating an image as HTML.
-app.use('/uploads', loadUser, requireAuth, express.static(UPLOAD_DIR, { index: false, dotfiles: 'deny' }));
+// fallthrough: false -> a missing photo is a 404, not the React page.
+app.use(
+  '/uploads',
+  loadUser,
+  requireAuth,
+  express.static(UPLOAD_DIR, { index: false, dotfiles: 'deny', fallthrough: false }),
+);
 
-// --- Frontend -----------------------------------------------------------
-app.use(express.static(path.join(ROOT, 'public'), { extensions: ['html'] }));
+// --- Frontend (built React app) -----------------------------------------
+const CLIENT_DIST = path.join(ROOT, 'client', 'dist');
+const CLIENT_INDEX = path.join(CLIENT_DIST, 'index.html');
+
+// Files in /assets have a content hash in their name, so browsers may cache
+// them forever; index.html must always be re-checked to pick up new builds.
+app.use(
+  express.static(CLIENT_DIST, {
+    index: false,
+    setHeaders: (res, filePath) => {
+      if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      }
+    },
+  }),
+);
+
+// Client-side routing: any other GET (e.g. /zones/3, /admin) returns
+// index.html and React Router shows the right page.
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  if (!existsSync(CLIENT_INDEX)) {
+    return res
+      .status(503)
+      .type('text/plain')
+      .send('The React app has not been built yet. Run "npm run build", or use "npm run dev" and open http://localhost:5173');
+  }
+  res.setHeader('Cache-Control', 'no-cache');
+  res.sendFile(CLIENT_INDEX);
+});
 
 app.use(errorHandler);
 
