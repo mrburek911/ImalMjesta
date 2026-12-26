@@ -11,7 +11,7 @@ const en = { // the English dictionary
     tagline: 'Find parking around IUS - shared by drivers, in real time', // short slogan
     skipToContent: 'Skip to main content', // link for keyboard users that jumps over the menu
     loading: 'Loading…', // shown while data loads
-    footer: 'ImalMjesta v2.1 · student project · map data © OpenStreetMap contributors', // footer line
+    footer: 'ImalMjesta v2.2 · student project · map data © OpenStreetMap contributors', // footer line
   }, // end of app
   nav: { // navigation menu
     label: 'Main navigation', // name of the menu for screen readers
@@ -38,6 +38,7 @@ const en = { // the English dictionary
     textNormal: 'Normal', // normal text
     textLarge: 'Large', // bigger text
     savedHint: 'Saved in this browser only.', // explains where the choice is kept
+    shortcuts: 'Keyboard shortcuts on the map', // 2.2: checkbox (single-key shortcuts can be turned off)
   }, // end of settings
   status: { // zone statuses
     free: 'Free', // spots available
@@ -406,6 +407,13 @@ const en = { // the English dictionary
     noAccount1: 'Live map with instant updates, directions, "Best spot now" and the typical occupancy for every hour.', // 2.1: list item
     noAccount2: 'Favourites and a parking timer with a reminder - saved only in your browser.', // 2.1: list item
     noAccount3: 'Dark mode and larger text in the "Display" menu.', // 2.1: list item
+    newTitle: 'New in version 2.2', // 2.2: heading
+    new1: '"Notify me when free": a message as soon as a watched zone is reported free (while ImalMjesta is open in a tab).', // 2.2: list item
+    new2: 'Arrival forecast: what a zone will probably be like in 10 to 60 minutes, and why.', // 2.2: list item
+    new3: 'Walking time to IUS, how and where to pay, and ticket machines on the map.', // 2.2: list item
+    new4: 'Report from the map in one tap, and confirm "Still free?" with one more.', // 2.2: list item
+    new5: 'Search zones by name and keyboard shortcuts on the map (they can be turned off in "Display").', // 2.2: list item
+    new6: 'For the municipality: a dashboard for today, before/after photos of fixed problems and a problem map.', // 2.2: list item
     trustTitle: 'Trust points', // heading
     trustText: 'You get a point when another driver later confirms your report, and lose one when they report the opposite. This keeps information honest without anyone checking manually.', // text
     privacyTitle: 'Your data', // heading
@@ -413,6 +421,154 @@ const en = { // the English dictionary
     limitsTitle: 'Limits', // heading
     limitsText: 'The information comes from people, so it can be wrong or out of date. Always follow the signs on the street.', // text
   }, // end of about
+  search: { // 2.2: search zones by name
+    label: 'Search zones by name', // label of the search field
+    placeholder: 'e.g. IUS', // example inside the empty field
+    hint: 'Accents are optional: "cengic" finds "Čengić".', // how the search works
+  }, // end of search
+  walk: { // 2.2: walking time to the university
+    label: 'Walk to IUS', // label in the zone details
+    minutes: 'about {n} min', // e.g. "about 4 min"
+    short: '{n} min to IUS', // in the zone list
+    estimate: '(estimate)', // for screen readers
+    hint: 'Walking time to the IUS main entrance is an estimate: the straight-line distance plus 30 %, at 5 km/h.', // how it is estimated
+  }, // end of walk
+  pay: { // 2.2: payment information and places to pay
+    howTitle: 'How to pay', // label of the payment note
+    whereTitle: 'Where to pay', // heading of the list of places
+    pointDefault: 'Ticket machine {n}', // a place without a note
+    fromZone: '{distance} from the zone', // distance of a place
+    walkThere: 'Walking directions', // link to Google Maps
+    mapLabel: 'Place to pay ({zone})', // tooltip on the map
+    legend: 'Place to pay (ticket machine)', // legend entry
+    adminTitle: 'Places to pay', // admin section heading
+    adminHint: 'Ticket machines, kiosks and other places where drivers can pay. Drivers see them on the map and in the zone details.', // admin explanation
+    pickHint: 'Click the map to fill in the position. A place to pay must be within 2 km of its zone.', // admin hint
+    note: 'Note (optional)', // label
+    notePlaceholder: 'e.g. next to the main entrance', // example
+    add: 'Add place to pay', // button
+    added: 'Place to pay added.', // confirmation
+    deleted: 'Place to pay deleted.', // confirmation
+    delete: 'Delete place to pay: {name}', // accessible button name
+    confirmDelete: 'Delete the place to pay "{name}"?', // confirmation dialog
+    listTitle: 'Places to pay: {zone}', // heading of the admin list
+    none: 'No places to pay entered yet.', // empty list
+    mapRegion: 'Map for placing places to pay', // name of the admin map region
+    noteLabel: 'How to pay (optional)', // label in the zone form
+    noteHint: 'Shown to drivers, e.g. "1 KM per hour, cash or card at the machine by the entrance". Max 300 characters.', // hint in the zone form
+  }, // end of pay
+  forecast: { // 2.2: arrival forecast
+    label: 'I will arrive in', // label of the select
+    minutes: '{n} minutes', // an option
+    result: 'In {n} minutes it will probably be:', // text before the badge
+    unknown: 'We cannot say yet what it will be like in {n} minutes.', // no forecast
+    basisSchedule: 'A planned ramp closure applies at that time (until {time}).', // why: schedule
+    basisCurrent: 'Based on the current reports.', // why: current status
+    basisTypical: 'Based on {n} past reports on {day} around {hour} (last {weeks} weeks).', // why: typical
+    basisNone: 'Not enough reports for a forecast. Check again closer to your arrival.', // why: nothing
+    failed: 'The forecast is not available right now.', // request failed
+  }, // end of forecast
+  watch: { // 2.2: notify me when free
+    button: 'Notify me when free', // the toggle button
+    hint: 'Works while ImalMjesta is open in a tab. No account needed.', // when it works
+    activeHint: 'On: you will get a message here (and a system notification if you allowed it) as soon as this zone is reported free. It works while ImalMjesta is open in a tab.', // when on
+    blocked: 'System notifications are blocked in this browser, so you will only see the message on the page.', // permission denied
+    started: 'We will tell you when {name} is reported free.', // confirmation
+    stopped: 'No more notification for {name}.', // switched off
+    alreadyFree: '{name} is reported free right now.', // nothing to wait for
+    limit: 'You can watch at most {n} zones at a time.', // limit reached
+    nowFree: '{name} is now reported free.', // the notification text
+  }, // end of watch
+  confirm: { // 2.2: one-tap confirmation of the current status
+    free: 'Still free? Confirm', // free zone
+    crowded: 'Still crowded? Confirm', // crowded zone
+    full: 'Still full? Confirm', // full zone
+    closed: 'Still closed? Confirm', // closed zone
+  }, // end of confirm
+  quick: { // 2.2: quick-report popup on the map
+    details: 'All details', // opens the side panel
+  }, // end of quick
+  shortcuts: { // 2.2: keyboard shortcuts on the map
+    button: 'Keyboard shortcuts', // button that opens the list
+    title: 'Keyboard shortcuts', // dialog heading
+    intro: 'They work on the map page when you are not typing in a field. You can turn them off in the "Display" menu.', // when they work
+    search: 'Search zones by name', // "/"
+    best: 'Find the best spot now', // "b"
+    favorites: 'Only my favourites on / off', // "f"
+    nearMe: 'Notices near me on / off', // "n"
+    refresh: 'Refresh now', // "r"
+    help: 'Show this list', // "?"
+    close: 'Close', // close button
+  }, // end of shortcuts
+  guide: { // 2.2: first-visit guide
+    progress: 'Step {n} of {total}', // e.g. "Step 1 of 3"
+    step1Title: 'Find a free spot', // screen 1 heading
+    step1Text: 'The map shows how full each zone is, reported by drivers in the last 30 minutes. Select a marker to see the zone and, when logged in, report what you see with one tap.', // screen 1 text
+    step2Title: 'Plan your arrival', // screen 2 heading
+    step2Text: 'In the zone details you see how long the walk to IUS takes, how and where to pay, and what the zone will probably be like when you arrive. "Notify me when free" tells you when a full zone frees up.', // screen 2 text
+    step3Title: 'Useful without an account', // screen 3 heading
+    step3Text: 'Favourites, the parking timer, dark mode and larger text work without an account and stay in this browser. Create an account to report the situation and problems.', // screen 3 text
+    skip: 'Skip', // close the guide
+    back: 'Back', // previous screen
+    next: 'Next', // next screen
+    finish: 'Start using ImalMjesta', // last screen
+    reopen: 'How ImalMjesta works (short guide)', // link in the footer and on the About page
+  }, // end of guide
+  dashboard: { // 2.2: admin dashboard
+    title: 'Today at a glance', // heading
+    intro: 'Since midnight (Sarajevo time). Updates by itself.', // explanation
+    reportsToday: 'Status reports today', // tile
+    reportersToday: 'Drivers who reported today', // tile
+    activeReports: 'Active reports now', // tile
+    openProblems: 'Open problems', // tile
+    inProgress: 'Problems in progress', // tile
+    problemsToday: 'Problems reported today', // tile
+    leavingToday: '"Leaving now" notices today', // tile
+    activeAlerts: 'Active and upcoming announcements', // tile
+    busiest: 'Busiest zone today', // heading
+    busiestCount: '({n} reports)', // number of reports
+    noReportsToday: 'No reports yet today.', // nobody reported
+    byStatus: 'Zones by status right now', // heading
+    avoid: 'Full or closed right now', // heading
+    noneAvoid: 'None at the moment.', // empty list
+    toProblems: 'Go to the problem reports', // link
+  }, // end of dashboard
+  gallery: { // 2.2: photo gallery (admin) and "after" photo (profile)
+    title: 'Photo gallery (before / after)', // heading
+    intro: 'Photos sent with problem reports, and photos taken after the fix. An "after" photo can be added when a report is resolved.', // explanation
+    empty: 'No photos yet.', // empty gallery
+    before: 'Before', // caption
+    after: 'After', // caption
+    beforeAlt: 'Photo from the driver: {category} at {zone}', // image description
+    afterAlt: 'Photo after the fix: {category} at {zone}', // image description
+    noBefore: 'No photo from the driver.', // placeholder
+    noAfter: 'No "after" photo yet.', // placeholder
+    afterWhenResolved: 'Can be added when the problem is resolved.', // placeholder
+    add: 'Add "after" photo (JPEG, PNG or WebP, max 3 MB)', // file label
+    replace: 'Replace "after" photo (JPEG, PNG or WebP, max 3 MB)', // file label
+    upload: 'Upload', // button
+    uploaded: '"After" photo saved.', // confirmation
+    count: 'Showing {shown} of {total}', // counter
+    more: 'Show more', // button
+    seeFix: 'Photo after the fix', // link on the profile page
+  }, // end of gallery
+  problemMap: { // 2.2: problem map (admin)
+    title: 'Problem map', // heading
+    intro: 'Where problems are reported. Use it to see where accessible spots are misused or where signs and ticket machines need attention.', // explanation
+    group: 'Problems', // label
+    group_accessible: 'Accessible spots', // option
+    group_pricing: 'Prices, signs and ticket machines', // option
+    group_all: 'All problems', // option
+    period: 'Period', // label
+    lastDays: 'Last {n} days', // option
+    mapLabel: 'Map of problem reports', // name of the map region
+    legend: 'Bigger circle = more reports. Red = some are not resolved yet; grey = all resolved.', // how to read it
+    caption: '{group}, last {n} days', // table caption
+    total: 'Reports', // column
+    unresolved: 'Not resolved', // column
+    summary: '{zone}: {total} reports, {open} not resolved', // tooltip
+    none: 'No reports in this period.', // empty table
+  }, // end of problemMap
   form: { // field error reasons (keys match the API's reasons)
     required: 'This field is required.', // empty required field
     too_short: 'This is too short.', // text too short
@@ -431,6 +587,7 @@ const en = { // the English dictionary
     end_before_start: 'The end must be after the start.', // 2.1: reversed period
     in_the_past: 'The end is already in the past.', // 2.1: period already over
     too_long_period: 'An announcement can last at most 90 days.', // 2.1: period too long
+    too_far: 'This position is more than 2 km from the zone.', // 2.2: place to pay too far away
     errorSummary: 'Please correct the highlighted fields.', // summary at the top of a form
   }, // end of form
   errors: { // error codes from the API
@@ -449,7 +606,8 @@ const en = { // the English dictionary
     TOO_MANY_REQUESTS: 'Too many requests. Please wait a moment.', // 429
     TOO_MANY_LISTENERS: 'Live updates are busy right now. The map still refreshes every 30 seconds.', // 2.1: 503
     NO_RAMP: 'This zone has no ramp.', // 2.1: 400
-    TOO_MANY_ENTRIES: 'This zone already has the maximum number of planned closures.', // 2.1: 400
+    TOO_MANY_ENTRIES: 'This zone already has the maximum number of entries.', // 2.1: 400 (2.2: also places to pay)
+    NOT_RESOLVED: 'Set the problem to "Resolved" first, then add the "after" photo.', // 2.2: 400
     FILE_TOO_LARGE: 'The photo is too large (max 3 MB).', // 400
     INVALID_FILE_TYPE: 'Only JPEG, PNG or WebP photos are allowed.', // 400
     UPLOAD_ERROR: 'The photo could not be uploaded.', // 400

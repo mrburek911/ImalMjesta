@@ -1,14 +1,17 @@
 /**
  * AboutPage.jsx - about page (/about): why the app exists, how it works,
- * 2.1 what works without an account, trust points, privacy and limits.
+ * 2.1 what works without an account, trust points, privacy and limits;
+ * 2.2 the new features, and a button that opens the first-visit guide again.
  */
 import { Link } from 'react-router-dom'; // links inside the app
 import { useI18n } from '../i18n/I18nContext.jsx'; // translations
 import usePageTitle from '../hooks/usePageTitle.js'; // tab title
+import { useGuide } from '../context/GuideContext.jsx'; // 2.2: the first-visit guide
 
 export default function AboutPage() { // the route "/about"
   const { t } = useI18n(); // translate function
   usePageTitle(t('about.title')); // tab title
+  const { openGuide } = useGuide(); // 2.2: show the guide again
 
   return ( // what the page draws
     <div className="container">{/* page width */}
@@ -36,6 +39,16 @@ export default function AboutPage() { // the route "/about"
             <li key={n}>{t(`about.noAccount${n}`)}</li> // one item
           ))}{/* end of the items */}
         </ul>{/* end of the list */}
+
+        <h2>{t('about.newTitle')}</h2>{/* 2.2: "New in version 2.2" */}
+        <ul>{/* features */}
+          {[1, 2, 3, 4, 5, 6].map((n) => ( // six items
+            <li key={n}>{t(`about.new${n}`)}</li> // one item
+          ))}{/* end of the items */}
+        </ul>{/* end of the list */}
+        <p>{/* 2.2: reopen the guide */}
+          <button type="button" className="btn btn--secondary" onClick={openGuide}>{t('guide.reopen')}</button>{/* "How ImalMjesta works (short guide)" */}
+        </p>{/* end of the paragraph */}
 
         <h2>{t('about.trustTitle')}</h2>{/* "Trust points" */}
         <p>{t('about.trustText')}</p>{/* explanation */}

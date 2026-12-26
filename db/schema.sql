@@ -1,7 +1,7 @@
 -- =====================================================================
--- ImalMjesta 2.1 - database schema (PostgreSQL 13 or newer)
+-- ImalMjesta 2.2 - database schema (PostgreSQL 13 or newer)
 --
--- How to run it:  npm run db:reset   (or: psql -d imalmjesta_21 -f db/schema.sql)
+-- How to run it:  npm run db:reset   (or: psql -d imalmjesta_22 -f db/schema.sql)
 -- WARNING: this file deletes and recreates all tables (for development).
 --
 -- Design notes:
@@ -12,9 +12,12 @@
 --    the 'Europe/Sarajevo' time zone when they need local hours or weekdays.
 --  * New in 2.1: zones.accessible_spots, the ramp_schedules table and the
 --    alerts table.
+--  * New in 2.2: zones.payment_note, the pay_points table (ticket machines)
+--    and problem_reports.after_photo_path / after_photo_at.
 -- =====================================================================
 
 -- Delete the old tables first (CASCADE also removes indexes and foreign keys).
+DROP TABLE IF EXISTS pay_points       CASCADE; -- 2.2: ticket machines / places to pay
 DROP TABLE IF EXISTS alerts           CASCADE; -- 2.1: announcements shown on every page
 DROP TABLE IF EXISTS ramp_schedules   CASCADE; -- 2.1: planned ramp closures
 DROP TABLE IF EXISTS leaving_notices  CASCADE; -- "I'm leaving now" notices
@@ -50,6 +53,7 @@ CREATE TABLE zones ( -- one row per parking zone
     time_limit_minutes  INTEGER       CHECK (time_limit_minutes IS NULL OR time_limit_minutes > 0), -- maximum stay; NULL = no limit
     payment_methods     TEXT[]        NOT NULL DEFAULT '{}' -- list of accepted payment methods
                         CHECK (payment_methods <@ ARRAY['cash', 'card', 'sms', 'ticket_machine', 'mobile_app']::TEXT[]), -- only known methods
+    payment_note        VARCHAR(300), -- 2.2: how to pay, in the admin's words (NULL = not entered)
     is_accessible       BOOLEAN       NOT NULL DEFAULT FALSE, -- TRUE if the zone has spots for people with disabilities
     accessible_spots    INTEGER, -- 2.1: how many accessible spots (NULL = not entered yet)
     has_ramp            BOOLEAN       NOT NULL DEFAULT FALSE, -- TRUE if a ramp can close the lot (status 'closed' allowed)
@@ -100,9 +104,12 @@ CREATE TABLE problem_reports ( -- one row per problem report
                      'other')),             -- anything else
     description  VARCHAR(1000) NOT NULL CHECK (char_length(btrim(description)) >= 5), -- what happened, 5-1000 characters
     photo_path   TEXT, -- relative path of the optional photo, e.g. 'uploads/1a2b.jpg'
+    after_photo_path TEXT, -- 2.2: optional "after" photo added by the admin when the problem is fixed
+    after_photo_at   TIMESTAMPTZ, -- 2.2: when the "after" photo was added
     status       VARCHAR(12)  NOT NULL DEFAULT 'open' -- handling status
                  CHECK (status IN ('open', 'in_progress', 'resolved')), -- only these three
-    created_at   TIMESTAMPTZ  NOT NULL DEFAULT now() -- when it was reported
+    created_at   TIMESTAMPTZ  NOT NULL DEFAULT now(), -- when it was reported
+    CONSTRAINT problem_reports_after_photo_time CHECK ((after_photo_path IS NULL) = (after_photo_at IS NULL)) -- 2.2: path and time come together
 ); -- end of problem_reports
 
 CREATE INDEX idx_problem_reports_zone    ON problem_reports (zone_id); -- problems per zone
@@ -161,3 +168,19 @@ CREATE TABLE alerts ( -- one row per announcement
 ); -- end of alerts
 
 CREATE INDEX idx_alerts_ends ON alerts (ends_at); -- "alerts that have not ended yet"
+
+-- ---------------------------------------------------------------------
+-- 2.2 pay_points: where to pay for a zone (ticket machines, kiosks...).
+-- Entered by the admin by clicking the map. Shown on the map and in the
+-- zone details. The API only accepts points within 2 km of their zone.
+-- ---------------------------------------------------------------------
+CREATE TABLE pay_points ( -- one row per place to pay
+    id          SERIAL PRIMARY KEY, -- automatic number
+    zone_id     INTEGER      NOT NULL REFERENCES zones (id) ON DELETE CASCADE, -- the zone it belongs to; deleted with the zone
+    lat         NUMERIC(9,6) NOT NULL CHECK (lat BETWEEN -90 AND 90), -- latitude, 6 decimals
+    lng         NUMERIC(9,6) NOT NULL CHECK (lng BETWEEN -180 AND 180), -- longitude, 6 decimals
+    note        VARCHAR(120), -- optional description, e.g. "Next to the main entrance"
+    created_at  TIMESTAMPTZ  NOT NULL DEFAULT now() -- when it was added
+); -- end of pay_points
+
+CREATE INDEX idx_pay_points_zone ON pay_points (zone_id); -- "places to pay for zone X"

@@ -11,7 +11,7 @@ const bs = { // the Bosnian dictionary
     tagline: 'Pronađi parking oko IUS-a - podaci od vozača, u stvarnom vremenu', // short slogan
     skipToContent: 'Preskoči na glavni sadržaj', // link for keyboard users that jumps over the menu
     loading: 'Učitavanje…', // shown while data loads
-    footer: 'ImalMjesta v2.1 · studentski projekat · podaci karte © OpenStreetMap saradnici', // footer line
+    footer: 'ImalMjesta v2.2 · studentski projekat · podaci karte © OpenStreetMap saradnici', // footer line
   }, // end of app
   nav: { // navigation menu
     label: 'Glavna navigacija', // name of the menu for screen readers
@@ -38,6 +38,7 @@ const bs = { // the Bosnian dictionary
     textNormal: 'Normalna', // normal text
     textLarge: 'Velika', // bigger text
     savedHint: 'Sačuvano samo u ovom pregledniku.', // explains where the choice is kept
+    shortcuts: 'Prečice na tastaturi na karti', // 2.2: checkbox (single-key shortcuts can be turned off)
   }, // end of settings
   status: { // zone statuses
     free: 'Slobodno', // spots available
@@ -406,6 +407,13 @@ const bs = { // the Bosnian dictionary
     noAccount1: 'Karta uživo s trenutnim ažuriranjima, upute za vožnju, "Najbolje mjesto sada" i uobičajena zauzetost za svaki sat.', // 2.1: list item
     noAccount2: 'Favoriti i parking tajmer s podsjetnikom - čuvaju se samo u vašem pregledniku.', // 2.1: list item
     noAccount3: 'Tamni način i veći tekst u meniju "Prikaz".', // 2.1: list item
+    newTitle: 'Novo u verziji 2.2', // 2.2: heading
+    new1: '"Obavijesti me kad bude slobodno": poruka čim praćena zona bude prijavljena kao slobodna (dok je ImalMjesta otvorena u kartici).', // 2.2: list item
+    new2: 'Prognoza dolaska: kakvo će stanje vjerovatno biti za 10 do 60 minuta, i zašto.', // 2.2: list item
+    new3: 'Vrijeme hoda do IUS-a, kako i gdje platiti, i automati na karti.', // 2.2: list item
+    new4: 'Prijava s karte jednim dodirom, i potvrda "I dalje slobodno?" još jednim.', // 2.2: list item
+    new5: 'Pretraga zona po nazivu i prečice na tastaturi na karti (mogu se isključiti u meniju "Prikaz").', // 2.2: list item
+    new6: 'Za općinu: današnji pregled, fotografije prije/poslije popravke i karta problema.', // 2.2: list item
     trustTitle: 'Bodovi povjerenja', // heading
     trustText: 'Dobijate bod kada drugi vozač kasnije potvrdi vašu prijavu, a gubite ga kada prijavi suprotno. Tako informacije ostaju poštene bez ručne provjere.', // text
     privacyTitle: 'Vaši podaci', // heading
@@ -413,6 +421,154 @@ const bs = { // the Bosnian dictionary
     limitsTitle: 'Ograničenja', // heading
     limitsText: 'Informacije dolaze od ljudi, pa mogu biti netačne ili zastarjele. Uvijek poštujte saobraćajne znakove.', // text
   }, // end of about
+  search: { // 2.2: search zones by name
+    label: 'Pretraži zone po nazivu', // label of the search field
+    placeholder: 'npr. IUS', // example inside the empty field
+    hint: 'Kvačice nisu obavezne: "cengic" pronalazi "Čengić".', // how the search works
+  }, // end of search
+  walk: { // 2.2: walking time to the university
+    label: 'Pješice do IUS-a', // label in the zone details
+    minutes: 'oko {n} min', // e.g. "about 4 min"
+    short: '{n} min do IUS-a', // in the zone list
+    estimate: '(procjena)', // for screen readers
+    hint: 'Vrijeme hoda do glavnog ulaza IUS-a je procjena: udaljenost zračnom linijom plus 30 %, brzinom 5 km/h.', // how it is estimated
+  }, // end of walk
+  pay: { // 2.2: payment information and places to pay
+    howTitle: 'Kako platiti', // label of the payment note
+    whereTitle: 'Gdje platiti', // heading of the list of places
+    pointDefault: 'Automat {n}', // a place without a note
+    fromZone: '{distance} od zone', // distance of a place
+    walkThere: 'Upute za hodanje', // link to Google Maps
+    mapLabel: 'Mjesto plaćanja ({zone})', // tooltip on the map
+    legend: 'Mjesto plaćanja (automat)', // legend entry
+    adminTitle: 'Mjesta plaćanja', // admin section heading
+    adminHint: 'Automati, kiosci i druga mjesta gdje vozači mogu platiti. Vozači ih vide na karti i u detaljima zone.', // admin explanation
+    pickHint: 'Kliknite na kartu da popunite poziciju. Mjesto plaćanja mora biti najviše 2 km od svoje zone.', // admin hint
+    note: 'Napomena (neobavezno)', // label
+    notePlaceholder: 'npr. pored glavnog ulaza', // example
+    add: 'Dodaj mjesto plaćanja', // button
+    added: 'Mjesto plaćanja dodano.', // confirmation
+    deleted: 'Mjesto plaćanja obrisano.', // confirmation
+    delete: 'Obriši mjesto plaćanja: {name}', // accessible button name
+    confirmDelete: 'Obrisati mjesto plaćanja "{name}"?', // confirmation dialog
+    listTitle: 'Mjesta plaćanja: {zone}', // heading of the admin list
+    none: 'Još nema unesenih mjesta plaćanja.', // empty list
+    mapRegion: 'Karta za postavljanje mjesta plaćanja', // name of the admin map region
+    noteLabel: 'Kako platiti (neobavezno)', // label in the zone form
+    noteHint: 'Prikazuje se vozačima, npr. "1 KM po satu, gotovinom ili karticom na automatu kod ulaza". Najviše 300 znakova.', // hint in the zone form
+  }, // end of pay
+  forecast: { // 2.2: arrival forecast
+    label: 'Stići ću za', // label of the select
+    minutes: '{n} minuta', // an option
+    result: 'Za {n} minuta će vjerovatno biti:', // text before the badge
+    unknown: 'Još ne možemo reći kakvo će stanje biti za {n} minuta.', // no forecast
+    basisSchedule: 'U to vrijeme važi planirano zatvaranje rampe (do {time}).', // why: schedule
+    basisCurrent: 'Na osnovu trenutnih prijava.', // why: current status
+    basisTypical: 'Na osnovu {n} ranijih prijava ({day}, oko {hour}, posljednjih {weeks} sedmica).', // why: typical
+    basisNone: 'Nema dovoljno prijava za prognozu. Provjerite ponovo bliže dolasku.', // why: nothing
+    failed: 'Prognoza trenutno nije dostupna.', // request failed
+  }, // end of forecast
+  watch: { // 2.2: notify me when free
+    button: 'Obavijesti me kad bude slobodno', // the toggle button
+    hint: 'Radi dok je ImalMjesta otvorena u nekoj kartici. Račun nije potreban.', // when it works
+    activeHint: 'Uključeno: dobit ćete poruku ovdje (i sistemsku obavijest ako ste je dozvolili) čim neko prijavi da je zona slobodna. Radi dok je ImalMjesta otvorena u nekoj kartici.', // when on
+    blocked: 'Sistemske obavijesti su blokirane u ovom pregledniku, pa ćete vidjeti samo poruku na stranici.', // permission denied
+    started: 'Javit ćemo vam kada {name} bude prijavljena kao slobodna.', // confirmation
+    stopped: 'Nema više obavijesti za {name}.', // switched off
+    alreadyFree: '{name} je upravo prijavljena kao slobodna.', // nothing to wait for
+    limit: 'Možete pratiti najviše {n} zona istovremeno.', // limit reached
+    nowFree: '{name} je sada prijavljena kao slobodna.', // the notification text
+  }, // end of watch
+  confirm: { // 2.2: one-tap confirmation of the current status
+    free: 'I dalje slobodno? Potvrdi', // free zone
+    crowded: 'I dalje gužva? Potvrdi', // crowded zone
+    full: 'I dalje puno? Potvrdi', // full zone
+    closed: 'I dalje zatvoreno? Potvrdi', // closed zone
+  }, // end of confirm
+  quick: { // 2.2: quick-report popup on the map
+    details: 'Svi detalji', // opens the side panel
+  }, // end of quick
+  shortcuts: { // 2.2: keyboard shortcuts on the map
+    button: 'Prečice na tastaturi', // button that opens the list
+    title: 'Prečice na tastaturi', // dialog heading
+    intro: 'Rade na stranici s kartom kada ne pišete u neko polje. Možete ih isključiti u meniju "Prikaz".', // when they work
+    search: 'Pretraži zone po nazivu', // "/"
+    best: 'Pronađi najbolje mjesto sada', // "b"
+    favorites: 'Samo moji favoriti uključeno / isključeno', // "f"
+    nearMe: 'Obavještenja u blizini uključeno / isključeno', // "n"
+    refresh: 'Osvježi sada', // "r"
+    help: 'Prikaži ovaj spisak', // "?"
+    close: 'Zatvori', // close button
+  }, // end of shortcuts
+  guide: { // 2.2: first-visit guide
+    progress: 'Korak {n} od {total}', // e.g. "Step 1 of 3"
+    step1Title: 'Pronađite slobodno mjesto', // screen 1 heading
+    step1Text: 'Karta pokazuje koliko je svaka zona puna, prema prijavama vozača u posljednjih 30 minuta. Odaberite oznaku da vidite zonu i, kada ste prijavljeni, jednim dodirom prijavite šta vidite.', // screen 1 text
+    step2Title: 'Isplanirajte dolazak', // screen 2 heading
+    step2Text: 'U detaljima zone vidite koliko traje hod do IUS-a, kako i gdje se plaća i kakvo će stanje vjerovatno biti kada stignete. "Obavijesti me kad bude slobodno" javlja kada se puna zona oslobodi.', // screen 2 text
+    step3Title: 'Korisno i bez računa', // screen 3 heading
+    step3Text: 'Favoriti, parking tajmer, tamni način i veći tekst rade bez računa i ostaju u ovom pregledniku. Napravite račun da biste prijavljivali stanje i probleme.', // screen 3 text
+    skip: 'Preskoči', // close the guide
+    back: 'Nazad', // previous screen
+    next: 'Dalje', // next screen
+    finish: 'Počnite koristiti ImalMjesta', // last screen
+    reopen: 'Kako radi ImalMjesta (kratki vodič)', // link in the footer and on the About page
+  }, // end of guide
+  dashboard: { // 2.2: admin dashboard
+    title: 'Današnji pregled', // heading
+    intro: 'Od ponoći (sarajevsko vrijeme). Ažurira se samo.', // explanation
+    reportsToday: 'Prijave stanja danas', // tile
+    reportersToday: 'Vozači koji su danas prijavili', // tile
+    activeReports: 'Aktivne prijave sada', // tile
+    openProblems: 'Otvoreni problemi', // tile
+    inProgress: 'Problemi u obradi', // tile
+    problemsToday: 'Problemi prijavljeni danas', // tile
+    leavingToday: 'Obavještenja "Upravo odlazim" danas', // tile
+    activeAlerts: 'Aktivna i predstojeća obavještenja', // tile
+    busiest: 'Najprometnija zona danas', // heading
+    busiestCount: '(prijava: {n})', // number of reports
+    noReportsToday: 'Danas još nema prijava.', // nobody reported
+    byStatus: 'Zone po stanju trenutno', // heading
+    avoid: 'Trenutno pune ili zatvorene', // heading
+    noneAvoid: 'Trenutno nijedna.', // empty list
+    toProblems: 'Idi na prijave problema', // link
+  }, // end of dashboard
+  gallery: { // 2.2: photo gallery (admin) and "after" photo (profile)
+    title: 'Galerija fotografija (prije / poslije)', // heading
+    intro: 'Fotografije poslane uz prijave problema i fotografije snimljene nakon popravke. Fotografija "poslije" može se dodati kada je prijava riješena.', // explanation
+    empty: 'Još nema fotografija.', // empty gallery
+    before: 'Prije', // caption
+    after: 'Poslije', // caption
+    beforeAlt: 'Fotografija vozača: {category}, {zone}', // image description
+    afterAlt: 'Fotografija nakon popravke: {category}, {zone}', // image description
+    noBefore: 'Vozač nije poslao fotografiju.', // placeholder
+    noAfter: 'Još nema fotografije "poslije".', // placeholder
+    afterWhenResolved: 'Može se dodati kada je problem riješen.', // placeholder
+    add: 'Dodaj fotografiju "poslije" (JPEG, PNG ili WebP, najviše 3 MB)', // file label
+    replace: 'Zamijeni fotografiju "poslije" (JPEG, PNG ili WebP, najviše 3 MB)', // file label
+    upload: 'Pošalji', // button
+    uploaded: 'Fotografija "poslije" je sačuvana.', // confirmation
+    count: 'Prikazano {shown} od {total}', // counter
+    more: 'Prikaži više', // button
+    seeFix: 'Fotografija nakon popravke', // link on the profile page
+  }, // end of gallery
+  problemMap: { // 2.2: problem map (admin)
+    title: 'Karta problema', // heading
+    intro: 'Gdje se prijavljuju problemi. Pomaže da se vidi gdje se zloupotrebljavaju mjesta za osobe s invaliditetom ili gdje znakovi i automati trebaju pažnju.', // explanation
+    group: 'Problemi', // label
+    group_accessible: 'Mjesta za osobe s invaliditetom', // option
+    group_pricing: 'Cijene, znakovi i automati', // option
+    group_all: 'Svi problemi', // option
+    period: 'Period', // label
+    lastDays: 'Posljednjih {n} dana', // option
+    mapLabel: 'Karta prijava problema', // name of the map region
+    legend: 'Veći krug = više prijava. Crveno = neke još nisu riješene; sivo = sve su riješene.', // how to read it
+    caption: '{group}, posljednjih {n} dana', // table caption
+    total: 'Prijave', // column
+    unresolved: 'Neriješene', // column
+    summary: '{zone}: prijava {total}, neriješenih {open}', // tooltip
+    none: 'Nema prijava u ovom periodu.', // empty table
+  }, // end of problemMap
   form: { // field error reasons (keys match the API's reasons)
     required: 'Ovo polje je obavezno.', // empty required field
     too_short: 'Ovo je prekratko.', // text too short
@@ -431,6 +587,7 @@ const bs = { // the Bosnian dictionary
     end_before_start: 'Kraj mora biti nakon početka.', // 2.1: reversed period
     in_the_past: 'Kraj je već prošao.', // 2.1: period already over
     too_long_period: 'Obavještenje može trajati najviše 90 dana.', // 2.1: period too long
+    too_far: 'Ova pozicija je više od 2 km od zone.', // 2.2: place to pay too far away
     errorSummary: 'Molimo ispravite označena polja.', // summary at the top of a form
   }, // end of form
   errors: { // error codes from the API
@@ -449,7 +606,8 @@ const bs = { // the Bosnian dictionary
     TOO_MANY_REQUESTS: 'Previše zahtjeva. Sačekajte trenutak.', // 429
     TOO_MANY_LISTENERS: 'Ažuriranja uživo su trenutno zauzeta. Karta se i dalje osvježava svakih 30 sekundi.', // 2.1: 503
     NO_RAMP: 'Ova zona nema rampu.', // 2.1: 400
-    TOO_MANY_ENTRIES: 'Ova zona već ima najveći broj planiranih zatvaranja.', // 2.1: 400
+    TOO_MANY_ENTRIES: 'Ova zona već ima najveći broj unosa.', // 2.1: 400 (2.2: also places to pay)
+    NOT_RESOLVED: 'Prvo označite problem kao "Riješeno", a zatim dodajte fotografiju "poslije".', // 2.2: 400
     FILE_TOO_LARGE: 'Fotografija je prevelika (najviše 3 MB).', // 400
     INVALID_FILE_TYPE: 'Dozvoljene su samo JPEG, PNG ili WebP fotografije.', // 400
     UPLOAD_ERROR: 'Fotografiju nije moguće učitati.', // 400

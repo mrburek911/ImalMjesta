@@ -8,6 +8,8 @@ import { trustDelta, trustLevel } from '../../server/utils/trust.js'; // trust r
 import { validate } from '../../server/utils/validate.js'; // input validator
 import { csvCell, toCsv } from '../../server/utils/csv.js'; // CSV helpers
 import { usualStatus, buildTypicalDay } from '../../server/utils/typical.js'; // typical occupancy
+import { forecastStatus, FORECAST_MINUTES } from '../../server/utils/forecast.js'; // 2.2: arrival forecast
+import { distanceMeters } from '../../server/utils/geo.js'; // 2.2: server-side distance
 
 test('trustDelta follows the documented rules', () => { // one test case
   assert.equal(trustDelta('free', 'free'), 1); // same status: +1
@@ -67,4 +69,22 @@ test('buildTypicalDay always returns 24 hours', () => { // one test case
   assert.deepEqual(day[8], { hour: 8, free: 0, crowded: 1, full: 4, closed: 0, total: 5, usual: 'full' }); // hour 8 filled in
   assert.equal(day[9].total, 0); // other hours are empty
   assert.equal(day[9].usual, null); // and have no usual status
+}); // end of test
+
+test('2.2 forecastStatus applies its rules in order', () => { // one test case
+  assert.deepEqual(forecastStatus({ minutes: 10, current: 'free', typical: 'full', scheduledClosed: true }), { status: 'closed', basis: 'schedule' }); // 1: a planned closure wins
+  assert.deepEqual(forecastStatus({ minutes: 10, current: 'free', typical: 'full', scheduledClosed: false }), { status: 'free', basis: 'current' }); // 2: very soon -> now
+  assert.deepEqual(forecastStatus({ minutes: 20, current: 'free', typical: 'full', scheduledClosed: false }), { status: 'full', basis: 'typical' }); // 3: later -> the usual
+  assert.deepEqual(forecastStatus({ minutes: 30, current: 'crowded', typical: null, scheduledClosed: false }), { status: 'crowded', basis: 'current' }); // 4: no usual -> now (up to 30 min)
+  assert.deepEqual(forecastStatus({ minutes: 45, current: 'crowded', typical: null, scheduledClosed: false }), { status: null, basis: 'none' }); // 5: too far ahead, nothing known
+  assert.deepEqual(forecastStatus({ minutes: 10, current: 'unknown', typical: null, scheduledClosed: false }), { status: null, basis: 'none' }); // "unknown" is not information
+  assert.deepEqual(forecastStatus({ minutes: 10, current: null, typical: 'free', scheduledClosed: false }), { status: 'free', basis: 'typical' }); // an ignored current status falls through
+  assert.deepEqual(FORECAST_MINUTES, [10, 20, 30, 45, 60]); // the choices offered in the app
+}); // end of test
+
+test('2.2 server distanceMeters matches known distances', () => { // one test case
+  const ius = { lat: 43.82155, lng: 18.3091 }; // the university
+  assert.equal(Math.round(distanceMeters(ius, ius)), 0); // same point
+  const oneKmNorth = { lat: ius.lat + 1 / 111.195, lng: ius.lng }; // about 1 km north
+  assert.ok(Math.abs(distanceMeters(ius, oneKmNorth) - 1000) < 2); // within 2 m
 }); // end of test

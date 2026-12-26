@@ -116,6 +116,7 @@ export function toZone(row) { // used everywhere a zone is returned
     pricePerHour: row.price_per_hour, // KM per hour
     timeLimitMinutes: row.time_limit_minutes, // maximum stay, or null
     paymentMethods: row.payment_methods, // e.g. ['cash', 'card']
+    paymentNote: row.payment_note ?? null, // 2.2: how to pay, in the admin's words (or null)
     isAccessible: row.is_accessible, // has accessible spots?
     accessibleSpots: row.accessible_spots ?? null, // 2.1: number of accessible spots, or null
     hasRamp: row.has_ramp, // can be closed by a ramp?

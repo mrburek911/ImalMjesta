@@ -11,14 +11,15 @@ it at once. Less circling means less time, fuel and CO₂.
 **For drivers**
 - Map of 6 parking zones with live status, in Bosnian and English
 - One-tap status reports and "I'm leaving now" notices
-- Parking timer, favourites and "best spot now"
-- Prices, accessible spots, ramp schedules and announcements
-- Dark mode and large text
+- Parking timer, favourites, "best spot now" and an arrival forecast
+- Notification when a watched zone becomes free (while the app is open)
+- Prices, places to pay, accessible spots and ramp schedules where known
+- Dark mode, large text and keyboard shortcuts
 
 **For the municipality**
-- Admin page for zones, ramp schedules and announcements
+- Admin page for zones, ramp schedules, announcements and places to pay
 - Problem reports with optional photos
-- Statistics and CSV export
+- Dashboard, problem map, statistics and CSV export
 
 **Security**
 - Passwords hashed with bcrypt and login in an httpOnly cookie
@@ -43,8 +44,8 @@ The commands below are for Linux.
 ```bash
 sudo systemctl start postgresql
 sudo -u postgres psql -c "CREATE ROLE imalmjesta LOGIN PASSWORD 'your_password';"
-sudo -u postgres psql -c "CREATE DATABASE imalmjesta_21 OWNER imalmjesta;"
-sudo -u postgres psql -c "CREATE DATABASE imalmjesta_21_test OWNER imalmjesta;"
+sudo -u postgres psql -c "CREATE DATABASE imalmjesta_22 OWNER imalmjesta;"
+sudo -u postgres psql -c "CREATE DATABASE imalmjesta_22_test OWNER imalmjesta;"
 ```
 
 **2. Add your settings**
@@ -81,7 +82,7 @@ These passwords are public and meant for local use only.
 ```bash
 npm test
 ```
-20 automated tests. They use only the `imalmjesta_21_test` database.
+29 automated tests. They use only the `imalmjesta_22_test` database.
 
 ## Project structure
 
@@ -106,7 +107,7 @@ JSON files cannot contain comments, so they are explained here.
 
 - Statuses are reported by users, so they can be wrong or out of date.
 - There is no password change, password reset, account deletion or e-mail verification.
-- Timer reminders work only while the app is open.
+- Notifications and timer reminders work only while the app is open.
 
 ## About
 

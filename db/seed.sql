@@ -1,5 +1,5 @@
 -- =====================================================================
--- ImalMjesta 2.1 - demo data
+-- ImalMjesta 2.2 - demo data
 --
 -- Run AFTER schema.sql (npm run db:reset does both in the right order).
 --
@@ -34,13 +34,13 @@ INSERT INTO users (name, email, password_hash, role, trust_points) VALUES -- add
 -- Zones (id 1..6). Time limits and accessible spot counts are left empty
 -- (NULL): the admin fills in the real values on the admin page.
 -- ---------------------------------------------------------------------
-INSERT INTO zones (name, lat, lng, type, price_per_hour, time_limit_minutes, payment_methods, is_accessible, accessible_spots, has_ramp) VALUES -- add the 6 zones
-  ('IUS Parking A',                                          43.821975, 18.308192, 'paid', 1.00, NULL, ARRAY['cash','card','ticket_machine'], TRUE,  NULL, FALSE), -- id 1: university lot, 1 KM/h, accessible spots
-  ('IUS Parking B',                                          43.822848, 18.309479, 'paid', 1.00, NULL, ARRAY['cash','card','ticket_machine'], TRUE,  NULL, FALSE), -- id 2: university lot, same rules as A
-  ('Sportsko rekreativni centar Čarli Emir Bogunić parking', 43.822722, 18.311361, 'free', 0.00, NULL, ARRAY[]::TEXT[],                       FALSE, NULL, FALSE), -- id 3: free public parking at the sports centre
-  ('Stadion FK Igman parking',                               43.821000, 18.306528, 'free', 0.00, NULL, ARRAY[]::TEXT[],                       FALSE, NULL, TRUE), -- id 4: free, behind a ramp
-  ('Močvara 1',                                              43.822827, 18.305703, 'free', 0.00, NULL, ARRAY[]::TEXT[],                       FALSE, NULL, FALSE), -- id 5: free public parking
-  ('Močvara 2',                                              43.823528, 18.304361, 'free', 0.00, NULL, ARRAY[]::TEXT[],                       FALSE, NULL, FALSE); -- id 6: free public parking
+INSERT INTO zones (name, lat, lng, type, price_per_hour, time_limit_minutes, payment_methods, is_accessible, accessible_spots, has_ramp, payment_note) VALUES -- add the 6 zones (2.2: + payment_note)
+  ('IUS Parking A',                                          43.821975, 18.308192, 'paid', 1.00, NULL, ARRAY['cash','card','ticket_machine'], TRUE,  NULL, FALSE, '1 KM za 1 sat, gotovinom ili karticom na automatu. / 1 KM for 1 hour, cash or card at the ticket machine.'), -- id 1: university lot, 1 KM/h, accessible spots (2.2: payment note from the project team)
+  ('IUS Parking B',                                          43.822848, 18.309479, 'paid', 1.00, NULL, ARRAY['cash','card','ticket_machine'], TRUE,  NULL, FALSE, '1 KM za 1 sat, gotovinom ili karticom na automatu. / 1 KM for 1 hour, cash or card at the ticket machine.'), -- id 2: university lot, same rules as A (2.2: payment note from the project team)
+  ('Sportsko rekreativni centar Čarli Emir Bogunić parking', 43.822722, 18.311361, 'free', 0.00, NULL, ARRAY[]::TEXT[],                       FALSE, NULL, FALSE, NULL), -- id 3: free public parking at the sports centre
+  ('Stadion FK Igman parking',                               43.821000, 18.306528, 'free', 0.00, NULL, ARRAY[]::TEXT[],                       FALSE, NULL, TRUE, NULL), -- id 4: free, behind a ramp
+  ('Močvara 1',                                              43.822827, 18.305703, 'free', 0.00, NULL, ARRAY[]::TEXT[],                       FALSE, NULL, FALSE, NULL), -- id 5: free public parking
+  ('Močvara 2',                                              43.823528, 18.304361, 'free', 0.00, NULL, ARRAY[]::TEXT[],                       FALSE, NULL, FALSE, NULL); -- id 6: free public parking
 
 -- ---------------------------------------------------------------------
 -- ACTIVE status reports (created in the last 30 minutes).

@@ -5,11 +5,14 @@
  * Purely presentational for reports: it receives data and callbacks, and the
  * page does the API calls (through useZoneActions). 2.1 adds the favourite
  * star, directions, the parking timer, "usually at this hour", the planned
- * closure note and the number of accessible spots.
+ * closure note and the number of accessible spots. 2.2 adds the walking
+ * time to the university, how and where to pay, the arrival forecast,
+ * "Notify me when free" and the one-tap "Still free?" confirmation.
  *
  * Props:
  *   zone, user
  *   onReport(zone, status), onLeaving(zone), busy
+ *   payPoints     2.2: places to pay of this zone (default: zone.payPoints)
  *   headingLevel  'h1' | 'h2'
  *   headingId     id for aria-labelledby (the heading can receive focus)
  *   headingRef    ref to the heading, so the page can move focus to it
@@ -24,8 +27,36 @@ import FavoriteButton from './FavoriteButton.jsx'; // 2.1: star
 import NavigateLinks from './NavigateLinks.jsx'; // 2.1: directions
 import TimerControls from './TimerControls.jsx'; // 2.1: parking timer
 import TypicalNow from './TypicalNow.jsx'; // 2.1: usual status at this hour
+import ArrivalForecast from './ArrivalForecast.jsx'; // 2.2: forecast for the arrival time
+import PayPointList from './PayPointList.jsx'; // 2.2: places to pay
+import WatchButton from './WatchButton.jsx'; // 2.2: notify me when free
+import { walkingMinutes } from '../utils/walking.js'; // 2.2: walking time to the university
 
 const BASE_STATUSES = ['free', 'crowded', 'full']; // statuses every zone can get
+const CONFIRMABLE = ['free', 'crowded', 'full', 'closed']; // 2.2: statuses that can be confirmed with one tap
+
+/**
+ * 2.2: one-tap confirmation of the current status ("Still free?"). Sends
+ * the same status again as a normal report (the 5-minute rule still applies).
+ * Exported for the quick-report popup on the map.
+ * @param {object} props zone, onReport, busy, className
+ */
+export function ConfirmStatusButton({ zone, onReport, busy, className = '' }) { // used below and by the map popup
+  const { t } = useI18n(); // translate function
+  if (!CONFIRMABLE.includes(zone.status)) return null; // "unknown" cannot be confirmed
+  if (zone.status === 'closed' && !zone.hasRamp) return null; // only ramp zones can be reported closed
+  return ( // the button
+    <button // the confirm button
+      type="button" // not a form submit
+      className={`btn btn--small btn--confirm ${className}`.trim()} // outlined button
+      disabled={busy} // no double reports
+      onClick={() => onReport(zone, zone.status)} // report the same status again
+    >{/* end of the opening tag */}
+      <span aria-hidden="true">{STATUS_SYMBOLS[zone.status]} </span>{/* the status symbol */}
+      {t(`confirm.${zone.status}`)}{/* e.g. "Still free? Confirm" */}
+    </button> // end of the button
+  ); // end of return
+} // end of ConfirmStatusButton
 
 /**
  * The report buttons (or a login hint for guests).
@@ -48,6 +79,7 @@ function ReportActions({ zone, user, onReport, onLeaving, busy }) { // used belo
 
   return ( // the buttons
     <div className="zone-actions">{/* group of actions */}
+      <ConfirmStatusButton zone={zone} onReport={onReport} busy={busy} />{/* 2.2: "Still free? Confirm" */}
       <fieldset className="status-buttons">{/* related buttons with a common legend */}
         <legend>{t('panel.reportStatus')}</legend>{/* "How is parking here right now?" */}
         <div className="button-row">{/* buttons side by side */}
@@ -84,10 +116,14 @@ export default function ZoneDetails({ // the main component
   headingRef, // ref to the heading
   showLinks = true, // show links to other pages
   idPrefix = 'zone', // 2.1: unique id prefix
+  payPoints, // 2.2: places to pay (optional)
 }) { // end of the props
   const { t } = useI18n(); // translate function
   const { timeAgo, formatPrice, formatTimeLimit, formatPayment } = useFormat(); // formatting
   const Heading = headingLevel; // a component name must start with a capital letter
+  const SubHeading = headingLevel === 'h1' ? 'h2' : 'h3'; // 2.2: one level below the zone heading
+  const points = payPoints ?? zone.payPoints ?? []; // 2.2: the places to pay we know about
+  const walkMin = walkingMinutes(zone); // 2.2: estimated walk to the university
 
   return ( // what this component draws
     <div className="zone-details">{/* the whole block */}
@@ -136,6 +172,17 @@ export default function ZoneDetails({ // the main component
         <dd>{formatTimeLimit(zone.timeLimitMinutes)}</dd>{/* "2 h" or "No time limit" */}
         <dt>{t('panel.payment')}</dt>{/* "Payment" */}
         <dd>{formatPayment(zone.paymentMethods)}</dd>{/* "Cash, Card" */}
+        {zone.paymentNote && ( // 2.2: the admin explained how to pay
+          <>{/* two elements without a wrapper */}
+            <dt>{t('pay.howTitle')}</dt>{/* "How to pay" */}
+            <dd className="pay-note">{zone.paymentNote}</dd>{/* the admin's text (React escapes it) */}
+          </> // end of the pair
+        )}{/* end of the note check */}
+        <dt>{t('walk.label')}</dt>{/* 2.2: "Walk to IUS" */}
+        <dd>{/* the estimate */}
+          {t('walk.minutes', { n: walkMin })}{/* "about 4 min" */}
+          <span className="visually-hidden"> {t('walk.estimate')}</span>{/* "(estimate)" for screen readers; the hint below explains it */}
+        </dd>{/* end of the value */}
         {zone.isAccessible && ( // 2.1: only for zones with accessible spots
           <>{/* two elements without a wrapper (a <dl> may only contain dt/dd) */}
             <dt>{t('panel.accessibleSpots')}</dt>{/* "Accessible spots" */}
@@ -153,11 +200,17 @@ export default function ZoneDetails({ // the main component
           </> // end of the pair
         )}{/* end of the problems check */}
       </dl>{/* end of the list */}
+      <p className="hint">{t('walk.hint')}</p>{/* 2.2: how the walking time is estimated */}
+
+      <PayPointList zone={zone} points={points} headingLevel={SubHeading} />{/* 2.2: where to pay (nothing if none entered) */}
 
       <TypicalNow zoneId={zone.id} />{/* 2.1: "Usually at 08:00 on Mondays: Crowded" */}
+      <ArrivalForecast zoneId={zone.id} zoneStatus={zone.status} idPrefix={idPrefix} />{/* 2.2: "In 20 minutes it will probably be: Crowded" */}
       <NavigateLinks zone={zone} />{/* 2.1: Google Maps / Apple Maps */}
 
       <ReportActions zone={zone} user={user} onReport={onReport} onLeaving={onLeaving} busy={busy} />{/* report buttons */}
+
+      <WatchButton zone={zone} idPrefix={idPrefix} />{/* 2.2: notify me when free (no account needed) */}
 
       <TimerControls zone={zone} idPrefix={idPrefix} />{/* 2.1: parking timer */}
 

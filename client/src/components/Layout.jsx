@@ -12,6 +12,7 @@ import useFormat from '../hooks/useFormat.js'; // error messages
 import DisplaySettings from './DisplaySettings.jsx'; // 2.1: theme + text size
 import AlertBanner from './AlertBanner.jsx'; // 2.1: announcements
 import TimerBanner from './TimerBanner.jsx'; // 2.1: running parking timer
+import { useGuide } from '../context/GuideContext.jsx'; // 2.2: reopen the first-visit guide
 
 /** Menu links. `show` decides visibility for the current user. */
 const NAV_ITEMS = [ // in menu order
@@ -49,6 +50,7 @@ export default function Layout() { // used as the parent route in App.jsx
   const { user, loading, logout } = useAuth(); // user + logout
   const showToast = useToast(); // show messages
   const { errorMessage } = useFormat(); // translate errors
+  const { openGuide } = useGuide(); // 2.2: show the guide again
   const navigate = useNavigate(); // change page from code
   const location = useLocation(); // the current address
   const [menuOpen, setMenuOpen] = useState(false); // is the mobile menu open?
@@ -134,6 +136,9 @@ export default function Layout() { // used as the parent route in App.jsx
 
       <footer className="site-footer">{/* the bottom bar */}
         <p>{t('app.footer')}</p>{/* version and credits */}
+        <p>{/* 2.2: reopen the guide */}
+          <button type="button" className="link-button" onClick={openGuide}>{t('guide.reopen')}</button>{/* "How ImalMjesta works (short guide)" */}
+        </p>{/* end of the line */}
       </footer>{/* end of the footer */}
     </> // end of the fragment
   ); // end of return

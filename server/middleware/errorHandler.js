@@ -47,6 +47,12 @@ export function errorHandler(err, req, res, _next) { // registered last in app.j
     const code = err.status === 404 ? 'NOT_FOUND' : 'BAD_REQUEST'; // choose our code
     return res.status(err.status).json({ error: { code, message: err.message } }); // send it
   } // end of the Express case
+  // 2.2 fix: a missing file under /uploads comes from the static file server
+  // with status 404 but expose: false (its message contains server paths).
+  // Answer 404 with our own message - never the original one.
+  if (err.status === 404) { // e.g. a deleted photo
+    return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Not found.' } }); // safe, generic text
+  } // end of the hidden-404 case
 
   if (err.code && PG_ERRORS[err.code]) { // a known database error
     const [status, code, message] = PG_ERRORS[err.code]; // look up the mapping

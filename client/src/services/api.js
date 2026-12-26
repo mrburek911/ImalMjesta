@@ -101,20 +101,31 @@ export const auth = { // login, register, logout, who am I
 }; // end of auth
 
 // ---------------------------------------------------------------------------
-// Zones (2.1: typical occupancy and the ramp schedule)
+// Zones (2.1: typical occupancy and the ramp schedule; 2.2: forecast and places to pay)
 // ---------------------------------------------------------------------------
 export const zones = { // parking zones
   /** filters: { type: ['free','paid'], accessible: true, maxPrice: 2 } */
   list: (filters = {}) => request('GET', '/zones', { query: filters }), // { zones }
   get: (id) => request('GET', `/zones/${seg(id)}`), // { zone, history, problems, leaving, rampSchedule }
   typical: (id, day) => request('GET', `/zones/${seg(id)}/typical`, { query: { day } }), // 2.1: typical day (day 1..7, empty = today)
+  forecast: (id, minutes) => request('GET', `/zones/${seg(id)}/forecast`, { query: { minutes } }), // 2.2: { status, basis, ... } in N minutes
   create: (zone) => request('POST', '/zones', { body: zone }), // admin: new zone
   update: (id, zone) => request('PUT', `/zones/${seg(id)}`, { body: zone }), // admin: change a zone
   remove: (id) => request('DELETE', `/zones/${seg(id)}`), // admin: delete a zone
   /** 2.1, admin. entry: { weekday: 1..7, startsAt: 'HH:MM', endsAt: 'HH:MM' or '24:00', note? } */
   addRampEntry: (id, entry) => request('POST', `/zones/${seg(id)}/ramp-schedule`, { body: entry }), // { schedule }
   removeRampEntry: (id, entryId) => request('DELETE', `/zones/${seg(id)}/ramp-schedule/${seg(entryId)}`), // null
+  /** 2.2, admin. point: { lat, lng, note? } */
+  addPayPoint: (id, point) => request('POST', `/zones/${seg(id)}/pay-points`, { body: point }), // { payPoints } of the zone
+  removePayPoint: (id, pointId) => request('DELETE', `/zones/${seg(id)}/pay-points/${seg(pointId)}`), // null
 }; // end of zones
+
+// ---------------------------------------------------------------------------
+// 2.2: Places to pay (ticket machines ...)
+// ---------------------------------------------------------------------------
+export const payPoints = { // shown on the map
+  list: () => request('GET', '/pay-points'), // public: { payPoints } of every zone
+}; // end of payPoints
 
 // ---------------------------------------------------------------------------
 // Status reports & "leaving now"
@@ -148,6 +159,12 @@ export const problemReports = { // broken machine, blocked entrance, ...
   list: (status) => request('GET', '/problem-reports', { query: { status } }), // { reports }
   /** Admin: change status to open / in_progress / resolved. */
   updateStatus: (id, status) => request('PATCH', `/problem-reports/${seg(id)}`, { body: { status } }), // { report }
+  /** 2.2, admin: attach an "after" photo to a resolved report. */
+  uploadAfterPhoto: (id, photo) => { // sent as multipart
+    const form = new FormData(); // the multipart body
+    form.append('photo', photo); // the image file
+    return request('POST', `/problem-reports/${seg(id)}/after-photo`, { formData: form }); // { report }
+  }, // end of uploadAfterPhoto
 }; // end of problemReports
 
 // ---------------------------------------------------------------------------
@@ -179,7 +196,7 @@ export const alerts = { // shown as a banner on every page
 }; // end of alerts
 
 // ---------------------------------------------------------------------------
-// Admin export
+// Admin export (2.2: dashboard and problem map)
 // ---------------------------------------------------------------------------
 export const admin = { // municipality tools
   /**
@@ -195,4 +212,7 @@ export const admin = { // municipality tools
     const filename = /filename="([^"]+)"/.exec(disposition)?.[1] ?? `imalmjesta-${type}-${month}.csv`; // the server's name, or ours
     return { blob: await response.blob(), filename }; // the file data + its name
   }, // end of exportCsv
+  dashboard: () => request('GET', '/admin/dashboard'), // 2.2: today at a glance
+  /** 2.2. group: 'all' | 'accessible' | 'pricing'; days: 30 | 90 | 365 */
+  problemMap: (group, days) => request('GET', '/admin/problem-map', { query: { group, days } }), // { zones } with counts and positions
 }; // end of admin

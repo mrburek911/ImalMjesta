@@ -3,9 +3,10 @@
  */
 import L from 'leaflet'; // the Leaflet map library
 import { STATUS_SYMBOLS } from './StatusBadge.jsx'; // status symbols
+import { IUS_ENTRANCE } from '../utils/walking.js'; // 2.2: the university entrance (one place for the coordinates)
 
 // International University of Sarajevo, Hrasnička cesta 15 (OpenStreetMap).
-export const IUS_CENTER = [43.82155, 18.3091]; // [latitude, longitude]
+export const IUS_CENTER = [IUS_ENTRANCE.lat, IUS_ENTRANCE.lng]; // [latitude, longitude]
 
 // OpenStreetMap tiles. The server sends a Referer header (see app.js),
 // which the OSM tile usage policy requires.
@@ -37,3 +38,14 @@ export function zoneIcon(zone, isFavorite = false) { // used by the map page
  * Leaflet's default PNG icon, which bundlers do not resolve reliably.
  */
 export const PICK_ICON = L.divIcon({ className: 'pick-marker', iconSize: [22, 22], iconAnchor: [11, 22] }); // the tip is on the position
+
+/**
+ * 2.2: square "KM" marker for a place to pay (ticket machine, kiosk ...).
+ * Only fixed text goes into the HTML - never the admin's note.
+ */
+export const PAY_POINT_ICON = L.divIcon({ // an HTML icon
+  className: 'pay-marker', // styled in components.css
+  html: '<span aria-hidden="true">KM</span>', // fixed text only
+  iconSize: [28, 22], // width, height in pixels
+  iconAnchor: [14, 11], // the centre is on the position
+}); // end of divIcon

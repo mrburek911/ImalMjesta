@@ -9,6 +9,8 @@ import { findBestSpot } from '../../client/src/utils/bestSpot.js'; // best spot 
 import { createTimer, durationOptions, defaultDuration, formatCountdown, timerPhase, isValidTimer } from '../../client/src/utils/timerMath.js'; // timer maths
 import { safeNextPath } from '../../client/src/utils/safeNext.js'; // login redirect check
 import { createFormatters } from '../../client/src/utils/format.js'; // formatters
+import { walkingMinutes, IUS_ENTRANCE, DETOUR_FACTOR, WALK_METERS_PER_MINUTE } from '../../client/src/utils/walking.js'; // 2.2: walking time
+import { normalizeText, matchesSearch } from '../../client/src/utils/search.js'; // 2.2: zone search
 
 const IUS = { lat: 43.82155, lng: 18.3091 }; // the university (same point as the map centre)
 
@@ -64,4 +66,22 @@ test('formatters produce the expected text', () => { // one test case
   assert.equal(f.formatDistance(1234), 'distance.km{"n":"1.2"}'); // kilometres with one decimal
   assert.equal(f.formatDuration(90), 'time.limitHours{"n":1} time.limitMinutes{"n":30}'); // hours + minutes
   assert.equal(f.formatPrice(0), 'price.free{}'); // free
+}); // end of test
+
+test('2.2 walkingMinutes: distance x 1.3 at 5 km/h, rounded up, at least 1', () => { // one test case
+  assert.deepEqual(IUS_ENTRANCE, IUS); // the same point as the map centre
+  assert.equal(walkingMinutes(IUS), 1); // standing at the entrance: still "1 min", never 0
+  const oneKmNorth = { lat: IUS.lat + 1 / 111.195, lng: IUS.lng }; // about 1 km away
+  assert.equal(walkingMinutes(oneKmNorth), Math.ceil((distanceMeters(oneKmNorth, IUS) * DETOUR_FACTOR) / WALK_METERS_PER_MINUTE)); // the formula
+  assert.equal(walkingMinutes(oneKmNorth), 16); // 1 km x 1.3 = 1300 m at 83.3 m/min = 15.6 -> 16
+}); // end of test
+
+test('2.2 search ignores case and Bosnian diacritics', () => { // one test case
+  assert.equal(normalizeText('  Čengić   Vila '), 'cengic vila'); // lower case, no marks, single spaces
+  assert.equal(normalizeText('Đ đ Ž ž Š š Ć ć'), 'd d z z s s c c'); // đ is replaced separately
+  assert.ok(matchesSearch('Stadion FK Igman parking', 'igman')); // one word
+  assert.ok(matchesSearch('Parking Močvara 1', 'mocvara 1')); // without the háček
+  assert.ok(matchesSearch('IUS Parking A', 'parking ius')); // words in any order
+  assert.ok(!matchesSearch('IUS Parking A', 'ius c')); // every word must match
+  assert.ok(matchesSearch('Anything', '   ')); // empty search matches everything
 }); // end of test

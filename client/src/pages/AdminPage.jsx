@@ -1,11 +1,15 @@
 /**
  * AdminPage.jsx - admin / municipality panel (/admin):
- *  1. zones: add, edit, delete (click the map to fill in coordinates);
- *     2.1: number of accessible spots
- *  2. 2.1: ramp schedule (components/admin/RampScheduleAdmin.jsx)
- *  3. 2.1: announcements (components/admin/AlertsAdmin.jsx)
- *  4. problem reports: change status open / in progress / resolved
- *  5. monthly CSV export
+ *  1. 2.2: dashboard "Today at a glance" (components/admin/AdminDashboard.jsx)
+ *  2. zones: add, edit, delete (click the map to fill in coordinates);
+ *     2.1: number of accessible spots; 2.2: how to pay (payment note)
+ *  3. 2.2: places to pay (components/admin/PayPointsAdmin.jsx)
+ *  4. 2.1: ramp schedule (components/admin/RampScheduleAdmin.jsx)
+ *  5. 2.1: announcements (components/admin/AlertsAdmin.jsx)
+ *  6. problem reports: change status open / in progress / resolved
+ *  7. 2.2: photo gallery before / after (components/admin/ProblemGalleryAdmin.jsx)
+ *  8. 2.2: problem map (components/admin/ProblemMapAdmin.jsx)
+ *  9. monthly CSV export
  * The server enforces the admin role on every route; hiding this page for
  * other users is only for a friendlier experience.
  */
@@ -23,11 +27,15 @@ import { FieldError, FormErrorSummary, fieldProps } from '../components/FormErro
 import { IUS_CENTER, TILE_URL, TILE_ATTRIBUTION, PICK_ICON } from '../components/mapConfig.js'; // map settings
 import RampScheduleAdmin from '../components/admin/RampScheduleAdmin.jsx'; // 2.1: ramp schedule section
 import AlertsAdmin from '../components/admin/AlertsAdmin.jsx'; // 2.1: announcements section
+import AdminDashboard from '../components/admin/AdminDashboard.jsx'; // 2.2: today at a glance
+import PayPointsAdmin from '../components/admin/PayPointsAdmin.jsx'; // 2.2: places to pay
+import ProblemGalleryAdmin from '../components/admin/ProblemGalleryAdmin.jsx'; // 2.2: before / after photos
+import ProblemMapAdmin from '../components/admin/ProblemMapAdmin.jsx'; // 2.2: where problems happen
 
 const ZONE_TYPES = ['free', 'paid', 'private']; // zone types
 const PAYMENT_METHODS = ['cash', 'card', 'ticket_machine', 'sms', 'mobile_app']; // payment methods
 const PROBLEM_STATUSES = ['open', 'in_progress', 'resolved']; // problem handling states
-const ZONE_FIELDS = ['name', 'lat', 'lng', 'type', 'pricePerHour', 'timeLimitMinutes', 'paymentMethods', 'isAccessible', 'accessibleSpots', 'hasRamp']; // the zone form's fields (API names)
+const ZONE_FIELDS = ['name', 'lat', 'lng', 'type', 'pricePerHour', 'timeLimitMinutes', 'paymentMethods', 'paymentNote', 'isAccessible', 'accessibleSpots', 'hasRamp']; // the zone form's fields (API names; 2.2: + paymentNote)
 
 const EMPTY_ZONE = { // a fresh zone form
   id: null, // null = new zone
@@ -38,6 +46,7 @@ const EMPTY_ZONE = { // a fresh zone form
   pricePerHour: '0', // price (text while typing)
   timeLimitMinutes: '', // empty = no limit
   paymentMethods: [], // none ticked
+  paymentNote: '', // 2.2: how to pay (empty = none)
   isAccessible: false, // no accessible spots
   accessibleSpots: '', // 2.1: empty = not known
   hasRamp: false, // no ramp
@@ -176,6 +185,19 @@ function ZoneForm({ form, setForm, error, saving, onSubmit, onCancel, titleRef }
         ))}{/* end of the checkboxes */}
       </fieldset>{/* end of the payment methods */}
 
+      <div className="field">{/* 2.2: how to pay */}
+        <label htmlFor="zone-payment-note">{t('pay.noteLabel')}</label>{/* "How to pay (optional)" */}
+        <textarea // the text area
+          {...fieldProps('paymentNote', error, 'zone-payment-note-hint', 'zone-payment-note')} // id, name, aria + hint
+          rows={2} // two lines high
+          maxLength={300} // same limit as the API
+          value={form.paymentNote} // current text
+          onChange={update} // store typing
+        />{/* end of the text area */}
+        <span id="zone-payment-note-hint" className="hint">{t('pay.noteHint')}</span>{/* "e.g. 1 KM per hour, cash or card at the machine by the entrance." */}
+        <FieldError name="paymentNote" error={error} id="zone-payment-note" />{/* its error */}
+      </div>{/* end of the field */}
+
       <label className="check field">{/* accessible checkbox */}
         <input type="checkbox" name="isAccessible" checked={form.isAccessible} onChange={update} /> <span aria-hidden="true">♿</span>{' '}{/* checkbox + symbol */}
         <span>{t('admin.isAccessible')}</span>{/* "Has accessible spots" */}
@@ -233,6 +255,7 @@ export default function AdminPage() { // the route "/admin"
   const [exportMonth, setExportMonth] = useState(currentMonth); // the CSV month
   const [exporting, setExporting] = useState(false); // a download is running
   const [updatingId, setUpdatingId] = useState(null); // problem whose status is being changed
+  const [galleryVersion, setGalleryVersion] = useState(0); // 2.2: bump to reload the photo gallery
   const formTitleRef = useRef(null); // the zone form heading
   const exportMonthRef = useRef(null); // the month input
 
@@ -280,6 +303,7 @@ export default function AdminPage() { // the route "/admin"
       pricePerHour: String(zone.pricePerHour), // price
       timeLimitMinutes: zone.timeLimitMinutes ? String(zone.timeLimitMinutes) : '', // limit or empty
       paymentMethods: zone.paymentMethods, // methods
+      paymentNote: zone.paymentNote ?? '', // 2.2: how to pay, or empty
       isAccessible: zone.isAccessible, // accessible?
       accessibleSpots: zone.accessibleSpots ? String(zone.accessibleSpots) : '', // 2.1: number or empty
       hasRamp: zone.hasRamp, // ramp?
@@ -302,6 +326,7 @@ export default function AdminPage() { // the route "/admin"
       pricePerHour: form.type === 'free' ? 0 : form.pricePerHour, // 0 for free zones
       timeLimitMinutes: form.timeLimitMinutes || null, // empty = no limit
       paymentMethods: form.paymentMethods, // methods
+      paymentNote: form.paymentNote.trim() || null, // 2.2: how to pay, or null when empty
       isAccessible: form.isAccessible, // accessible?
       accessibleSpots: form.isAccessible && form.accessibleSpots ? form.accessibleSpots : null, // 2.1: number, or null when unknown / not accessible
       hasRamp: form.hasRamp, // ramp?
@@ -332,6 +357,7 @@ export default function AdminPage() { // the route "/admin"
       showToast(t('admin.deleted'), 'success'); // confirmation
       if (form.id === zone.id) resetForm(); // it was being edited: clear the form
       await Promise.all([loadZones(), loadProblems()]); // its problems were deleted too
+      setGalleryVersion((n) => n + 1); // 2.2: and the gallery may have changed
     } catch (err) { // failed
       showToast(errorMessage(err), 'error'); // explain
     } // end of try/catch
@@ -343,6 +369,7 @@ export default function AdminPage() { // the route "/admin"
     try { // the request may fail
       await problemReports.updateStatus(report.id, status); // save it
       showToast(t('admin.statusUpdated'), 'success'); // confirmation
+      setGalleryVersion((n) => n + 1); // 2.2: a resolved report can now get an "after" photo
       if (problemFilter) await loadProblems(); // it may no longer match the filter
       else setProblems((list) => list.map((p) => (p.id === report.id ? { ...p, status } : p))); // update it in place
     } catch (err) { // failed
@@ -384,6 +411,8 @@ export default function AdminPage() { // the route "/admin"
   return ( // what the page draws
     <div className="container">{/* page width */}
       <h1>{t('admin.title')}</h1>{/* "Admin panel" */}
+
+      <AdminDashboard />{/* 2.2: today at a glance */}
 
       <section className="card" aria-labelledby="zones-title">{/* zones: form + map + table */}
         <h2 id="zones-title">{t('admin.zones')}</h2>{/* "Zones" */}
@@ -471,6 +500,7 @@ export default function AdminPage() { // the route "/admin"
         </div>{/* end of the wrapper */}
       </section>{/* end of the zones card */}
 
+      <PayPointsAdmin zones={zones} />{/* 2.2: places to pay */}
       <RampScheduleAdmin zones={zones} />{/* 2.1: ramp schedule */}
       <AlertsAdmin zones={zones} />{/* 2.1: announcements */}
 
@@ -554,6 +584,9 @@ export default function AdminPage() { // the route "/admin"
           </table>{/* end of the table */}
         </div>{/* end of the wrapper */}
       </section>{/* end of the problems card */}
+
+      <ProblemGalleryAdmin version={galleryVersion} />{/* 2.2: before / after photos */}
+      <ProblemMapAdmin />{/* 2.2: where problems happen */}
 
       <section className="card" aria-labelledby="export-title">{/* monthly CSV export */}
         <h2 id="export-title">{t('admin.export')}</h2>{/* "Monthly municipality report" */}

@@ -13,5 +13,6 @@ router.post('/', requireAuth, uploadPhoto, verifyPhoto, problems.createProblemRe
 router.get('/mine', requireAuth, problems.listMine); // GET /api/problem-reports/mine
 router.get('/', requireRole('admin'), problems.listAll); // GET /api/problem-reports (admin)
 router.patch('/:id', requireRole('admin'), problems.updateStatus); // PATCH /api/problem-reports/:id (admin)
+router.post('/:id/after-photo', requireRole('admin'), uploadPhoto, verifyPhoto, problems.uploadAfterPhoto); // 2.2: POST /api/problem-reports/:id/after-photo (admin; role checked before the upload)
 
 export default router; // used in app.js

@@ -31,6 +31,7 @@ import statsRoutes from './routes/stats.js'; // /api/stats
 import adminRoutes from './routes/admin.js'; // /api/admin
 import alertRoutes from './routes/alerts.js'; // 2.1: /api/alerts
 import liveRoutes from './routes/live.js'; // 2.1: /api/live
+import payPointRoutes from './routes/payPoints.js'; // 2.2: places to pay
 
 // Stop at once if the secret is missing, instead of failing on the first login.
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) { // missing or too short to be safe
@@ -98,6 +99,7 @@ api.use('/stats', statsRoutes); // /api/stats/...
 api.use('/admin', adminRoutes); // /api/admin/...
 api.use('/alerts', alertRoutes); // 2.1: /api/alerts/...
 api.use('/live', liveRoutes); // 2.1: /api/live
+api.use('/pay-points', payPointRoutes); // 2.2: /api/pay-points
 api.use(apiNotFound); // any other /api address: JSON 404
 app.use('/api', api); // mount the group at /api
 

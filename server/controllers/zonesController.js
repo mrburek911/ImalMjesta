@@ -1,6 +1,6 @@
 /**
  * zonesController.js - zones: public list and details, typical occupancy
- * (2.1), and admin create / update / delete.
+ * (2.1), arrival forecast (2.2), and admin create / update / delete.
  */
 import { query } from '../db.js'; // database helper
 import { validate, idParam } from '../utils/validate.js'; // input validation
@@ -10,6 +10,9 @@ import { trustLevel } from '../utils/trust.js'; // trust level of a reporter
 import { buildTypicalDay, TYPICAL_WEEKS, TYPICAL_MIN_REPORTS } from '../utils/typical.js'; // 2.1: typical occupancy
 import { listScheduleForZone } from './rampSchedulesController.js'; // 2.1: ramp schedule entries of a zone
 import { broadcast } from '../utils/liveEvents.js'; // 2.1: tell open tabs that zones changed
+import { listPointsForZone } from './payPointsController.js'; // 2.2: places to pay of a zone
+import { usualStatus } from '../utils/typical.js'; // 2.2: the usual status of one hour
+import { forecastStatus } from '../utils/forecast.js'; // 2.2: arrival forecast rules
 
 export const ZONE_TYPES = ['free', 'paid', 'private']; // allowed zone types
 export const PAYMENT_METHODS = ['cash', 'card', 'sms', 'ticket_machine', 'mobile_app']; // allowed payment methods
@@ -50,7 +53,7 @@ export async function getZone(req, res) { // public
   const id = idParam(req.params.id); // the zone id from the address
   const zone = await findZoneOr404(id); // the zone itself (404 if missing)
 
-  const [reports, problems, schedule] = await Promise.all([ // three independent queries at the same time
+  const [reports, problems, schedule, payPoints] = await Promise.all([ // four independent queries at the same time
     query( // 1: active reports with the reporter's trust points
       `SELECT sr.id, sr.status, sr.created_at, sr.expires_at, u.trust_points -- report fields + trust
        FROM status_reports sr JOIN users u ON u.id = sr.user_id -- join the reporter
@@ -64,6 +67,7 @@ export async function getZone(req, res) { // public
       [id], // $1 = zone id
     ), // end of query 2
     listScheduleForZone(id), // 3: ramp schedule entries (2.1)
+    listPointsForZone(id), // 4: places to pay (2.2)
   ]); // end of Promise.all
 
   res.json({ // send everything
@@ -71,6 +75,7 @@ export async function getZone(req, res) { // public
       ...zone, // all normal zone fields
       openProblems: problems.rows[0].open_problems, // number of open problems
       rampSchedule: schedule, // 2.1: weekly ramp closures
+      payPoints, // 2.2: places to pay
       reports: reports.rows.map((r) => ({ // active reports without names
         id: r.id, // report number
         status: r.status, // what was reported
@@ -124,6 +129,68 @@ export async function typicalOccupancy(req, res) { // public
 } // end of typicalOccupancy
 
 /**
+ * 2.2: GET /api/zones/:id/forecast?minutes=20 - what the zone will probably
+ * be like when the driver arrives (see utils/forecast.js for the rules).
+ */
+export async function forecast(req, res) { // public
+  const id = idParam(req.params.id); // the zone id
+  const q = validate(req.query, { minutes: { type: 'int', min: 5, max: 120, default: 20 } }); // how far ahead (5-120 minutes)
+  const zone = await findZoneOr404(id); // the zone now (404 if missing)
+
+  const arrival = await query( // weekday, hour and clock time of the arrival in Sarajevo
+    `SELECT EXTRACT(ISODOW FROM a)::INT AS day, -- 1 ... 7
+            EXTRACT(HOUR FROM a)::INT   AS hour, -- 0 ... 23
+            to_char(a, 'HH24:MI:SS')    AS clock -- e.g. '14:20:00'
+     FROM (SELECT (now() + make_interval(mins => $1)) AT TIME ZONE 'Europe/Sarajevo' AS a) arrival_time`, // now + N minutes, local time
+    [q.minutes], // $1
+  ); // end of query
+  const { day, hour, clock } = arrival.rows[0]; // the arrival moment
+
+  const [counts, schedule] = await Promise.all([ // two independent queries
+    query( // past reports in the same weekday and hour
+      `SELECT COUNT(*) FILTER (WHERE status = 'free')::INT    AS free, -- "free" reports
+              COUNT(*) FILTER (WHERE status = 'crowded')::INT AS crowded, -- "crowded" reports
+              COUNT(*) FILTER (WHERE status = 'full')::INT    AS full, -- "full" reports
+              COUNT(*) FILTER (WHERE status = 'closed')::INT  AS closed -- "closed" reports
+       FROM status_reports -- all reports
+       WHERE zone_id = $1 -- of this zone
+         AND created_at > now() - make_interval(weeks => $2) -- in the last 8 weeks
+         AND EXTRACT(ISODOW FROM created_at AT TIME ZONE 'Europe/Sarajevo') = $3 -- same weekday
+         AND EXTRACT(HOUR FROM created_at AT TIME ZONE 'Europe/Sarajevo') = $4`, // same hour
+      [id, TYPICAL_WEEKS, day, hour], // $1 ... $4
+    ), // end of query 1
+    query( // a ramp schedule entry that applies at the arrival time
+      `SELECT to_char(ends_at, 'HH24:MI') AS until -- e.g. '18:00'
+       FROM ramp_schedules -- all entries
+       WHERE zone_id = $1 AND weekday = $2 -- this zone, the arrival weekday
+         AND $3::TIME >= starts_at AND $3::TIME < ends_at -- the arrival time is inside the period
+       ORDER BY ends_at DESC LIMIT 1`, // the one that ends last
+      [id, day, clock], // $1 ... $3
+    ), // end of query 2
+  ]); // end of Promise.all
+
+  const c = counts.rows[0]; // the four counts
+  const typical = usualStatus(c); // the usual status (null with fewer than 3 reports)
+  const scheduledClosed = zone.hasRamp && schedule.rowCount > 0; // closed by schedule at arrival?
+  const current = zone.scheduledClosure ? null : zone.status; // a closure that applies NOW says nothing about later (rule 1 covers the arrival)
+  const result = forecastStatus({ minutes: q.minutes, current, typical, scheduledClosed }); // apply the rules
+
+  res.json({ // send the result
+    zoneId: zone.id, // which zone
+    minutes: q.minutes, // how far ahead
+    arrivalDay: day, // weekday of the arrival (1 = Monday)
+    arrivalHour: hour, // hour of the arrival
+    current: zone.status, // the status now
+    typical, // the usual status at that hour (or null)
+    typicalReports: c.free + c.crowded + c.full + c.closed, // how many past reports that is based on
+    weeks: TYPICAL_WEEKS, // how far back we looked
+    scheduledUntil: scheduledClosed ? schedule.rows[0].until : null, // end of the planned closure (or null)
+    status: result.status, // the forecast (or null)
+    basis: result.basis, // why: schedule / current / typical / none
+  }); // end of res.json
+} // end of forecast
+
+/**
  * Shared validation for create and update (PUT replaces the whole zone).
  * @param {object} body the request body
  * @returns {object} clean zone data
@@ -140,6 +207,7 @@ function validateZoneInput(body) { // used by createZone and updateZone
     isAccessible: { type: 'bool', default: false }, // has accessible spots?
     accessibleSpots: { type: 'int', min: 1, max: 500 }, // 2.1: number of accessible spots (optional)
     hasRamp: { type: 'bool', default: false }, // has a ramp?
+    paymentNote: { type: 'string', max: 300 }, // 2.2: how to pay (optional)
   }); // end of validate
   if (data.type === 'free' && data.pricePerHour > 0) { // mirrors the database rule with a clear field error
     throw badRequest('A free zone cannot have a price.', { pricePerHour: 'free_zone_has_price' }); // 400
@@ -151,19 +219,19 @@ function validateZoneInput(body) { // used by createZone and updateZone
 /**
  * The values for the INSERT/UPDATE placeholders, in a fixed order.
  * @param {object} d clean zone data
- * @returns {Array} values $1 ... $10
+ * @returns {Array} values $1 ... $11
  */
 function zoneParams(d) { // keeps the two SQL statements in sync
-  return [d.name, d.lat, d.lng, d.type, d.pricePerHour, d.timeLimitMinutes, d.paymentMethods, d.isAccessible, d.accessibleSpots, d.hasRamp]; // 10 values
+  return [d.name, d.lat, d.lng, d.type, d.pricePerHour, d.timeLimitMinutes, d.paymentMethods, d.isAccessible, d.accessibleSpots, d.hasRamp, d.paymentNote]; // 11 values (2.2: + payment note)
 } // end of zoneParams
 
 /** POST /api/zones (admin) - create a zone. */
 export async function createZone(req, res) { // admin only (see routes/zones.js)
   const data = validateZoneInput(req.body); // check the input
   const { rows } = await query( // insert the new zone
-    `INSERT INTO zones (name, lat, lng, type, price_per_hour, time_limit_minutes, payment_methods, is_accessible, accessible_spots, has_ramp) -- columns
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`, // values; give back the new id
-    zoneParams(data), // the 10 values
+    `INSERT INTO zones (name, lat, lng, type, price_per_hour, time_limit_minutes, payment_methods, is_accessible, accessible_spots, has_ramp, payment_note) -- columns
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`, // values; give back the new id
+    zoneParams(data), // the 11 values
   ); // end of query
   broadcast('zones', { zoneId: rows[0].id }); // 2.1: open maps show the new zone at once
   res.status(201).json({ zone: await findZoneOr404(rows[0].id) }); // 201 Created + the full zone
@@ -175,9 +243,10 @@ export async function updateZone(req, res) { // admin only
   const data = validateZoneInput(req.body); // check the input
   const { rowCount } = await query( // update the row
     `UPDATE zones SET name = $1, lat = $2, lng = $3, type = $4, price_per_hour = $5, -- first five columns
-            time_limit_minutes = $6, payment_methods = $7, is_accessible = $8, accessible_spots = $9, has_ramp = $10 -- the rest
-     WHERE id = $11`, // only this zone
-    [...zoneParams(data), id], // 10 values + the id
+            time_limit_minutes = $6, payment_methods = $7, is_accessible = $8, accessible_spots = $9, has_ramp = $10, -- more columns
+            payment_note = $11 -- 2.2: the payment note
+     WHERE id = $12`, // only this zone
+    [...zoneParams(data), id], // 11 values + the id
   ); // end of query
   if (rowCount === 0) throw notFound('Zone not found.'); // nothing was updated: no such zone
   broadcast('zones', { zoneId: id }); // 2.1: open maps update at once

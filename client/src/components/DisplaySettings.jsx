@@ -1,6 +1,7 @@
 /**
  * DisplaySettings.jsx - 2.1 "Display" menu in the header: theme (device /
- * light / dark) and text size (normal / large). Built on <details>/<summary>,
+ * light / dark) and text size (normal / large); 2.2: keyboard shortcuts on
+ * the map on / off. Built on <details>/<summary>,
  * which browsers make keyboard- and screen-reader-friendly without extra code.
  * The choices are saved in this browser only (see SettingsContext).
  */
@@ -13,7 +14,7 @@ const SIZE_LABELS = { normal: 'settings.textNormal', large: 'settings.textLarge'
 
 export default function DisplaySettings() { // shown in the header by Layout
   const { t } = useI18n(); // translate function
-  const { theme, textSize, setTheme, setTextSize } = useSettings(); // current choices + setters
+  const { theme, textSize, shortcuts, setTheme, setTextSize, setShortcuts } = useSettings(); // current choices + setters
   const ref = useRef(null); // the <details> element
 
   useEffect(() => { // close the menu with Escape or a click outside
@@ -58,6 +59,10 @@ export default function DisplaySettings() { // shown in the header by Layout
             </option> // end of the option
           ))}{/* end of the options */}
         </select>{/* end of the size select */}
+        <label className="check display-settings__check">{/* 2.2: shortcuts on/off */}
+          <input type="checkbox" checked={shortcuts} onChange={(e) => setShortcuts(e.target.checked)} />{' '}{/* the checkbox and a space */}
+          <span>{t('settings.shortcuts')}</span>{/* "Keyboard shortcuts on the map" */}
+        </label>{/* end of the checkbox */}
         <p className="hint">{t('settings.savedHint')}</p>{/* "Saved in this browser only." */}
       </div>{/* end of the dropdown box */}
     </details> // end of the menu

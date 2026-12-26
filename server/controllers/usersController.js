@@ -17,7 +17,8 @@ export async function myProfile(req, res) { // the profile page loads this
       [req.user.id], // $1
     ), // end of query 1
     query( // 2: all own problem reports
-      `SELECT p.id, p.zone_id, z.name AS zone_name, p.category, p.status, p.created_at -- fields
+      `SELECT p.id, p.zone_id, z.name AS zone_name, p.category, p.status, p.created_at, -- fields
+              p.after_photo_path -- 2.2: the admin's "after" photo (or NULL)
        FROM problem_reports p JOIN zones z ON z.id = p.zone_id -- join the zone
        WHERE p.user_id = $1 -- only this user
        ORDER BY p.created_at DESC`, // newest first
@@ -53,6 +54,7 @@ export async function myProfile(req, res) { // the profile page loads this
       category: r.category, // category
       status: r.status, // handling status
       createdAt: r.created_at, // time
+      afterPhotoUrl: r.after_photo_path ? `/${r.after_photo_path}` : null, // 2.2: photo of the fix (logged-in users only)
     })), // end of map
   }); // end of res.json
 } // end of myProfile
