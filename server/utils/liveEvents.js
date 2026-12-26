@@ -11,88 +11,104 @@
  *    the data at once, instead of waiting for the next 30-second refresh.
  *  - SSE is plain HTTP, so no extra library and no WebSocket server is needed.
  *    The browser reconnects by itself if the connection breaks.
+ *
+ * Uses: no other file of the project
+ * Used by: server/controllers/alertsController.js, server/controllers/leavingController.js,
+ *    server/controllers/payPointsController.js, server/controllers/rampSchedulesController.js,
+ *    server/controllers/statusReportsController.js, server/controllers/zonesController.js,
+ *    server/routes/live.js, server/server.js, tests/api/api.test.js
  */
 
-const MAX_CLIENTS = 1000; // safety limit for open connections
-const HEARTBEAT_MS = 25_000; // send a tiny "still here" line every 25 seconds
+const MAX_CLIENTS = 1000; // more than 1000 open tabs would use too much memory. const = a name whose value is set once
+const HEARTBEAT_MS = 25_000; // 25,000 milliseconds; many proxies close a connection after 30 to 60 silent seconds
 
-const clients = new Set(); // all open responses (one per browser tab)
-let heartbeatTimer = null; // the repeating timer (only runs while someone is connected)
+const clients = new Set(); // a Set holds each answer object once and can remove it quickly. new Set() = a list in which every value exists only once
+let heartbeatTimer = null; // "let" because it changes: null = not running, otherwise the timer. let = a name whose value may change later
 
 /**
  * Write raw text to every client. A client whose connection broke is removed.
  * @param {string} chunk text in SSE format
  */
-function writeToAll(chunk) { // shared by broadcast and the heartbeat
-  for (const res of clients) { // every open connection
-    try { // writing can fail if the browser has just gone away
-      res.write(chunk); // send the text
-    } catch { // the connection is broken
-      clients.delete(res); // forget it
-    } // end of try/catch
-  } // end of the loop
-} // end of writeToAll
+function writeToAll(chunk) { // private helper; broadcast() and the heartbeat use it
+  for (const res of clients) { // go through all open tabs. for (... of list) = do this once for every element
+    try { // one broken connection must not stop the messages to the others. try = if something goes wrong in here, catch takes over
+      res.write(chunk); // write() sends a piece without ending the answer; that is the trick behind live updates
+    } catch { // this tab is gone
+      clients.delete(res); // take it out of the list
+    } // end of try/catch: } ends the "catch" part
+  } // end of the loop: } ends the loop
+} // end of writeToAll: } ends the function writeToAll
 
 /** Start the heartbeat when the first client connects. */
-function startHeartbeat() { // keeps proxies from closing "silent" connections
-  if (heartbeatTimer) return; // already running
-  heartbeatTimer = setInterval(() => writeToAll(': ping\n\n'), HEARTBEAT_MS); // a line starting with ":" is a comment in SSE; browsers ignore it
-  heartbeatTimer.unref(); // do not keep Node running just because of this timer (matters for tests)
-} // end of startHeartbeat
+function startHeartbeat() { // private helper; addLiveClient calls it for every new tab
+  if (heartbeatTimer) return; // one timer is enough for all tabs. return = leave the function here. if (condition) = do it only when the condition is true
+  heartbeatTimer = setInterval(() => writeToAll(': ping\n\n'), HEARTBEAT_MS); // setInterval repeats the function every 25 seconds; the text begins with ":", which the SSE rules define as a comment, so browsers ignore it. (x) => y = a short function: it gets x and gives back y
+  heartbeatTimer.unref(); // the timer alone must not keep the program alive, otherwise the tests would never end
+} // end of startHeartbeat: } ends the function startHeartbeat
 
 /** Stop the heartbeat when the last client disconnects. */
-function stopHeartbeatIfIdle() { // saves work when nobody is connected
-  if (clients.size > 0 || !heartbeatTimer) return; // still in use, or not running
-  clearInterval(heartbeatTimer); // stop the timer
-  heartbeatTimer = null; // remember that it is stopped
-} // end of stopHeartbeatIfIdle
+function stopHeartbeatIfIdle() { // private helper; called when a tab closes
+  if (clients.size > 0 || !heartbeatTimer) return; // somebody is still connected, or there is no timer: nothing to do. || = or. ! = not
+  clearInterval(heartbeatTimer); // stop repeating. clearInterval stops the repeating
+  heartbeatTimer = null; // so that startHeartbeat knows it has to start a new one next time
+} // end of stopHeartbeatIfIdle: } ends the function stopHeartbeatIfIdle
 
 /**
  * Express handler for GET /api/live: keep the connection open and register it.
  * @param {import('express').Request} req the request
  * @param {import('express').Response} res the response, kept open
+ * Used by: server/routes/live.js
  */
-export function addLiveClient(req, res) { // used by routes/live.js
-  if (clients.size >= MAX_CLIENTS) { // too many open connections
-    res.status(503).json({ error: { code: 'TOO_MANY_LISTENERS', message: 'Too many live connections. The page still refreshes every 30 seconds.' } }); // refuse politely
-    return; // stop here
-  } // end of the limit check
-  res.status(200); // OK
-  res.setHeader('Content-Type', 'text/event-stream; charset=utf-8'); // tells the browser this is an SSE stream
-  res.setHeader('Cache-Control', 'no-cache, no-transform'); // never cache or compress the stream
-  res.setHeader('Connection', 'keep-alive'); // keep the TCP connection open
-  res.setHeader('X-Accel-Buffering', 'no'); // tells an nginx proxy (if used) not to hold messages back
-  res.flushHeaders(); // send the headers now, before any message
-  res.write('retry: 5000\n\n'); // if the connection breaks, the browser retries after 5 seconds
-  res.write('event: hello\ndata: {}\n\n'); // first message, so the browser knows the stream works
+export function addLiveClient(req, res) { // routes/live.js connects this function to GET /api/live; client/src/services/api.js opens the connection. export = other files may import it
+  if (clients.size >= MAX_CLIENTS) { // the limit from above is reached. >= = bigger or equal
+    res.status(503).json({ error: { code: 'TOO_MANY_LISTENERS', message: 'Too many live connections. The page still refreshes every 30 seconds.' } }); // 503 = not available now. The page still works, because it also asks every 30 seconds. .json() sends or reads an object as JSON text. .status(n) sets the number of the answer: 200 = fine, 201 = made, 204 = done, 4xx = your mistake, 5xx = our mistake
+    return; // do not register this connection
+  } // end of the limit check: } ends the "if" part
+  res.status(200); // everything is fine
+  res.setHeader('Content-Type', 'text/event-stream; charset=utf-8'); // this content type tells the browser's EventSource that messages will follow one by one
+  res.setHeader('Cache-Control', 'no-cache, no-transform'); // nobody on the way may store the stream or hold it back to compress it
+  res.setHeader('Connection', 'keep-alive'); // do not close the line after the first message
+  res.setHeader('X-Accel-Buffering', 'no'); // a header only nginx understands: pass every message on at once
+  res.flushHeaders(); // send the headers immediately; normally Node waits for the first content
+  res.write('retry: 5000\n\n'); // an SSE command: if the line breaks, try again after 5 seconds. Two line breaks (\n\n) end every message
+  res.write('event: hello\ndata: {}\n\n'); // a first event with the name "hello"; LiveUpdatesContext.jsx uses it to know that live updates work
 
-  clients.add(res); // register this connection
-  startHeartbeat(); // make sure the heartbeat runs
+  clients.add(res); // from now on this tab receives every broadcast
+  startHeartbeat(); // starts the timer if it is the first tab
 
-  req.on('close', () => { // the browser closed the tab or lost the connection
-    clients.delete(res); // forget this connection
-    stopHeartbeatIfIdle(); // stop the timer if nobody is left
-  }); // end of the close listener
-} // end of addLiveClient
+  req.on('close', () => { // Node reports when the visitor closes the tab or loses the connection
+    clients.delete(res); // forget the tab, otherwise the Set would grow for ever
+    stopHeartbeatIfIdle(); // after the last browser has gone, stop the heartbeat too
+  }); // end of the close listener: } ends the function, ) ends req.on(, the semicolon ends the command
+} // end of addLiveClient: } ends the function addLiveClient
 
 /**
  * Tell every open tab that something changed.
  * @param {'zones'|'alerts'} type what kind of data changed
  * @param {object} [data] small extra information, e.g. { zoneId: 3 }
+ * Used by: server/controllers/alertsController.js, server/controllers/leavingController.js,
+ *    server/controllers/payPointsController.js, server/controllers/rampSchedulesController.js,
+ *    server/controllers/statusReportsController.js, server/controllers/zonesController.js
  */
-export function broadcast(type, data = {}) { // called by the controllers after a change
-  if (clients.size === 0) return; // nobody is listening
-  writeToAll(`event: ${type}\ndata: ${JSON.stringify(data)}\n\n`); // SSE message: event name + JSON data + empty line
-} // end of broadcast
+export function broadcast(type, data = {}) { // used by the controllers for zones, reports, notices, ramp times, places to pay and announcements, right after saving
+  if (clients.size === 0) return; // no open tab, nothing to do. === = is exactly the same
+  writeToAll(`event: ${type}\ndata: ${JSON.stringify(data)}\n\n`); // the SSE format: a line with the event's name, a line with the data as JSON, an empty line. LiveUpdatesContext.jsx listens for these names. JSON.stringify makes text out of an object. `text ${value}` = a text with values put into it
+} // end of broadcast: } ends the function broadcast
 
-/** Number of open connections (used by the tests). */
-export function liveClientCount() { // read-only helper
-  return clients.size; // how many tabs are connected
-} // end of liveClientCount
+/**
+ * Number of open connections (used by the tests).
+ * Used by: nobody at the moment
+ */
+export function liveClientCount() { // lets the tests see how many tabs are connected
+  return clients.size; // a Set has .size, not .length
+} // end of liveClientCount: } ends the function liveClientCount
 
-/** Close every connection (used when the server shuts down, e.g. after the tests). */
-export function closeAllLiveClients() { // lets the server stop cleanly
-  for (const res of clients) res.end(); // finish every open response
-  clients.clear(); // forget them all
-  stopHeartbeatIfIdle(); // stop the timer
-} // end of closeAllLiveClients
+/**
+ * Close every connection (used when the server shuts down, e.g. after the tests).
+ * Used by: server/server.js, tests/api/api.test.js
+ */
+export function closeAllLiveClients() { // used by server.js when the program stops, and by tests/api/api.test.js
+  for (const res of clients) res.end(); // end() finishes the answer; the browser then sees the connection closing
+  clients.clear(); // empty the list
+  stopHeartbeatIfIdle(); // no clients are left, so this stops the timer
+} // end of closeAllLiveClients: } ends the function closeAllLiveClients

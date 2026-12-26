@@ -8,18 +8,21 @@
  * - `npm run build`: writes the production files to client/dist, which
  *   Express serves on http://localhost:3000 (`npm start`). 2.4: it also
  *   writes client/dist/sw.js, the service worker of the installable app.
+ *
+ * Uses: no other file of the project
+ * Started by: Vite reads it for "npm run dev" and "npm run build"
  */
-import { createHash } from 'node:crypto'; // 2.4: makes the version number of the service worker
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'; // 2.4: reads the built files, writes sw.js
-import path from 'node:path'; // 2.4: file paths
-import { defineConfig } from 'vite'; // Vite's config helper (gives editor hints)
-import react from '@vitejs/plugin-react'; // JSX support + fast refresh
-import dotenv from 'dotenv'; // reads the .env file
+import { createHash } from 'node:crypto'; // 2.4: createHash makes a short "fingerprint" of data: other data, other fingerprint. import { a } from file = take the part with the name a out of that file
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'; // 2.4: list a folder, read a file, write a file. "Sync" = wait until it is done, which is fine in a build
+import path from 'node:path'; // 2.4: joins folder names with the right sign ("/" or "\") for each operating system. without { } = the main thing ("export default") of that file
+import { defineConfig } from 'vite'; // only helps the editor to show suggestions; it gives the object back unchanged
+import react from '@vitejs/plugin-react'; // teaches Vite to translate JSX (HTML inside JavaScript) and to update the page while you type
+import dotenv from 'dotenv'; // the same package that server/config.js uses to read the .env file
 
 // Read PORT from the private settings file, so the proxy always points at
 // the port the Express server really uses.
-dotenv.config({ path: '#_NOT_FOR_GITHUB/.env', quiet: true }); // load the settings (quiet: no log line)
-const API_TARGET = `http://localhost:${process.env.PORT || 3000}`; // the Express server's address
+dotenv.config({ path: '#_NOT_FOR_GITHUB/.env', quiet: true }); // puts the lines of the file into process.env; quiet: true = do not write a message
+const API_TARGET = `http://localhost:${process.env.PORT || 3000}`; // process.env.PORT if it is there, || = otherwise 3000. The result is e.g. "http://localhost:3000". `text ${value}` = a text with values put into it. const = a name whose value is set once
 
 /**
  * 2.4: after every build, write client/dist/sw.js from client/src/sw/sw.js.
@@ -28,41 +31,41 @@ const API_TARGET = `http://localhost:${process.env.PORT || 3000}`; // the Expres
  * There is no service worker in "npm run dev" (it would hide code changes).
  * @returns {import('vite').Plugin} a Vite plugin
  */
-function serviceWorker() { // used in the plugin list below
-  const root = path.resolve('client'); // the frontend's folder
-  const dist = path.join(root, 'dist'); // the build output
-  return { // the plugin
-    name: 'imalmjesta-service-worker', // shown in error messages
-    apply: 'build', // only for "npm run build"
-    closeBundle() { // runs when all files are written
-      const files = readdirSync(dist, { recursive: true, withFileTypes: true }) // everything in client/dist
-        .filter((entry) => entry.isFile() && entry.name !== 'sw.js') // only files, and not the service worker itself
-        .map((entry) => path.join(entry.parentPath, entry.name)) // full paths
-        .sort(); // always the same order
-      const template = readFileSync(path.join(root, 'src', 'sw', 'sw.js'), 'utf8'); // our source file
-      const hash = createHash('sha256').update(template); // starts with the service worker's own code
-      for (const file of files) hash.update(readFileSync(file)); // add the contents of every file
-      const urls = files.map((file) => `/${path.relative(dist, file).split(path.sep).join('/')}`.replace('/index.html', '/')); // addresses ("/" is the page)
-      const code = template // fill in the two placeholders
-        .replace('__APP_VERSION__', hash.digest('hex').slice(0, 12)) // e.g. "3f9a0c51d2e7"
-        .replace("'__APP_FILES__'", urls.map((url) => `'${url}'`).join(', ')); // e.g. '/', '/assets/index-abc.js'
-      writeFileSync(path.join(dist, 'sw.js'), code); // the finished service worker
-    }, // end of closeBundle
-  }; // end of the plugin
-} // end of serviceWorker
+function serviceWorker() { // our own small Vite plugin. A plugin is a function that gives back an object with a name and some functions
+  const root = path.resolve('client'); // the full path of the folder client/
+  const dist = path.join(root, 'dist'); // client/dist: here Vite writes the finished files. path.join puts the parts of a path together with the right slash
+  return { // this object is the plugin. return = the result of the function
+    name: 'imalmjesta-service-worker', // every plugin needs a name
+    apply: 'build', // not for "npm run dev"
+    closeBundle() { // Vite calls this function by itself at the very end of the build
+      const files = readdirSync(dist, { recursive: true, withFileTypes: true }) // recursive = also all folders inside; withFileTypes = also tell us what is a file and what is a folder
+        .filter((entry) => entry.isFile() && entry.name !== 'sw.js') // sw.js itself is left out, because it is only being made now. .filter() keeps only the elements for which the condition is true. && = and
+        .map((entry) => path.join(entry.parentPath, entry.name)) // parentPath is the folder, name the file; together the full path. .map() makes a new list by doing something with every element. (x) => y = a short function: it gets x and gives back y
+        .sort(); // without a fixed order the fingerprint could change although no file changed. .sort() puts a list in order
+      const template = readFileSync(path.join(root, 'src', 'sw', 'sw.js'), 'utf8'); // the source text of the service worker, with two placeholders in it
+      const hash = createHash('sha256').update(template); // 'sha256' = the method; update() adds text to the fingerprint
+      for (const file of files) hash.update(readFileSync(file)); // every file of the app influences the fingerprint. for (... of list) = do this once for every element
+      const urls = files.map((file) => `/${path.relative(dist, file).split(path.sep).join('/')}`.replace('/index.html', '/')); // relative() gives e.g. "assets/index-abc.js" and the front "/" makes an address of it; split/join changes "\" to "/" on Windows; the page itself is stored as "/". .replace() puts something else in the place of a text
+      const code = template // template.replace(a, b) gives a new text in which a is changed to b
+        .replace('__APP_VERSION__', hash.digest('hex').slice(0, 12)) // digest('hex') = the finished fingerprint as text; 12 characters of it are enough as a version number. .slice(a, b) takes a part, from position a up to b
+        .replace("'__APP_FILES__'", urls.map((url) => `'${url}'`).join(', ')); // join(', ') makes one text of the list; the result stands in the array FILES of sw.js
+      writeFileSync(path.join(dist, 'sw.js'), code); // writes client/dist/sw.js; the browser finds it under /sw.js
+    }, // end of closeBundle: } ends the function, the comma says that something follows
+  }; // end of the plugin: } ends the object, the semicolon ends the command
+} // end of serviceWorker: } ends the function serviceWorker
 
-export default defineConfig({ // the configuration
-  root: 'client', // the frontend lives in client/ (index.html is there)
-  plugins: [react(), serviceWorker()], // enable React (2.4: + the service worker)
-  server: { // settings for "npm run dev"
-    port: 5173, // the dev server's port
-    strictPort: true, // fail instead of silently using another port
-    proxy: { // forward these paths to Express
-      '/api': API_TARGET, // the API (including the /api/live event stream)
-    }, // end of proxy
-  }, // end of server
-  build: { // settings for "npm run build"
-    outDir: 'dist', // output folder (client/dist)
-    emptyOutDir: true, // delete old files first
-  }, // end of build
-}); // end of the configuration
+export default defineConfig({ // "export default": Vite reads this object when it starts
+  root: 'client', // so npm commands can be started in the main folder
+  plugins: [react(), serviceWorker()], // react() from the package, serviceWorker() from above (2.4)
+  server: { // only for the time in which you write code
+    port: 5173, // the address is then http://localhost:5173
+    strictPort: true, // otherwise it would silently take 5174 and you would look at the wrong page
+    proxy: { // "proxy" = pass on: the browser asks Vite, Vite asks our server
+      '/api': API_TARGET, // every address that starts with /api goes to Express, including the open stream /api/live
+    }, // end of proxy: } ends the object, the comma says that something follows
+  }, // end of server: } ends the object, the comma says that something follows
+  build: { // only for the finished version
+    outDir: 'dist', // inside client/, so client/dist; server/app.js serves this folder
+    emptyOutDir: true, // no old files are left over from the last build
+  }, // end of build: } ends the object, the comma says that something follows
+}); // end of the configuration: } ends the object, ) ends defineConfig(, the semicolon ends the command

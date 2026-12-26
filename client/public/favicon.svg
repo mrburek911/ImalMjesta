@@ -1,5 +1,5 @@
 <!-- favicon.svg - the browser tab icon: a white "P" (parking) on a rounded petrol square. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><!-- a 32 x 32 drawing area -->
-  <rect width="32" height="32" rx="7" fill="#0b5c6b"/><!-- the rounded petrol square -->
-  <text x="16" y="23" font-size="20" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-weight="bold">P</text><!-- the white letter P, centred -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><!-- a 32 x 32 drawing area; viewBox = the coordinates used inside, from 0 to 32 in both directions; xmlns says that this is SVG -->
+  <rect width="32" height="32" rx="7" fill="#0b5c6b"/><!-- the rounded petrol square; width and height fill everything, rx = how round the corners are, fill = the colour (the petrol of the app) -->
+  <text x="16" y="23" font-size="20" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-weight="bold">P</text><!-- the white letter P, centred; x and y = the position, text-anchor="middle" centres it around x -->
 </svg><!-- end of the drawing -->

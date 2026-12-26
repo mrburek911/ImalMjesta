@@ -46,8 +46,8 @@ The commands below are for Linux.
 ```bash
 sudo systemctl start postgresql
 sudo -u postgres psql -c "CREATE ROLE imalmjesta LOGIN PASSWORD 'your_password';"
-sudo -u postgres psql -c "CREATE DATABASE imalmjesta_27 OWNER imalmjesta;"
-sudo -u postgres psql -c "CREATE DATABASE imalmjesta_27_test OWNER imalmjesta;"
+sudo -u postgres psql -c "CREATE DATABASE imalmjesta_28 OWNER imalmjesta;"
+sudo -u postgres psql -c "CREATE DATABASE imalmjesta_28_test OWNER imalmjesta;"
 ```
 
 **2. Add your settings**
@@ -85,7 +85,7 @@ before putting the app on a server.
 ```bash
 npm test
 ```
-59 automated tests. They use only the `imalmjesta_27_test` database.
+59 automated tests. They use only the `imalmjesta_28_test` database.
 
 ## Project structure
 
@@ -96,6 +96,7 @@ npm test
 | `db/` | Database tables and demo data and [zone sources](db/SOURCES.md) |
 | `scripts/` | Database scripts |
 | `tests/` | Automated tests |
+| [CODE_GUIDE.md](CODE_GUIDE.md) | Explanation of the code for new readers |
 
 ## Configuration files
 

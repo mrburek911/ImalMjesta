@@ -7,290 +7,290 @@
    ===================================================================== */
 
 /* ---------- Status badge: symbol + text + colour ---------- */
-.status { /* the pill */
+.status { /* the pill. used in StatusBadge.jsx. the dot means: all elements whose className contains this name */
   display: inline-flex; /* symbol + text in a row */
-  align-items: center; /* vertically centred */
-  gap: 0.35em; /* space between symbol and text */
-  padding: 0.1em 0.6em; /* inner space */
-  border-radius: 999px; /* pill shape */
-  font-weight: 700; /* bold */
-  font-size: 0.9rem; /* a bit smaller */
-  border: 1px solid currentColor; /* border in the text colour */
-  white-space: nowrap; /* never broken over two lines */
-} /* end of status */
-.status__icon { font-size: 0.95em; } /* the symbol */
-.status--free { background: var(--free-bg); color: var(--free-text); } /* green */
-.status--crowded { background: var(--crowded-bg); color: var(--crowded-text); } /* amber */
-.status--full { background: var(--full-bg); color: var(--full-text); } /* red */
-.status--unknown { background: var(--unknown-bg); color: var(--unknown-text); } /* grey */
-.status--closed { background: var(--closed-bg); color: var(--closed-text); } /* purple */
+  align-items: center; /* vertically centred. align-items = where the children stand from top to bottom */
+  gap: 0.35em; /* space between symbol and text. gap = the free space between the children. 1em = as big as the letters here */
+  padding: 0.1em 0.6em; /* inner space. padding = space inside the edge */
+  border-radius: 999px; /* pill shape. border-radius = how round the corners are; 50% makes a circle. px = pixels */
+  font-weight: 700; /* bold. font-weight: 400 = normal, 700 = bold */
+  font-size: 0.9rem; /* a bit smaller. font-size: 1rem = the normal size of the page. 1rem = the normal letter size of the page; it grows with "Large" text */
+  border: 1px solid currentColor; /* border in the text colour. border: thickness, kind of line, colour */
+  white-space: nowrap; /* never broken over two lines. white-space = what happens to spaces and line ends */
+} /* end of status: } closes the rule */
+.status__icon { font-size: 0.95em; } /* the symbol. used in StatusBadge.jsx */
+.status--free { background: var(--free-bg); color: var(--free-text); } /* green. used in StatusBadge.jsx. background = the colour behind it. color = the colour of the text */
+.status--crowded { background: var(--crowded-bg); color: var(--crowded-text); } /* amber. used in StatusBadge.jsx. var(--x) = the value of the variable --x, defined at the top of base.css */
+.status--full { background: var(--full-bg); color: var(--full-text); } /* red. used in StatusBadge.jsx */
+.status--unknown { background: var(--unknown-bg); color: var(--unknown-text); } /* grey. used in StatusBadge.jsx */
+.status--closed { background: var(--closed-bg); color: var(--closed-text); } /* purple. used in StatusBadge.jsx */
 
-.tags { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); } /* row of tags */
-.tag { /* small label */
-  display: inline-block; /* box */
+.tags { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); } /* row of tags. used in ZoneDetails.jsx. display: flex = the children stand next to each other. flex-wrap: wrap = go to a new line if there is no space */
+.tag { /* small label. used in StatusBadge.jsx */
+  display: inline-block; /* box. inline-block = stands in the line of text, but has a size of its own */
   font-size: 0.8rem; /* small */
   font-weight: 600; /* semi-bold */
   padding: 0.15em 0.6em; /* inner space */
   border-radius: 6px; /* rounded */
   background: var(--unknown-bg); /* grey */
   color: var(--unknown-text); /* 2.1: themed text (readable in dark mode) */
-} /* end of tag */
-.tag--paid { background: var(--tag-paid-bg); color: var(--tag-paid-text); } /* purple-ish */
-.tag--private { background: var(--tag-private-bg); color: var(--tag-private-text); } /* pink-ish */
-.tag--free { background: var(--free-bg); color: var(--free-text); } /* green */
-.tag--limited { background: var(--crowded-bg); color: var(--crowded-text); } /* 2.5: customers or residents only (amber) */
-.tag--accessible { background: var(--accessible-bg); color: var(--accessible); } /* blue */
-.tag--problem-open { background: var(--full-bg); color: var(--full-text); } /* problem status (text label always included) */
-.tag--problem-in_progress { background: var(--crowded-bg); color: var(--crowded-text); } /* in progress */
-.tag--problem-resolved { background: var(--free-bg); color: var(--free-text); } /* resolved */
+} /* end of tag: } closes the rule */
+.tag--paid { background: var(--tag-paid-bg); color: var(--tag-paid-text); } /* purple-ish. used in StatusBadge.jsx */
+.tag--private { background: var(--tag-private-bg); color: var(--tag-private-text); } /* pink-ish. used in StatusBadge.jsx */
+.tag--free { background: var(--free-bg); color: var(--free-text); } /* green. used in StatusBadge.jsx */
+.tag--limited { background: var(--crowded-bg); color: var(--crowded-text); } /* 2.5: customers or residents only (amber). used in StatusBadge.jsx */
+.tag--accessible { background: var(--accessible-bg); color: var(--accessible); } /* blue. used in StatusBadge.jsx */
+.tag--problem-open { background: var(--full-bg); color: var(--full-text); } /* problem status (text label always included). used in StatusBadge.jsx */
+.tag--problem-in_progress { background: var(--crowded-bg); color: var(--crowded-text); } /* in progress. used in StatusBadge.jsx */
+.tag--problem-resolved { background: var(--free-bg); color: var(--free-text); } /* resolved. used in StatusBadge.jsx */
 
 /* ---------- Map page layout ---------- */
-.filters__form { display: grid; gap: var(--space-3); } /* filter groups stacked */
-.filters__group { margin: 0; } /* no extra space */
-.filters__actions { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: end; } /* buttons */
-.filters__meta { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: var(--space-3) 0 0; font-size: 0.9rem; } /* counters */
-@media (min-width: 760px) { /* tablets and wider */
-  .filters__form { grid-template-columns: auto 1fr auto; align-items: start; } /* three columns */
-  .filters__group .check { display: inline-flex; margin-right: var(--space-3); } /* checkboxes side by side */
-  .filters__group select { max-width: 220px; } /* not too wide */
-} /* end of the media query */
+.filters__form { display: grid; gap: var(--space-3); } /* filter groups stacked. used in MapPage.jsx. display: grid = the children stand in rows and columns */
+.filters__group { margin: 0; } /* no extra space. used in MapPage.jsx. margin = space outside the edge; "auto" shares the free space */
+.filters__actions { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: end; } /* buttons. used in MapPage.jsx */
+.filters__meta { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: var(--space-3) 0 0; font-size: 0.9rem; } /* counters. used in MapPage.jsx */
+@media (min-width: 760px) { /* tablets and wider. @media = only if the condition in the brackets is true */
+  .filters__form { grid-template-columns: auto 1fr auto; align-items: start; } /* three columns. grid-template-columns = the widths of the columns; 1fr = one part of the free space */
+  .filters__group .check { display: inline-flex; margin-right: var(--space-3); } /* checkboxes side by side. used in MapPage.jsx. "a b" (with a space) = b somewhere inside a. margin = space outside the edge; "auto" shares the free space */
+  .filters__group select { max-width: 220px; } /* not too wide. max-width = never wider than this */
+} /* end of the media query: } closes the rule */
 
-.live-indicator { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-muted); } /* 2.1: "Live updates on" */
-.live-indicator__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--unknown); } /* grey dot = not connected */
-.live-indicator.is-on .live-indicator__dot { background: var(--free); box-shadow: 0 0 0 3px var(--free-bg); } /* green dot = connected (the text also changes) */
+.live-indicator { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-muted); } /* 2.1: "Live updates on". used in MapPage.jsx */
+.live-indicator__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--unknown); } /* grey dot = not connected. used in MapPage.jsx. width = how wide. height = how high */
+.live-indicator.is-on .live-indicator__dot { background: var(--free); box-shadow: 0 0 0 3px var(--free-bg); } /* green dot = connected (the text also changes). .a.b (without a space) = an element with both classes. box-shadow: to the right, down, blur, size, colour */
 
-.best-spot .btn { margin-bottom: var(--space-2); } /* 2.1: space under the button */
-.best-spot__result { margin: 0; font-weight: 600; } /* 2.1: the result text */
-.best-spot__result:empty { display: none; } /* 2.1: no empty gap before the first search */
+.best-spot .btn { margin-bottom: var(--space-2); } /* 2.1: space under the button. used in MapPage.jsx. margin = space outside the edge; "auto" shares the free space */
+.best-spot__result { margin: 0; font-weight: 600; } /* 2.1: the result text. used in MapPage.jsx */
+.best-spot__result:empty { display: none; } /* 2.1: no empty gap before the first search. display: none = not there at all */
 
-.map-layout { position: relative; margin-bottom: var(--space-3); } /* map + panel */
-.map { /* the Leaflet map */
-  height: 55vh; /* half the screen on phones */
-  min-height: 320px; /* never too small */
+.map-layout { position: relative; margin-bottom: var(--space-3); } /* map + panel. used in MapPage.jsx. position: relative = the anchor for things inside that are placed freely */
+.map { /* the Leaflet map. used in AdminPage.jsx, MapPage.jsx, PayPointsAdmin.jsx, ProblemMapAdmin.jsx */
+  height: 55vh; /* half the screen on phones. 100vh = the height of the screen, 100vw = its width (dvh: without the address bar of a phone) */
+  min-height: 320px; /* never too small. min-height = never lower than this */
   border-radius: var(--radius); /* rounded */
   border: 1px solid var(--color-border); /* thin border */
   box-shadow: var(--shadow); /* soft shadow */
-  z-index: 0; /* below the header and the panel */
-} /* end of map */
+  z-index: 0; /* below the header and the panel. z-index = who lies on top; the bigger number wins */
+} /* end of map: } closes the rule */
 
 /* Zone panel: bottom sheet on phones, side panel on wide screens */
-.zone-panel { /* the panel */
-  position: fixed; /* phones: fixed at the bottom of the screen */
-  left: 0; /* full ... */
-  right: 0; /* ... width */
-  bottom: 0; /* at the bottom */
-  max-height: 65vh; /* 2.4: at most two thirds of the screen, so the map stays visible */
-  overflow-y: auto; /* scroll inside */
-  overscroll-behavior: contain; /* 2.4: scrolling inside does not move the page */
+.zone-panel { /* the panel. used in MapPage.jsx */
+  position: fixed; /* phones: fixed at the bottom of the screen. position: fixed = always at the same place of the screen */
+  left: 0; /* full ... top / right / bottom / left = the distance from that edge */
+  right: 0; /* ... width. top / right / bottom / left = the distance from that edge */
+  bottom: 0; /* at the bottom. top / right / bottom / left = the distance from that edge */
+  max-height: 65vh; /* 2.4: at most two thirds of the screen, so the map stays visible. max-height = never higher than this */
+  overflow-y: auto; /* scroll inside. overflow-y: auto = a scroll bar from top to bottom if needed */
+  overscroll-behavior: contain; /* 2.4: scrolling inside does not move the page. overscroll-behavior: contain = the page behind does not scroll along */
   background: var(--color-surface); /* card colour */
   color: var(--color-text); /* text colour */
-  border-top: 4px solid var(--color-brand); /* petrol bar */
+  border-top: 4px solid var(--color-brand); /* petrol bar. border: thickness, kind of line, colour */
   border-radius: 16px 16px 0 0; /* rounded top corners */
-  box-shadow: 0 -6px 24px rgb(0 0 0 / 0.2); /* shadow above */
+  box-shadow: 0 -6px 24px rgb(0 0 0 / 0.2); /* shadow above. rgb(0 0 0 / 0.5) = black, half see-through */
   padding: var(--space-4); /* inner space */
-  padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom)); /* 2.4: clear of the phone's home bar */
+  padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom)); /* 2.4: clear of the phone's home bar. padding = space inside the edge. calc() = the browser calculates it. env(safe-area-inset-...) = the space that the rounded edge or the bar of a phone needs */
   z-index: 1100; /* above the map and the header */
-  animation: sheet-up 0.2s ease-out; /* 2.4: slides up (not with "less motion") */
-} /* end of zone-panel */
-@keyframes sheet-up { from { transform: translateY(100%); } } /* 2.4: from below the screen */
-.zone-panel__close { position: sticky; float: right; top: 0; z-index: 1; margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0 0; } /* close button in the corner (2.4: stays there while the details scroll) */
+  animation: sheet-up 0.2s ease-out; /* 2.4: slides up (not with "less motion"). animation: name, time, how it moves, how often. s = seconds */
+} /* end of zone-panel: } closes the rule */
+@keyframes sheet-up { from { transform: translateY(100%); } } /* 2.4: from below the screen. @keyframes = the steps of an animation. % = part of the surrounding element */
+.zone-panel__close { position: sticky; float: right; top: 0; z-index: 1; margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0 0; } /* close button in the corner (2.4: stays there while the details scroll). used in MapPage.jsx. position: sticky = scrolls along and then stays at the edge. float = the text flows around it */
 /* React: the panel is only rendered when a zone is selected, and the
    layout gets the class map-layout--with-panel at the same time. */
-.map-region { min-width: 0; } /* the map may shrink in the grid */
+.map-region { min-width: 0; } /* the map may shrink in the grid. used in MapPage.jsx. min-width = never narrower than this */
 @media (min-width: 900px) { /* wide screens */
-  .map-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); } /* one column ... */
-  .map-layout--with-panel { grid-template-columns: minmax(0, 1fr) 360px; } /* ... two with the panel */
+  .map-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); } /* one column ... minmax(0, 1fr) = may become as narrow as needed */
+  .map-layout--with-panel { grid-template-columns: minmax(0, 1fr) 360px; } /* ... two with the panel. used in MapPage.jsx */
   .map { height: 560px; } /* fixed height */
   .zone-panel { /* side panel */
     position: relative; /* in the grid instead of fixed */
     max-height: 560px; /* as high as the map */
-    border-radius: var(--radius); /* all corners rounded */
-    border: 1px solid var(--color-border); /* thin border */
+    border-radius: var(--radius); /* all corners rounded. border-radius = how round the corners are; 50% makes a circle */
+    border: 1px solid var(--color-border); /* thin border. border: thickness, kind of line, colour */
     border-top: 4px solid var(--color-brand); /* petrol bar */
     box-shadow: var(--shadow); /* soft shadow */
     z-index: 1; /* normal stacking */
     padding-bottom: var(--space-4); /* normal space */
     animation: none; /* no sliding on wide screens */
-  } /* end of the side panel */
-  .zone-panel__close { position: absolute; float: none; margin: 0; top: var(--space-2); right: var(--space-2); } /* wide screens: as before */
-} /* end of the media query */
+  } /* end of the side panel: } closes the rule */
+  .zone-panel__close { position: absolute; float: none; margin: 0; top: var(--space-2); right: var(--space-2); } /* wide screens: as before. position: absolute = placed freely inside its anchor. top / right / bottom / left = the distance from that edge */
+} /* end of the media query: } closes the rule */
 
-.zone-details__head { display: flex; align-items: flex-start; gap: var(--space-2); padding-right: 48px; margin-bottom: var(--space-3); } /* 2.1: heading + star (room for the close button) */
-.zone-details__title { font-size: 1.25rem; margin: 0; flex: 1; min-width: 0; overflow-wrap: anywhere; } /* the zone name */
-.info-list { /* label/value pairs */
+.zone-details__head { display: flex; align-items: flex-start; gap: var(--space-2); padding-right: 48px; margin-bottom: var(--space-3); } /* 2.1: heading + star (room for the close button). used in ZoneDetails.jsx. display: flex = the children stand next to each other. align-items = where the children stand from top to bottom */
+.zone-details__title { font-size: 1.25rem; margin: 0; flex: 1; min-width: 0; overflow-wrap: anywhere; } /* the zone name. used in ZoneDetails.jsx. font-size: 1rem = the normal size of the page. flex: may grow, may shrink, first size */
+.info-list { /* label/value pairs. used in ProfilePage.jsx, ZoneDetails.jsx. the dot means: all elements whose className contains this name */
   display: grid; /* two columns ... */
   grid-template-columns: auto 1fr; /* ... label and value */
-  gap: var(--space-2) var(--space-4); /* spacing */
+  gap: var(--space-2) var(--space-4); /* spacing. gap = the free space between the children */
   margin: 0 0 var(--space-4); /* space below */
-} /* end of info-list */
-.info-list dt { font-weight: 600; color: var(--color-muted); } /* labels */
+} /* end of info-list: } closes the rule */
+.info-list dt { font-weight: 600; color: var(--color-muted); } /* labels. font-weight: 400 = normal, 700 = bold. color = the colour of the text */
 .info-list dd { margin: 0; } /* values */
-.zone-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin-bottom: var(--space-3); } /* report buttons (one shrinkable column) */
-.status-buttons { margin: 0; } /* no extra space */
-.status-buttons .btn { flex: 1 1 30%; } /* three per row */
-.btn--status { border-width: 2px; color: var(--color-text); background: var(--color-input-bg); } /* light buttons with a coloured border */
-.btn--free { border-color: var(--free); } /* green border */
-.btn--free:hover { background: var(--free-bg); color: var(--free-text); border-color: var(--free); } /* green fill on hover */
-.btn--crowded { border-color: var(--crowded); } /* amber border */
+.zone-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin-bottom: var(--space-3); } /* report buttons (one shrinkable column). used in ZoneDetails.jsx */
+.status-buttons { margin: 0; } /* no extra space. used in ParkingDialog.jsx, ZoneDetails.jsx */
+.status-buttons .btn { flex: 1 1 30%; } /* three per row. used in ParkingDialog.jsx, ZoneDetails.jsx */
+.btn--status { border-width: 2px; color: var(--color-text); background: var(--color-input-bg); } /* light buttons with a coloured border. used in ParkingDialog.jsx, QuickReport.jsx, ZoneDetails.jsx. border-width = only the thickness of the edge. background = the colour behind it */
+.btn--free { border-color: var(--free); } /* green border. used in ParkingDialog.jsx, QuickReport.jsx, ZoneDetails.jsx. border-color = only the colour of the edge */
+.btn--free:hover { background: var(--free-bg); color: var(--free-text); border-color: var(--free); } /* green fill on hover. :hover = while the mouse is on it. var(--x) = the value of the variable --x, defined at the top of base.css */
+.btn--crowded { border-color: var(--crowded); } /* amber border. used in ParkingDialog.jsx, QuickReport.jsx, ZoneDetails.jsx */
 .btn--crowded:hover { background: var(--crowded-bg); color: var(--crowded-text); border-color: var(--crowded); } /* amber fill on hover */
-.btn--full { border-color: var(--full); } /* red border */
+.btn--full { border-color: var(--full); } /* red border. used in ParkingDialog.jsx, QuickReport.jsx, ZoneDetails.jsx */
 .btn--full:hover { background: var(--full-bg); color: var(--full-text); border-color: var(--full); } /* red fill on hover */
-.btn--closed { border-color: var(--closed); } /* purple border */
+.btn--closed { border-color: var(--closed); } /* purple border. used in ParkingDialog.jsx, QuickReport.jsx, ZoneDetails.jsx */
 .btn--closed:hover { background: var(--closed-bg); color: var(--closed-text); border-color: var(--closed); } /* purple fill on hover */
-.status-buttons .btn--closed { flex-basis: 100%; } /* "Closed" on its own row */
-.ramp-note { /* ramp explanation */
+.status-buttons .btn--closed { flex-basis: 100%; } /* "Closed" on its own row. flex-basis = the size it starts with */
+.ramp-note { /* ramp explanation. used in ZoneDetails.jsx */
   background: var(--closed-bg); /* light purple */
   color: var(--closed-text); /* dark purple text */
-  border-left: 4px solid var(--closed); /* purple bar */
-  padding: var(--space-2) var(--space-3); /* inner space */
+  border-left: 4px solid var(--closed); /* purple bar. border: thickness, kind of line, colour. px = pixels */
+  padding: var(--space-2) var(--space-3); /* inner space. padding = space inside the edge */
   border-radius: 6px; /* rounded */
-} /* end of ramp-note */
-.schedule-note { /* 2.1: "Closed by schedule until 18:00" */
+} /* end of ramp-note: } closes the rule */
+.schedule-note { /* 2.1: "Closed by schedule until 18:00". used in ZoneDetails.jsx */
   background: var(--closed-bg); /* light purple */
   color: var(--closed-text); /* dark purple text */
   border: 2px solid var(--closed); /* full purple border (stronger than the ramp note) */
   font-weight: 700; /* bold */
   padding: var(--space-2) var(--space-3); /* inner space */
   border-radius: 6px; /* rounded */
-} /* end of schedule-note */
-.zone-links { display: flex; flex-wrap: wrap; gap: var(--space-4); margin: 0; } /* links under the details */
-.leaving-note { /* "2 leaving" */
+} /* end of schedule-note: } closes the rule */
+.zone-links { display: flex; flex-wrap: wrap; gap: var(--space-4); margin: 0; } /* links under the details. used in ZoneDetails.jsx. flex-wrap: wrap = go to a new line if there is no space. margin = space outside the edge; "auto" shares the free space */
+.leaving-note { /* "2 leaving". used in ZoneDetails.jsx */
   background: var(--free-bg); /* light green */
   color: var(--free-text); /* dark green text */
   font-weight: 600; /* semi-bold */
   padding: var(--space-2) var(--space-3); /* inner space */
   border-radius: 6px; /* rounded */
-} /* end of leaving-note */
-.notice { background: var(--color-brand-soft); padding: var(--space-3); border-radius: 6px; } /* soft info box */
+} /* end of leaving-note: } closes the rule */
+.notice { background: var(--color-brand-soft); padding: var(--space-3); border-radius: 6px; } /* soft info box. used in OfflineBanner.jsx, ParkingDialog.jsx, PayPointsAdmin.jsx, RampScheduleAdmin.jsx, ZoneDetails.jsx */
 
-.typical-now { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); font-size: 0.95rem; } /* 2.1: "Usually at 08:00 ..." */
-.navigate-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); } /* 2.1: directions */
-.navigate-links__label { font-weight: 600; } /* "Directions:" */
+.typical-now { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); font-size: 0.95rem; } /* 2.1: "Usually at 08:00 ...". used in TypicalNow.jsx. 1rem = the normal letter size of the page; it grows with "Large" text */
+.navigate-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); } /* 2.1: directions. used in NavigateLinks.jsx */
+.navigate-links__label { font-weight: 600; } /* "Directions:". used in NavigateLinks.jsx */
 
 /* 2.7: "I parked here" button and its dialog */
-.park-button { margin: var(--space-3) 0; } /* space around it */
-.park-button .btn { width: 100%; } /* the full width: easy to hit on a phone */
-.park-button .hint { margin: var(--space-1) 0 0; } /* close to the button */
+.park-button { margin: var(--space-3) 0; } /* space around it. used in ParkButton.jsx */
+.park-button .btn { width: 100%; } /* the full width: easy to hit on a phone. "a b" (with a space) = b somewhere inside a. width = how wide */
+.park-button .hint { margin: var(--space-1) 0 0; } /* close to the button. used in ParkButton.jsx */
 .quick-report .park-button { margin: var(--space-2) 0; } /* less space in the map popup */
-.parking-dialog__sent { margin: 0 0 var(--space-3); font-weight: 700; } /* "Thank you! ..." */
-.parking-dialog .status-buttons { margin-bottom: var(--space-3); } /* space below the question */
-.parking-dialog h2 { overflow-wrap: anywhere; } /* long zone names fit on small phones */
-.timer-controls { border-top: 1px solid var(--color-border); padding-top: var(--space-3); margin: var(--space-3) 0; } /* 2.1: timer box */
-.timer-controls__title { font-size: 1rem; } /* "Parking timer" */
-.timer-controls__row { display: flex; flex-wrap: wrap; gap: var(--space-2); } /* select + button */
+.parking-dialog__sent { margin: 0 0 var(--space-3); font-weight: 700; } /* "Thank you! ...". used in ParkingDialog.jsx */
+.parking-dialog .status-buttons { margin-bottom: var(--space-3); } /* space below the question. margin = space outside the edge; "auto" shares the free space */
+.parking-dialog h2 { overflow-wrap: anywhere; } /* long zone names fit on small phones. used in ParkingDialog.jsx. overflow-wrap: anywhere = very long words may be broken */
+.timer-controls { border-top: 1px solid var(--color-border); padding-top: var(--space-3); margin: var(--space-3) 0; } /* 2.1: timer box. used in TimerControls.jsx. border: thickness, kind of line, colour. padding = space inside the edge */
+.timer-controls__title { font-size: 1rem; } /* "Parking timer". used in TimerControls.jsx */
+.timer-controls__row { display: flex; flex-wrap: wrap; gap: var(--space-2); } /* select + button. used in TimerControls.jsx */
 .timer-controls__row select { flex: 1 1 10rem; width: auto; } /* the select takes the free space */
-.timer-controls__running { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); } /* countdown + stop */
-.timer-controls__running p { margin: 0; font-variant-numeric: tabular-nums; } /* digits do not jump */
+.timer-controls__running { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); } /* countdown + stop. used in TimerControls.jsx. justify-content = how the children share the line from left to right */
+.timer-controls__running p { margin: 0; font-variant-numeric: tabular-nums; } /* digits do not jump. tabular-nums = all digits have the same width */
 
-.favorite-button { font-size: 1.4rem; color: var(--color-muted); } /* 2.1: empty star */
-.favorite-button.is-active { color: var(--color-star); border-color: var(--color-star); } /* 2.1: filled star (the symbol also changes) */
+.favorite-button { font-size: 1.4rem; color: var(--color-muted); } /* 2.1: empty star. used in FavoriteButton.jsx */
+.favorite-button.is-active { color: var(--color-star); border-color: var(--color-star); } /* 2.1: filled star (the symbol also changes). .a.b (without a space) = an element with both classes */
 
 /* ---------- Map markers (Leaflet divIcon) ---------- */
-.zone-marker { /* round marker */
-  display: grid !important; /* centre the symbol (Leaflet sets display: block) */
-  place-items: center; /* centred */
+.zone-marker { /* round marker. used in MapPage.jsx, mapConfig.js */
+  display: grid !important; /* centre the symbol (Leaflet sets display: block). display: grid = the children stand in rows and columns. !important = stronger than all other rules */
+  place-items: center; /* centred. place-items: center = in the middle, both ways */
   width: 36px; /* size ... */
-  height: 36px; /* ... */
+  height: 36px; /* ... height = how high */
   border-radius: 50%; /* circle */
-  border: 3px solid #fff; /* white ring */
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.45); /* shadow */
+  border: 3px solid #fff; /* white ring. #rrggbb = a colour made of red, green and blue, written with the digits 0-9 and a-f */
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.45); /* shadow. box-shadow: to the right, down, blur, size, colour */
   font-weight: 800; /* bold symbol */
   font-size: 18px; /* symbol size (fixed: the marker size is fixed) */
-  line-height: 1; /* centred symbol */
+  line-height: 1; /* centred symbol. line-height = the distance between two lines of text */
   color: #fff; /* white symbol */
-  cursor: pointer; /* hand cursor */
-} /* end of zone-marker */
-.zone-marker--free { background: var(--marker-free); } /* green */
-.zone-marker--crowded { background: var(--marker-crowded); color: #1f2328; } /* amber with a dark symbol */
-.zone-marker--full { background: var(--marker-full); } /* red */
-.zone-marker--unknown { background: var(--marker-unknown); } /* grey */
-.zone-marker--closed { background: var(--marker-closed); } /* purple */
+  cursor: pointer; /* hand cursor. cursor: pointer = the mouse becomes a hand */
+} /* end of zone-marker: } closes the rule */
+.zone-marker--free { background: var(--marker-free); } /* green. used in MapPage.jsx, mapConfig.js */
+.zone-marker--crowded { background: var(--marker-crowded); color: #1f2328; } /* amber with a dark symbol. used in MapPage.jsx, mapConfig.js */
+.zone-marker--full { background: var(--marker-full); } /* red. used in MapPage.jsx, mapConfig.js */
+.zone-marker--unknown { background: var(--marker-unknown); } /* grey. used in MapPage.jsx */
+.zone-marker--closed { background: var(--marker-closed); } /* purple. used in MapPage.jsx, mapConfig.js */
 /* Accessible zones: blue ring + small wheelchair badge (shape, not only colour) */
-.zone-marker--accessible { box-shadow: 0 0 0 3px var(--marker-accessible), 0 1px 4px rgb(0 0 0 / 0.45); position: relative; } /* blue ring */
-.zone-marker--accessible::after { /* wheelchair badge */
-  content: '♿'; /* the symbol */
-  position: absolute; /* placed on the marker */
-  right: -10px; /* bottom right */
-  bottom: -8px; /* bottom right */
-  font-size: 12px; /* small */
+.zone-marker--accessible { box-shadow: 0 0 0 3px var(--marker-accessible), 0 1px 4px rgb(0 0 0 / 0.45); position: relative; } /* blue ring. used in MapPage.jsx, mapConfig.js. position: relative = the anchor for things inside that are placed freely. rgb(0 0 0 / 0.5) = black, half see-through */
+.zone-marker--accessible::after { /* wheelchair badge. ::before / ::after = an extra element that only exists in the CSS */
+  content: '♿'; /* the symbol. content = text that only exists in the CSS */
+  position: absolute; /* placed on the marker. position: absolute = placed freely inside its anchor */
+  right: -10px; /* bottom right. top / right / bottom / left = the distance from that edge */
+  bottom: -8px; /* bottom right. top / right / bottom / left = the distance from that edge */
+  font-size: 12px; /* small. font-size: 1rem = the normal size of the page */
   background: var(--marker-accessible); /* blue */
-  color: #fff; /* white symbol */
-  border-radius: 50%; /* circle */
+  color: #fff; /* white symbol. color = the colour of the text */
+  border-radius: 50%; /* circle. border-radius = how round the corners are; 50% makes a circle. % = part of the surrounding element */
   width: 18px; /* size ... */
   height: 18px; /* ... */
   display: grid; /* centre ... */
   place-items: center; /* ... the symbol */
-} /* end of the badge */
+} /* end of the badge: } closes the rule */
 /* 2.1: favourite zones: small star badge at the top left */
-.zone-marker--favorite::before { /* star badge */
+.zone-marker--favorite::before { /* star badge. used in MapPage.jsx, mapConfig.js */
   content: '★'; /* the symbol */
   position: absolute; /* placed on the marker */
-  left: -10px; /* top left */
-  top: -8px; /* top left */
+  left: -10px; /* top left. top / right / bottom / left = the distance from that edge */
+  top: -8px; /* top left. top / right / bottom / left = the distance from that edge */
   font-size: 12px; /* small */
-  background: #f0b429; /* amber */
+  background: #f0b429; /* amber. background = the colour behind it */
   color: #1f2328; /* dark star */
-  border: 1px solid #fff; /* white edge */
+  border: 1px solid #fff; /* white edge. border: thickness, kind of line, colour */
   border-radius: 50%; /* circle */
   width: 18px; /* size ... */
   height: 18px; /* ... */
   display: grid; /* centre ... */
   place-items: center; /* ... the symbol */
-} /* end of the star badge */
+} /* end of the star badge: } closes the rule */
 /* Someone is leaving: dashed pulsing ring */
-.zone-marker--leaving { outline: 3px dashed var(--marker-free); outline-offset: 3px; animation: pulse 1.6s ease-in-out infinite; } /* dashed ring */
-@keyframes pulse { 50% { outline-offset: 7px; } } /* the ring grows and shrinks */
-.leaflet-marker-icon.zone-marker:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; box-shadow: 0 0 0 7px #1f2328; } /* keyboard focus on a marker */
-.user-marker { fill: var(--marker-accessible); fill-opacity: 0.9; stroke: #fff; stroke-width: 3; } /* "you are here" dot */
+.zone-marker--leaving { outline: 3px dashed var(--marker-free); outline-offset: 3px; animation: pulse 1.6s ease-in-out infinite; } /* dashed ring. used in mapConfig.js. the dot means: all elements whose className contains this name. outline = a line around the element that takes no space */
+@keyframes pulse { 50% { outline-offset: 7px; } } /* the ring grows and shrinks. @keyframes = the steps of an animation */
+.leaflet-marker-icon.zone-marker:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; box-shadow: 0 0 0 7px #1f2328; } /* keyboard focus on a marker. :focus-visible = while the keyboard is on it. outline-offset = the distance of that line. var(--x) = the value of the variable --x, defined at the top of base.css */
+.user-marker { fill: var(--marker-accessible); fill-opacity: 0.9; stroke: #fff; stroke-width: 3; } /* "you are here" dot. used in MapPage.jsx. fill = the colour inside a drawing. fill-opacity = how strong the inside of a drawing is */
 
 /* Legend */
-.legend { /* the legend row */
-  list-style: none; /* no bullets */
-  padding: 0; /* no indent */
-  margin: 0 0 var(--space-4); /* space below */
-  display: flex; /* entries in a row ... */
-  flex-wrap: wrap; /* ... that may wrap */
-  gap: var(--space-2) var(--space-4); /* spacing */
-  align-items: center; /* vertically centred */
+.legend { /* the legend row. used in MapPage.jsx */
+  list-style: none; /* no bullets. list-style: none = no dots in front of the list */
+  padding: 0; /* no indent. padding = space inside the edge */
+  margin: 0 0 var(--space-4); /* space below. margin = space outside the edge; "auto" shares the free space */
+  display: flex; /* entries in a row ... display: flex = the children stand next to each other */
+  flex-wrap: wrap; /* ... that may wrap. flex-wrap: wrap = go to a new line if there is no space */
+  gap: var(--space-2) var(--space-4); /* spacing. gap = the free space between the children */
+  align-items: center; /* vertically centred. align-items = where the children stand from top to bottom */
   font-size: 0.9rem; /* a bit smaller */
-} /* end of legend */
-.legend__title { font-weight: 700; } /* "Legend" */
+} /* end of legend: } closes the rule */
+.legend__title { font-weight: 700; } /* "Legend". used in MapPage.jsx. font-weight: 400 = normal, 700 = bold */
 .legend li { display: inline-flex; align-items: center; gap: var(--space-2); } /* marker + text */
-.legend__marker { width: 26px !important; height: 26px !important; font-size: 13px; border-width: 2px; position: relative; } /* smaller markers (relative: badges are placed on them) */
+.legend__marker { width: 26px !important; height: 26px !important; font-size: 13px; border-width: 2px; position: relative; } /* smaller markers (relative: badges are placed on them). used in MapPage.jsx. border-width = only the thickness of the edge. px = pixels */
 .legend .zone-marker--accessible::after { width: 14px; height: 14px; font-size: 9px; right: -7px; bottom: -6px; } /* smaller wheelchair badge */
 .legend .zone-marker--favorite::before { width: 14px; height: 14px; font-size: 9px; left: -7px; top: -6px; } /* 2.1: smaller star badge */
 
 /* ---------- Lists ---------- */
-.map-lists { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--space-4); } /* the three cards (one shrinkable column on phones) */
-@media (min-width: 1000px) { /* wide screens */
-  .map-lists { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; } /* side by side */
-} /* end of the media query */
-.card--accessible { border-left: 5px solid var(--accessible); } /* blue bar */
-.plain-list { list-style: none; padding: 0; margin: var(--space-3) 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); } /* list without bullets (one shrinkable column) */
-.zone-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); } /* zone list (one shrinkable column) */
-.zone-list__row { display: flex; align-items: center; gap: var(--space-2); } /* 2.1: zone button + star */
-.zone-list__item { /* a zone button */
-  flex: 1; /* 2.1: takes the space next to the star */
-  min-width: 0; /* may shrink */
-  width: 100%; /* full width */
-  text-align: left; /* like text */
-  font: inherit; /* page font */
+.map-lists { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--space-4); } /* the three cards (one shrinkable column on phones). used in MapPage.jsx. grid-template-columns = the widths of the columns; 1fr = one part of the free space. minmax(0, 1fr) = may become as narrow as needed */
+@media (min-width: 1000px) { /* wide screens. @media = only if the condition in the brackets is true */
+  .map-lists { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; } /* side by side. repeat(n, x) = x, n times */
+} /* end of the media query: } closes the rule */
+.card--accessible { border-left: 5px solid var(--accessible); } /* blue bar. used in MapPage.jsx. border: thickness, kind of line, colour */
+.plain-list { list-style: none; padding: 0; margin: var(--space-3) 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); } /* list without bullets (one shrinkable column). used in AdminDashboard.jsx, MapPage.jsx, PayPointList.jsx, PayPointsAdmin.jsx and 2 more files */
+.zone-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); } /* zone list (one shrinkable column). used in MapPage.jsx */
+.zone-list__row { display: flex; align-items: center; gap: var(--space-2); } /* 2.1: zone button + star. used in MapPage.jsx */
+.zone-list__item { /* a zone button. used in MapPage.jsx */
+  flex: 1; /* 2.1: takes the space next to the star. flex: may grow, may shrink, first size */
+  min-width: 0; /* may shrink. min-width = never narrower than this */
+  width: 100%; /* full width. width = how wide */
+  text-align: left; /* like text. text-align = left, right or in the middle */
+  font: inherit; /* page font. font = weight, size / line height and letters in one line */
   color: inherit; /* page text colour */
   background: var(--color-input-bg); /* 2.1: themed */
   border: 1px solid var(--color-border); /* thin border */
   border-radius: 8px; /* rounded */
   padding: var(--space-3); /* inner space */
   cursor: pointer; /* hand cursor */
-  display: grid; /* name above details */
+  display: grid; /* name above details. display: grid = the children stand in rows and columns */
   gap: var(--space-1); /* small gap */
-} /* end of zone-list__item */
-.zone-list__item:hover { border-color: var(--color-brand); background: var(--color-brand-soft); } /* highlight on hover */
-.zone-list__name { font-weight: 700; overflow-wrap: anywhere; } /* the name (long names wrap) */
-.zone-list__meta { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; font-size: 0.9rem; } /* status, price, time */
-.leaving-item { padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border); } /* one notice */
+} /* end of zone-list__item: } closes the rule */
+.zone-list__item:hover { border-color: var(--color-brand); background: var(--color-brand-soft); } /* highlight on hover. :hover = while the mouse is on it. border-color = only the colour of the edge */
+.zone-list__name { font-weight: 700; overflow-wrap: anywhere; } /* the name (long names wrap). used in MapPage.jsx. overflow-wrap: anywhere = very long words may be broken */
+.zone-list__meta { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; font-size: 0.9rem; } /* status, price, time. used in MapPage.jsx. 1rem = the normal letter size of the page; it grows with "Large" text */
+.leaving-item { padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border); } /* one notice. used in MapPage.jsx. border: thickness, kind of line, colour */
 
-.report-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); } /* reports (one shrinkable column) */
-.report-list li { /* one report */
+.report-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); } /* reports (one shrinkable column). used in ProfilePage.jsx, ZonePage.jsx */
+.report-list li { /* one report. "a b" (with a space) = b somewhere inside a */
   display: flex; /* in a row ... */
   flex-wrap: wrap; /* ... that may wrap */
   gap: var(--space-2) var(--space-3); /* spacing */
@@ -298,94 +298,94 @@
   padding: var(--space-2) 0; /* space above and below */
   border-bottom: 1px solid var(--color-border); /* separator */
   font-size: 0.95rem; /* a bit smaller */
-} /* end of one report */
-.schedule-list__item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border); } /* 2.1: one ramp closure (admin) */
+} /* end of one report: } closes the rule */
+.schedule-list__item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border); } /* 2.1: one ramp closure (admin). used in PayPointsAdmin.jsx, RampScheduleAdmin.jsx. justify-content = how the children share the line from left to right */
 
 /* ---------- Tables ---------- */
 /* position: relative keeps visually-hidden labels inside the scroll box,
    so they cannot widen the page on phones. */
-.table-wrap { position: relative; overflow-x: auto; -webkit-overflow-scrolling: touch; } /* sideways scrolling */
-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; } /* full width, single borders */
-caption { text-align: left; font-weight: 700; margin-bottom: var(--space-2); } /* table title */
-th, td { text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); vertical-align: top; } /* cells */
-th { background: var(--color-bg); font-weight: 700; white-space: nowrap; } /* header cells */
-td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; } /* numbers right-aligned */
-.cell-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; } /* buttons in a cell */
-.description-cell { min-width: 220px; max-width: 420px; overflow-wrap: anywhere; } /* long texts wrap */
-.typical-table { margin-top: var(--space-3); } /* 2.1: space above the typical-occupancy table */
+.table-wrap { position: relative; overflow-x: auto; -webkit-overflow-scrolling: touch; } /* sideways scrolling. used in AdminPage.jsx, AlertsAdmin.jsx, ProblemMapAdmin.jsx, StatsPage.jsx, ZonePage.jsx. position: relative = the anchor for things inside that are placed freely. overflow-x: auto = a scroll bar from left to right if needed */
+table { width: 100%; border-collapse: collapse; font-size: 0.95rem; } /* full width, single borders. border-collapse = two cells share one line. font-size: 1rem = the normal size of the page */
+caption { text-align: left; font-weight: 700; margin-bottom: var(--space-2); } /* table title. margin = space outside the edge; "auto" shares the free space */
+th, td { text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); vertical-align: top; } /* cells. a name without a dot = all elements with this tag. vertical-align = where the text stands in the cell */
+th { background: var(--color-bg); font-weight: 700; white-space: nowrap; } /* header cells. white-space = what happens to spaces and line ends */
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; } /* numbers right-aligned. used in AdminPage.jsx, ProblemMapAdmin.jsx, StatsPage.jsx. tabular-nums = all digits have the same width */
+.cell-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; } /* buttons in a cell. used in AdminPage.jsx */
+.description-cell { min-width: 220px; max-width: 420px; overflow-wrap: anywhere; } /* long texts wrap. used in AdminPage.jsx, AlertsAdmin.jsx. max-width = never wider than this */
+.typical-table { margin-top: var(--space-3); } /* 2.1: space above the typical-occupancy table. used in ZonePage.jsx. margin = space outside the edge; "auto" shares the free space */
 .typical-table tr.is-current th, .typical-table tr.is-current td { background: var(--color-brand-soft); font-weight: 700; } /* 2.1: the current hour */
 
 /* ---------- Trust meter (profile) ---------- */
-.trust-level { font-size: 1.4rem; font-weight: 800; color: var(--color-brand); margin: 0; } /* "Reliable" */
-.trust-meter { width: 100%; height: 14px; accent-color: var(--color-brand); } /* progress bar */
+.trust-level { font-size: 1.4rem; font-weight: 800; color: var(--color-brand); margin: 0; } /* "Reliable". used in ProfilePage.jsx. color = the colour of the text */
+.trust-meter { width: 100%; height: 14px; accent-color: var(--color-brand); } /* progress bar. used in ProfilePage.jsx. height = how high. accent-color = the colour the browser uses for ticked boxes and bars */
 
 /* ---------- Stat tiles & charts ---------- */
-.stat-tile { /* one number */
-  background: var(--color-surface); /* card colour */
-  border: 1px solid var(--color-border); /* thin border */
-  border-radius: var(--radius); /* rounded */
+.stat-tile { /* one number. used in AdminDashboard.jsx, StatsPage.jsx */
+  background: var(--color-surface); /* card colour. background = the colour behind it */
+  border: 1px solid var(--color-border); /* thin border. border: thickness, kind of line, colour */
+  border-radius: var(--radius); /* rounded. border-radius = how round the corners are; 50% makes a circle */
   padding: var(--space-4); /* inner space */
-} /* end of stat-tile */
-.stat-tile__value { font-size: 1.7rem; font-weight: 800; color: var(--color-brand); line-height: 1.1; display: block; } /* the big number */
-.stat-tile__label { color: var(--color-muted); font-size: 0.9rem; } /* what it means */
-.chart-box { position: relative; height: 300px; } /* fixed chart height (Chart.js fills it) */
-details.data-table { margin-top: var(--space-3); } /* "Show as table" */
-details.data-table summary { cursor: pointer; color: var(--color-brand); font-weight: 600; } /* the toggle text */
+} /* end of stat-tile: } closes the rule */
+.stat-tile__value { font-size: 1.7rem; font-weight: 800; color: var(--color-brand); line-height: 1.1; display: block; } /* the big number. used in AdminDashboard.jsx, StatsPage.jsx. line-height = the distance between two lines of text. block = takes the whole width */
+.stat-tile__label { color: var(--color-muted); font-size: 0.9rem; } /* what it means. used in AdminDashboard.jsx, StatsPage.jsx */
+.chart-box { position: relative; height: 300px; } /* fixed chart height (Chart.js fills it). used in StatsPage.jsx */
+details.data-table { margin-top: var(--space-3); } /* "Show as table". used in AdminDashboard.jsx, StatsPage.jsx, ZonePage.jsx */
+details.data-table summary { cursor: pointer; color: var(--color-brand); font-weight: 600; } /* the toggle text. cursor: pointer = the mouse becomes a hand */
 
 /* ---------- Toasts ---------- */
-.toast-region { /* where messages appear */
-  position: fixed; /* on top of the page */
-  left: 50%; /* centred ... */
-  bottom: calc(var(--space-4) + var(--bottom-nav-height, 0px)); /* ... at the bottom (2.4: above the navigation bar on phones) */
-  transform: translateX(-50%); /* exactly centred */
-  z-index: 3000; /* above everything */
+.toast-region { /* where messages appear. used in ToastContext.jsx */
+  position: fixed; /* on top of the page. position: fixed = always at the same place of the screen */
+  left: 50%; /* centred ... top / right / bottom / left = the distance from that edge. % = part of the surrounding element */
+  bottom: calc(var(--space-4) + var(--bottom-nav-height, 0px)); /* ... at the bottom (2.4: above the navigation bar on phones). top / right / bottom / left = the distance from that edge. calc() = the browser calculates it */
+  transform: translateX(-50%); /* exactly centred. transform = moves, turns or stretches the picture of the element */
+  z-index: 3000; /* above everything. z-index = who lies on top; the bigger number wins */
   display: grid; /* messages stacked */
-  gap: var(--space-2); /* spacing */
-  width: min(92vw, 440px); /* never wider than the screen */
-  pointer-events: none; /* clicks pass through the empty area */
-} /* end of toast-region */
-.toast { /* one message */
+  gap: var(--space-2); /* spacing. gap = the free space between the children */
+  width: min(92vw, 440px); /* never wider than the screen. 100vh = the height of the screen, 100vw = its width (dvh: without the address bar of a phone) */
+  pointer-events: none; /* clicks pass through the empty area. pointer-events: none = clicks go through it */
+} /* end of toast-region: } closes the rule */
+.toast { /* one message. used in ToastContext.jsx */
   pointer-events: auto; /* the message itself can be selected */
   background: var(--toast-bg); /* 2.1: dark box (light in dark mode) */
   color: var(--toast-text); /* 2.1: contrasting text */
-  padding: var(--space-3) var(--space-4); /* inner space */
+  padding: var(--space-3) var(--space-4); /* inner space. padding = space inside the edge */
   border-radius: var(--radius); /* rounded */
-  box-shadow: var(--shadow); /* shadow */
+  box-shadow: var(--shadow); /* shadow. box-shadow: to the right, down, blur, size, colour. var(--x) = the value of the variable --x, defined at the top of base.css */
   border-left: 6px solid var(--color-brand); /* coloured bar */
-} /* end of toast */
-.toast--success { border-left-color: #2ea043; } /* green bar */
-.toast--success::before { content: '✓ '; } /* tick (not only colour) */
-.toast--error { border-left-color: #e5534b; } /* red bar */
+} /* end of toast: } closes the rule */
+.toast--success { border-left-color: #2ea043; } /* green bar. used in ToastContext.jsx. the dot means: all elements whose className contains this name. #rrggbb = a colour made of red, green and blue, written with the digits 0-9 and a-f */
+.toast--success::before { content: '✓ '; } /* tick (not only colour). ::before / ::after = an extra element that only exists in the CSS. content = text that only exists in the CSS */
+.toast--error { border-left-color: #e5534b; } /* red bar. used in ToastContext.jsx */
 .toast--error::before { content: '⚠ '; } /* warning sign (not only colour) */
 
 /* ---------- About page ---------- */
-.prose { max-width: 70ch; } /* readable line length */
-.prose ul, .prose ol { padding-left: 1.2rem; } /* small indent */
+.prose { max-width: 70ch; } /* readable line length. used in AboutPage.jsx. 1ch = as wide as the digit 0 */
+.prose ul, .prose ol { padding-left: 1.2rem; } /* small indent. padding = space inside the edge */
 .prose li { margin-bottom: var(--space-2); } /* space between items */
-.lead { font-size: 1.15rem; } /* bigger intro text */
+.lead { font-size: 1.15rem; } /* bigger intro text. used in AboutPage.jsx */
 
 /* ---------- Admin ---------- */
-.map--small { height: 320px; min-height: 260px; } /* smaller admin map */
-@media (min-width: 900px) { .map--small { height: 420px; } } /* taller on wide screens */
-.filters__inline { max-width: 280px; } /* narrow single field */
-.admin-zone-dot { fill: var(--marker-closed); fill-opacity: 0.85; stroke: #fff; stroke-width: 2; } /* existing zones on the admin map */
-.pick-marker { /* the "picked position" pin */
+.map--small { height: 320px; min-height: 260px; } /* smaller admin map. used in AdminPage.jsx, PayPointsAdmin.jsx, ProblemMapAdmin.jsx. min-height = never lower than this */
+@media (min-width: 900px) { .map--small { height: 420px; } } /* taller on wide screens. px = pixels */
+.filters__inline { max-width: 280px; } /* narrow single field. used in AdminPage.jsx, ProblemMapAdmin.jsx */
+.admin-zone-dot { fill: var(--marker-closed); fill-opacity: 0.85; stroke: #fff; stroke-width: 2; } /* existing zones on the admin map. used in AdminPage.jsx, PayPointsAdmin.jsx. fill = the colour inside a drawing. fill-opacity = how strong the inside of a drawing is */
+.pick-marker { /* the "picked position" pin. used in mapConfig.js */
   background: var(--marker-full); /* red */
   border: 3px solid #fff; /* white edge */
   border-radius: 50% 50% 50% 0; /* drop shape */
-  transform-origin: center; /* rotate around the centre */
-  rotate: -45deg; /* point downwards */
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.5); /* shadow */
-} /* end of pick-marker */
-#problems-table select { min-width: 9.5rem; } /* status selects not too narrow */
-#problems-table td:first-child { white-space: nowrap; } /* dates on one line */
+  transform-origin: center; /* rotate around the centre. transform-origin = the point around which it turns */
+  rotate: -45deg; /* point downwards. rotate = turns it */
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.5); /* shadow. rgb(0 0 0 / 0.5) = black, half see-through */
+} /* end of pick-marker: } closes the rule */
+#problems-table select { min-width: 9.5rem; } /* status selects not too narrow. # = the element with this id. min-width = never narrower than this */
+#problems-table td:first-child { white-space: nowrap; } /* dates on one line. :first-child / :last-child = only the first / last one */
 
 /* ---------- 2.1: Display settings (header) ---------- */
-.display-settings { position: relative; } /* the dropdown is placed relative to this */
-.display-settings__toggle { /* the "Display" button (<summary>) */
-  list-style: none; /* no triangle (Firefox) */
+.display-settings { position: relative; } /* the dropdown is placed relative to this. used in DisplaySettings.jsx */
+.display-settings__toggle { /* the "Display" button (<summary>). used in DisplaySettings.jsx */
+  list-style: none; /* no triangle (Firefox). list-style: none = no dots in front of the list */
   display: inline-flex; /* symbol + text */
-  align-items: center; /* centred */
+  align-items: center; /* centred. align-items = where the children stand from top to bottom */
   gap: var(--space-1); /* small gap */
   min-height: 36px; /* touch target */
   padding: var(--space-1) var(--space-3); /* inner space */
@@ -394,14 +394,14 @@ details.data-table summary { cursor: pointer; color: var(--color-brand); font-we
   color: #fff; /* white */
   cursor: pointer; /* hand cursor */
   font-size: 0.9rem; /* a bit smaller */
-} /* end of the toggle */
-.display-settings__toggle::-webkit-details-marker { display: none; } /* no triangle (Chrome, Safari) */
-.display-settings[open] .display-settings__toggle { background: rgb(255 255 255 / 0.18); } /* highlighted while open */
-.display-settings__panel { /* the dropdown box */
-  position: absolute; /* below the button */
-  right: 0; /* aligned to the right edge */
-  top: calc(100% + 6px); /* a little below */
-  width: min(260px, 90vw); /* never wider than the screen */
+} /* end of the toggle: } closes the rule */
+.display-settings__toggle::-webkit-details-marker { display: none; } /* no triangle (Chrome, Safari). "::" = a part of an element made by the browser. display: none = not there at all */
+.display-settings[open] .display-settings__toggle { background: rgb(255 255 255 / 0.18); } /* highlighted while open. [name="x"] = only elements with this attribute */
+.display-settings__panel { /* the dropdown box. used in DisplaySettings.jsx */
+  position: absolute; /* below the button. position: absolute = placed freely inside its anchor */
+  right: 0; /* aligned to the right edge. top / right / bottom / left = the distance from that edge */
+  top: calc(100% + 6px); /* a little below. top / right / bottom / left = the distance from that edge */
+  width: min(260px, 90vw); /* never wider than the screen. width = how wide */
   background: var(--color-surface); /* card colour */
   color: var(--color-text); /* text colour */
   border: 1px solid var(--color-border); /* thin border */
@@ -409,41 +409,41 @@ details.data-table summary { cursor: pointer; color: var(--color-brand); font-we
   box-shadow: var(--shadow); /* shadow */
   padding: var(--space-3); /* inner space */
   z-index: 1200; /* above the map panel */
-} /* end of the panel */
-.display-settings__panel select { margin-bottom: var(--space-3); } /* space between the selects */
-.display-settings__title { font-weight: 700; margin-bottom: var(--space-2); } /* "Display settings" */
-.display-settings__panel .hint { margin: 0; } /* no extra space at the bottom */
+} /* end of the panel: } closes the rule */
+.display-settings__panel select { margin-bottom: var(--space-3); } /* space between the selects. "a b" (with a space) = b somewhere inside a. margin = space outside the edge; "auto" shares the free space */
+.display-settings__title { font-weight: 700; margin-bottom: var(--space-2); } /* "Display settings". used in DisplaySettings.jsx. font-weight: 400 = normal, 700 = bold */
+.display-settings__panel .hint { margin: 0; } /* no extra space at the bottom. used in DisplaySettings.jsx. margin = space outside the edge; "auto" shares the free space */
 
 /* ---------- 2.1: Announcement banner ---------- */
-.alert-banner { background: var(--crowded-bg); color: var(--crowded-text); border-bottom: 1px solid var(--crowded); } /* amber strip under the header */
-.alert-banner__list { list-style: none; margin: 0 auto; padding: 0 var(--space-4); max-width: 1200px; } /* centred like the page */
-.alert-banner__item { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) 0; } /* one announcement */
-.alert-banner__item + .alert-banner__item { border-top: 1px solid var(--crowded); } /* separator between announcements */
-.alert-banner__text { flex: 1; min-width: 0; } /* the text takes the space */
-.alert-banner__state { display: inline-block; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; } /* "NOW" / "UPCOMING" */
-.alert-banner__item.is-active .alert-banner__state::before { content: '● '; } /* dot for active ones (not only colour: the text differs too) */
-.alert-banner__message { margin: 0; font-weight: 600; overflow-wrap: anywhere; } /* the message */
-.alert-banner__meta { margin: 0; font-size: 0.875rem; } /* period and zone */
+.alert-banner { background: var(--crowded-bg); color: var(--crowded-text); border-bottom: 1px solid var(--crowded); } /* amber strip under the header. used in AlertBanner.jsx. background = the colour behind it. color = the colour of the text */
+.alert-banner__list { list-style: none; margin: 0 auto; padding: 0 var(--space-4); max-width: 1200px; } /* centred like the page. used in AlertBanner.jsx. max-width = never wider than this */
+.alert-banner__item { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) 0; } /* one announcement. used in AlertBanner.jsx. display: flex = the children stand next to each other */
+.alert-banner__item + .alert-banner__item { border-top: 1px solid var(--crowded); } /* separator between announcements. a + b = b directly after a. border: thickness, kind of line, colour */
+.alert-banner__text { flex: 1; min-width: 0; } /* the text takes the space. used in AlertBanner.jsx. flex: may grow, may shrink, first size */
+.alert-banner__state { display: inline-block; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; } /* "NOW" / "UPCOMING". used in AlertBanner.jsx. inline-block = stands in the line of text, but has a size of its own. font-size: 1rem = the normal size of the page */
+.alert-banner__item.is-active .alert-banner__state::before { content: '● '; } /* dot for active ones (not only colour: the text differs too). .a.b (without a space) = an element with both classes */
+.alert-banner__message { margin: 0; font-weight: 600; overflow-wrap: anywhere; } /* the message. used in AlertBanner.jsx. overflow-wrap: anywhere = very long words may be broken */
+.alert-banner__meta { margin: 0; font-size: 0.875rem; } /* period and zone. used in AlertBanner.jsx. 1rem = the normal letter size of the page; it grows with "Large" text */
 .alert-banner a { color: inherit; } /* links in the banner's text colour */
-.alert-banner .icon-button { width: 36px; height: 36px; font-size: 1rem; } /* smaller close button */
+.alert-banner .icon-button { width: 36px; height: 36px; font-size: 1rem; } /* smaller close button. used in AlertBanner.jsx. height = how high */
 
 /* ---------- 2.1: Timer banner ---------- */
-.timer-banner { /* strip under the header */
+.timer-banner { /* strip under the header. used in ParkingBanner.jsx */
   display: flex; /* text + actions in a row ... */
-  flex-wrap: wrap; /* ... that may wrap */
+  flex-wrap: wrap; /* ... that may wrap. flex-wrap: wrap = go to a new line if there is no space */
   align-items: center; /* vertically centred */
-  justify-content: space-between; /* text left, actions right */
-  gap: var(--space-2) var(--space-4); /* spacing */
+  justify-content: space-between; /* text left, actions right. justify-content = how the children share the line from left to right */
+  gap: var(--space-2) var(--space-4); /* spacing. gap = the free space between the children */
   padding: var(--space-2) max(var(--space-4), calc((100% - 1200px) / 2 + var(--space-4))); /* aligned with the page content */
   background: var(--color-brand-soft); /* soft petrol */
   color: var(--color-text); /* text colour */
-  border-bottom: 1px solid var(--color-border); /* separator */
-} /* end of timer-banner */
-.timer-banner--warning { background: var(--crowded-bg); color: var(--crowded-text); } /* 10 minutes or less: amber */
-.timer-banner--ended { background: var(--full-bg); color: var(--full-text); } /* time is up: red */
-.timer-banner__text { margin: 0; } /* no extra space */
-.timer-banner__time { font-variant-numeric: tabular-nums; } /* digits do not jump */
-.timer-banner__actions { display: flex; align-items: center; gap: var(--space-3); } /* link + button */
+  border-bottom: 1px solid var(--color-border); /* separator. border: thickness, kind of line, colour */
+} /* end of timer-banner: } closes the rule */
+.timer-banner--warning { background: var(--crowded-bg); color: var(--crowded-text); } /* 10 minutes or less: amber. used in ParkingBanner.jsx */
+.timer-banner--ended { background: var(--full-bg); color: var(--full-text); } /* time is up: red. used in ParkingBanner.jsx */
+.timer-banner__text { margin: 0; } /* no extra space. used in ParkingBanner.jsx */
+.timer-banner__time { font-variant-numeric: tabular-nums; } /* digits do not jump. used in ParkingBanner.jsx. tabular-nums = all digits have the same width */
+.timer-banner__actions { display: flex; align-items: center; gap: var(--space-3); } /* link + button. used in ParkingBanner.jsx */
 .timer-banner a { color: inherit; } /* link in the banner's text colour */
 
 /* ======================================================================
@@ -451,157 +451,157 @@ details.data-table summary { cursor: pointer; color: var(--color-brand); font-we
    ====================================================================== */
 
 /* ---------- 2.2: Search (map filters) ---------- */
-.filters__search { grid-column: 1 / -1; } /* the search takes a whole row of the filter grid */
+.filters__search { grid-column: 1 / -1; } /* the search takes a whole row of the filter grid. used in MapPage.jsx. grid-column: 1 / -1 = from the first to the last column */
 .filters__search input { max-width: 360px; } /* not too wide on big screens */
 
 /* ---------- 2.2: Zone details additions ---------- */
-.pay-note { overflow-wrap: anywhere; white-space: pre-line; } /* the admin's payment text: long words wrap, line breaks kept */
-.pay-points { margin: var(--space-3) 0; } /* "Where to pay" block */
-.pay-points__title { font-size: 1rem; display: flex; align-items: center; gap: var(--space-2); margin: 0; } /* heading with the KM square */
-.pay-points .plain-list { margin-top: var(--space-2); } /* closer to the heading */
-.forecast { border-top: 1px solid var(--color-border); padding-top: var(--space-3); margin: var(--space-3) 0; } /* arrival forecast box */
-.forecast__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); } /* label + select */
+.pay-note { overflow-wrap: anywhere; white-space: pre-line; } /* the admin's payment text: long words wrap, line breaks kept. used in ZoneDetails.jsx. white-space = what happens to spaces and line ends */
+.pay-points { margin: var(--space-3) 0; } /* "Where to pay" block. used in PayPointList.jsx */
+.pay-points__title { font-size: 1rem; display: flex; align-items: center; gap: var(--space-2); margin: 0; } /* heading with the KM square. used in PayPointList.jsx */
+.pay-points .plain-list { margin-top: var(--space-2); } /* closer to the heading. used in PayPointList.jsx. margin = space outside the edge; "auto" shares the free space */
+.forecast { border-top: 1px solid var(--color-border); padding-top: var(--space-3); margin: var(--space-3) 0; } /* arrival forecast box. used in ArrivalForecast.jsx. padding = space inside the edge */
+.forecast__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); } /* label + select. used in ArrivalForecast.jsx. var(--x) = the value of the variable --x, defined at the top of base.css */
 .forecast__row label { margin: 0; } /* label next to the select */
 .forecast__row select { width: auto; flex: 0 1 12rem; } /* compact select */
-.forecast__result p { margin: var(--space-2) 0 0; } /* result lines */
-.watch { margin: var(--space-3) 0; } /* "Notify me when free" block */
+.forecast__result p { margin: var(--space-2) 0 0; } /* result lines. used in ArrivalForecast.jsx. the dot means: all elements whose className contains this name */
+.watch { margin: var(--space-3) 0; } /* "Notify me when free" block. used in WatchButton.jsx */
 .watch .hint { margin-top: var(--space-1); } /* hint right under the button */
-.watch__button.is-active { background: var(--color-brand-soft); border-color: var(--color-brand); font-weight: 700; } /* switched on (the pressed state is also announced) */
-.btn--confirm { justify-self: start; background: var(--color-input-bg); color: var(--color-text); border: 2px dashed var(--color-brand); } /* "Still free? Confirm": dashed outline */
-.btn--confirm:hover { background: var(--color-brand-soft); color: var(--color-text); border-color: var(--color-brand); } /* soft fill on hover */
+.watch__button.is-active { background: var(--color-brand-soft); border-color: var(--color-brand); font-weight: 700; } /* switched on (the pressed state is also announced). used in WatchButton.jsx. border-color = only the colour of the edge */
+.btn--confirm { justify-self: start; background: var(--color-input-bg); color: var(--color-text); border: 2px dashed var(--color-brand); } /* "Still free? Confirm": dashed outline. used in ZoneDetails.jsx. justify-self = where it stands in its own cell. border: thickness, kind of line, colour */
+.btn--confirm:hover { background: var(--color-brand-soft); color: var(--color-text); border-color: var(--color-brand); } /* soft fill on hover. :hover = while the mouse is on it */
 
 /* ---------- 2.2: Place-to-pay marker ---------- */
-.pay-marker { /* square "KM" marker (also used inline in texts and the legend) */
-  display: grid !important; /* centre the text (Leaflet sets display: block) */
-  place-items: center; /* centred */
+.pay-marker { /* square "KM" marker (also used inline in texts and the legend). used in MapPage.jsx, PayPointList.jsx, mapConfig.js */
+  display: grid !important; /* centre the text (Leaflet sets display: block). display: grid = the children stand in rows and columns. !important = stronger than all other rules */
+  place-items: center; /* centred. place-items: center = in the middle, both ways */
   width: 28px; /* size ... */
   height: 22px; /* ... */
-  border-radius: 4px; /* a square, not a circle: different shape from zones */
-  border: 2px solid #fff; /* white edge */
+  border-radius: 4px; /* a square, not a circle: different shape from zones. border-radius = how round the corners are; 50% makes a circle. px = pixels */
+  border: 2px solid #fff; /* white edge. #rrggbb = a colour made of red, green and blue, written with the digits 0-9 and a-f */
   background: #1f2328; /* dark square (fixed in both themes, like the zone markers) */
   color: #fff; /* white text (contrast 15:1) */
   font-size: 10px; /* small fixed text */
   font-weight: 800; /* bold */
-  line-height: 1; /* centred text */
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.45); /* shadow */
-} /* end of pay-marker */
-.pay-marker--inline { display: inline-grid !important; flex: none; border-color: var(--color-border); } /* in text and the legend */
+  line-height: 1; /* centred text. line-height = the distance between two lines of text */
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.45); /* shadow. box-shadow: to the right, down, blur, size, colour */
+} /* end of pay-marker: } closes the rule */
+.pay-marker--inline { display: inline-grid !important; flex: none; border-color: var(--color-border); } /* in text and the legend. used in MapPage.jsx, PayPointList.jsx */
 .legend__marker.pay-marker { width: 28px !important; height: 22px !important; } /* keep the square shape in the legend */
 
 /* ---------- 2.2: Quick-report popup (Leaflet popup) ---------- */
-.quick-report-popup .leaflet-popup-content-wrapper, /* the popup box ... */
+.quick-report-popup .leaflet-popup-content-wrapper, /* the popup box ... the comma means: the same rule also for the next selector */
 .quick-report-popup .leaflet-popup-tip { background: var(--color-surface); color: var(--color-text); } /* ... and its tip follow the theme */
-.quick-report-popup .leaflet-popup-content { margin: var(--space-3) var(--space-4); font-size: 1rem; line-height: 1.45; font-family: var(--font); } /* page font size (Leaflet uses 12px) */
-.quick-report-popup .leaflet-popup-content { max-width: calc(100vw - 120px); } /* on phones the popup must fit inside the map (max-width beats Leaflet's inline width) */
+.quick-report-popup .leaflet-popup-content { margin: var(--space-3) var(--space-4); font-size: 1rem; line-height: 1.45; font-family: var(--font); } /* page font size (Leaflet uses 12px). font-family = the letters; the next name is used if the first is missing */
+.quick-report-popup .leaflet-popup-content { max-width: calc(100vw - 120px); } /* on phones the popup must fit inside the map (max-width beats Leaflet's inline width). calc() = the browser calculates it. 100vh = the height of the screen, 100vw = its width (dvh: without the address bar of a phone) */
 /* 2.7: on a small phone the popup can be higher than the map: scroll inside it, so every button can be reached */
-.leaflet-container { container-type: size; } /* lets the next rule measure the map ("cqh" = percent of its height) */
-.quick-report-popup .leaflet-popup-content { max-height: calc(100cqh - 100px); overflow-y: auto; } /* minus the popup's tip and the space around it */
-.quick-report-popup .leaflet-popup-content { margin: calc(var(--space-3) - 4px) calc(var(--space-4) - 4px); padding: 4px; } /* the same space as before, but the focus ring of the buttons is not cut off */
-.quick-report-popup a { color: var(--color-brand); } /* links in the theme colour (Leaflet sets blue) */
-.leaflet-container .quick-report-popup a.leaflet-popup-close-button { color: var(--color-muted); width: 32px; height: 32px; font-size: 22px; line-height: 32px; } /* bigger close button */
-.quick-report { display: grid; gap: var(--space-2); } /* stacked content */
+.leaflet-container { container-type: size; } /* lets the next rule measure the map ("cqh" = percent of its height). used in the Leaflet library. container-type = other rules may measure this element */
+.quick-report-popup .leaflet-popup-content { max-height: calc(100cqh - 100px); overflow-y: auto; } /* minus the popup's tip and the space around it. max-height = never higher than this. overflow-y: auto = a scroll bar from top to bottom if needed */
+.quick-report-popup .leaflet-popup-content { margin: calc(var(--space-3) - 4px) calc(var(--space-4) - 4px); padding: 4px; } /* the same space as before, but the focus ring of the buttons is not cut off. padding = space inside the edge */
+.quick-report-popup a { color: var(--color-brand); } /* links in the theme colour (Leaflet sets blue). used in ZoneLayer.jsx */
+.leaflet-container .quick-report-popup a.leaflet-popup-close-button { color: var(--color-muted); width: 32px; height: 32px; font-size: 22px; line-height: 32px; } /* bigger close button. width = how wide */
+.quick-report { display: grid; gap: var(--space-2); } /* stacked content. used in QuickReport.jsx */
 .quick-report-popup .quick-report p { margin: 0; } /* Leaflet gives <p> in popups a 1.3em margin: the grid gap is enough */
-.quick-report__title { font-size: 1.05rem; margin: 0; padding-right: var(--space-5); overflow-wrap: anywhere; } /* zone name (room for the close button) */
-.quick-report__status { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); } /* badge + price */
-.quick-report__label { margin: 0; font-weight: 600; font-size: 0.9rem; } /* "How is parking here right now?" */
-.quick-report__buttons .btn { flex: 1 1 40%; } /* two buttons per row */
-.quick-report__login { margin: 0; } /* login hint */
-.quick-report__details { justify-self: start; } /* "All details" */
+.quick-report__title { font-size: 1.05rem; margin: 0; padding-right: var(--space-5); overflow-wrap: anywhere; } /* zone name (room for the close button). used in QuickReport.jsx. padding = space inside the edge */
+.quick-report__status { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); } /* badge + price. used in QuickReport.jsx. margin = space outside the edge; "auto" shares the free space. align-items = where the children stand from top to bottom */
+.quick-report__label { margin: 0; font-weight: 600; font-size: 0.9rem; } /* "How is parking here right now?". used in QuickReport.jsx. font-weight: 400 = normal, 700 = bold */
+.quick-report__buttons .btn { flex: 1 1 40%; } /* two buttons per row. used in QuickReport.jsx. % = part of the surrounding element */
+.quick-report__login { margin: 0; } /* login hint. used in QuickReport.jsx */
+.quick-report__details { justify-self: start; } /* "All details". used in QuickReport.jsx */
 
 /* ---------- 2.2: Dialogs (first-visit guide, keyboard shortcuts) ---------- */
-.dialog { /* native <dialog> */
+.dialog { /* native <dialog>. used in GuideContext.jsx, ParkingDialog.jsx, ShortcutHelp.jsx */
   width: min(480px, calc(100vw - 2 * var(--space-4))); /* never wider than the screen */
   max-height: calc(100vh - 2 * var(--space-4)); /* never taller than the screen */
   overflow-y: auto; /* scroll long content (large text on phones) */
   border: 1px solid var(--color-border); /* thin border */
-  border-top: 4px solid var(--color-brand); /* petrol bar like the side panel */
+  border-top: 4px solid var(--color-brand); /* petrol bar like the side panel. border: thickness, kind of line, colour */
   border-radius: var(--radius); /* rounded */
-  background: var(--color-surface); /* card colour */
-  color: var(--color-text); /* text colour */
+  background: var(--color-surface); /* card colour. background = the colour behind it */
+  color: var(--color-text); /* text colour. color = the colour of the text */
   padding: var(--space-5); /* inner space */
   box-shadow: var(--shadow); /* shadow */
-} /* end of dialog */
-.dialog::backdrop { background: rgb(0 0 0 / 0.55); } /* dark veil over the page */
-.dialog h2 { margin-top: 0; } /* no space above the heading */
-.guide__progress { margin: 0 0 var(--space-2); font-size: 0.875rem; font-weight: 700; color: var(--color-muted); } /* "Step 1 of 3" */
-.guide__symbol { margin: 0; font-size: 2.25rem; line-height: 1.2; } /* big symbol */
-.guide__buttons { justify-content: flex-end; margin-top: var(--space-4); } /* buttons on the right */
-.shortcut-list { margin: 0 0 var(--space-4); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); } /* the shortcut pairs */
-.shortcut-list__row { display: flex; align-items: center; gap: var(--space-3); } /* key + description */
-.shortcut-list dt { flex: none; width: 2.5rem; } /* the key column */
-.shortcut-list dd { margin: 0; min-width: 0; } /* the description */
+} /* end of dialog: } closes the rule */
+.dialog::backdrop { background: rgb(0 0 0 / 0.55); } /* dark veil over the page. ::backdrop = the area behind an open window. rgb(0 0 0 / 0.5) = black, half see-through */
+.dialog h2 { margin-top: 0; } /* no space above the heading. "a b" (with a space) = b somewhere inside a */
+.guide__progress { margin: 0 0 var(--space-2); font-size: 0.875rem; font-weight: 700; color: var(--color-muted); } /* "Step 1 of 3". used in GuideContext.jsx. font-size: 1rem = the normal size of the page */
+.guide__symbol { margin: 0; font-size: 2.25rem; line-height: 1.2; } /* big symbol. used in GuideContext.jsx */
+.guide__buttons { justify-content: flex-end; margin-top: var(--space-4); } /* buttons on the right. used in GuideContext.jsx. justify-content = how the children share the line from left to right */
+.shortcut-list { margin: 0 0 var(--space-4); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); } /* the shortcut pairs. used in ShortcutHelp.jsx. grid-template-columns = the widths of the columns; 1fr = one part of the free space. gap = the free space between the children */
+.shortcut-list__row { display: flex; align-items: center; gap: var(--space-3); } /* key + description. used in ShortcutHelp.jsx. display: flex = the children stand next to each other */
+.shortcut-list dt { flex: none; width: 2.5rem; } /* the key column. flex: may grow, may shrink, first size */
+.shortcut-list dd { margin: 0; min-width: 0; } /* the description. min-width = never narrower than this */
 kbd { /* a keyboard key */
-  display: inline-block; /* a small box */
-  min-width: 1.8em; /* at least square */
+  display: inline-block; /* a small box. inline-block = stands in the line of text, but has a size of its own */
+  min-width: 1.8em; /* at least square. 1em = as big as the letters here */
   padding: 0.1em 0.45em; /* inner space */
   border: 1px solid var(--color-input-border); /* border */
   border-bottom-width: 3px; /* looks like a key */
   border-radius: 4px; /* rounded */
   background: var(--color-input-bg); /* light box */
   color: var(--color-text); /* text colour */
-  font: 700 0.95em/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* monospace */
-  text-align: center; /* centred */
-} /* end of kbd */
-.display-settings__check { font-weight: 400; margin-bottom: var(--space-3); } /* 2.2: "Keyboard shortcuts on the map" */
+  font: 700 0.95em/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* monospace. font = weight, size / line height and letters in one line */
+  text-align: center; /* centred. text-align = left, right or in the middle */
+} /* end of kbd: } closes the rule */
+.display-settings__check { font-weight: 400; margin-bottom: var(--space-3); } /* 2.2: "Keyboard shortcuts on the map". used in DisplaySettings.jsx. margin = space outside the edge; "auto" shares the free space */
 
 /* ---------- 2.2: Admin dashboard ---------- */
-.dashboard .stat-tile__value { font-variant-numeric: tabular-nums; } /* digits do not jump on refresh */
-.dashboard__lists { margin-top: var(--space-4); } /* space above the lists */
-.dashboard__lists h3 { font-size: 1rem; margin: var(--space-3) 0 var(--space-2); } /* small headings */
-.dashboard__status li { display: flex; align-items: center; gap: var(--space-2); } /* badge + number */
+.dashboard .stat-tile__value { font-variant-numeric: tabular-nums; } /* digits do not jump on refresh. used in AdminDashboard.jsx. tabular-nums = all digits have the same width */
+.dashboard__lists { margin-top: var(--space-4); } /* space above the lists. used in AdminDashboard.jsx */
+.dashboard__lists h3 { font-size: 1rem; margin: var(--space-3) 0 var(--space-2); } /* small headings. 1rem = the normal letter size of the page; it grows with "Large" text */
+.dashboard__status li { display: flex; align-items: center; gap: var(--space-2); } /* badge + number. used in AdminDashboard.jsx */
 
 /* ---------- 2.2: Problem map ---------- */
-.problem-map__filters { align-items: flex-end; } /* the two selects on one line */
-.problem-circle { fill: var(--marker-unknown); fill-opacity: 0.55; stroke: #fff; stroke-width: 2; } /* all resolved: grey */
-.problem-circle--open { fill: var(--marker-full); fill-opacity: 0.6; } /* some not resolved: red */
+.problem-map__filters { align-items: flex-end; } /* the two selects on one line. used in ProblemMapAdmin.jsx */
+.problem-circle { fill: var(--marker-unknown); fill-opacity: 0.55; stroke: #fff; stroke-width: 2; } /* all resolved: grey. used in ProblemMapAdmin.jsx. fill = the colour inside a drawing. fill-opacity = how strong the inside of a drawing is */
+.problem-circle--open { fill: var(--marker-full); fill-opacity: 0.6; } /* some not resolved: red. used in ProblemMapAdmin.jsx */
 
 /* ======================================================================
    2.4 additions
    ====================================================================== */
 
 /* ---------- 2.4: Numbered circle for several zones ---------- */
-.cluster-marker { /* dark circle: a different size and colour than a zone */
+.cluster-marker { /* dark circle: a different size and colour than a zone. used in mapConfig.js */
   display: grid !important; /* centre the number (Leaflet sets display: block) */
   place-items: center; /* centred */
   border-radius: 50%; /* circle */
   background: #1f2328; /* dark (fixed in both themes, like the zone markers) */
   color: #fff; /* white number (contrast 15:1) */
-  border: 3px solid #fff; /* white ring */
-  outline: 2px solid #1f2328; /* dark ring around it: looks like a stack */
+  border: 3px solid #fff; /* white ring. border: thickness, kind of line, colour */
+  outline: 2px solid #1f2328; /* dark ring around it: looks like a stack. outline = a line around the element that takes no space */
   box-shadow: 0 1px 6px rgb(0 0 0 / 0.5); /* shadow */
   font-size: 17px; /* fixed: the circle has a fixed size */
   font-weight: 800; /* bold */
   line-height: 1; /* centred */
-  cursor: pointer; /* hand cursor */
-} /* end of cluster-marker */
-.leaflet-marker-icon.cluster-marker:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; box-shadow: 0 0 0 7px #1f2328; } /* keyboard focus on a circle */
+  cursor: pointer; /* hand cursor. cursor: pointer = the mouse becomes a hand */
+} /* end of cluster-marker: } closes the rule */
+.leaflet-marker-icon.cluster-marker:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; box-shadow: 0 0 0 7px #1f2328; } /* keyboard focus on a circle. :focus-visible = while the keyboard is on it. .a.b (without a space) = an element with both classes. the dot means: all elements whose className contains this name */
 
 /* ---------- 2.4: Statuses that may be old (no connection) ---------- */
-.status--old { border-style: dashed; white-space: normal; } /* dashed edge; the text also says "(may be old)" */
-.zone-marker--old { border-style: dashed; filter: grayscale(0.8); } /* faded colour and a dashed ring */
-.offline-note { margin: 0 0 var(--space-3); font-weight: 600; } /* "Reporting needs an internet connection." */
+.status--old { border-style: dashed; white-space: normal; } /* dashed edge; the text also says "(may be old)". used in StatusBadge.jsx. border-style: dashed = a line made of short pieces. white-space = what happens to spaces and line ends */
+.zone-marker--old { border-style: dashed; filter: grayscale(0.8); } /* faded colour and a dashed ring. used in mapConfig.js. filter = changes the picture of the element, like a photo filter */
+.offline-note { margin: 0 0 var(--space-3); font-weight: 600; } /* "Reporting needs an internet connection.". used in OfflineBanner.jsx. var(--x) = the value of the variable --x, defined at the top of base.css */
 .zone-actions .offline-note { margin: 0; } /* the grid already has gaps */
 
 /* ---------- 2.4: Map page on phones ---------- */
-@media (max-width: 899px) { /* the same limit as in useMediaQuery.js */
-  .display-settings__toggle { min-height: 44px; } /* full touch target */
+@media (max-width: 899px) { /* the same limit as in useMediaQuery.js. @media = only if the condition in the brackets is true */
+  .display-settings__toggle { min-height: 44px; } /* full touch target. used in DisplaySettings.jsx. min-height = never lower than this */
   .zone-panel .zone-details__head { padding-right: 0; } /* the close button already takes its own space */
-  .alert-banner__item { padding: var(--space-2) 0; } /* a lower banner leaves more room for the map */
-  .alert-banner__message { font-size: 0.875rem; line-height: 1.35; } /* smaller text */
-  .alert-banner__meta { font-size: 0.8rem; } /* smaller text */
-  .alert-banner .icon-button { width: 44px; height: 44px; } /* full touch target */
-  .map-page { padding-top: 0; } /* the map starts right under the header */
-  .map-page .page-intro { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); } /* heading only for screen readers: the space belongs to the map */
-  .map-page .map-layout { margin: 0 calc(-1 * var(--space-4)) var(--space-4); } /* from edge to edge */
-  .map-region .map { /* only the main map, not the small admin maps */
+  .alert-banner__item { padding: var(--space-2) 0; } /* a lower banner leaves more room for the map. used in AlertBanner.jsx. padding = space inside the edge */
+  .alert-banner__message { font-size: 0.875rem; line-height: 1.35; } /* smaller text. used in AlertBanner.jsx. line-height = the distance between two lines of text */
+  .alert-banner__meta { font-size: 0.8rem; } /* smaller text. used in AlertBanner.jsx */
+  .alert-banner .icon-button { width: 44px; height: 44px; } /* full touch target. used in AlertBanner.jsx. width = how wide. height = how high */
+  .map-page { padding-top: 0; } /* the map starts right under the header. used in MapPage.jsx. padding = space inside the edge */
+  .map-page .page-intro { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); } /* heading only for screen readers: the space belongs to the map. used in MapPage.jsx. position: absolute = placed freely inside its anchor. overflow = what happens to content that does not fit */
+  .map-page .map-layout { margin: 0 calc(-1 * var(--space-4)) var(--space-4); } /* from edge to edge. used in MapPage.jsx. margin = space outside the edge; "auto" shares the free space */
+  .map-region .map { /* only the main map, not the small admin maps. used in MapPage.jsx */
     height: calc(100vh - var(--top-height, 7rem) - var(--bottom-nav-height) - var(--map-tools-height)); /* older browsers */
     height: calc(100dvh - var(--top-height, 7rem) - var(--bottom-nav-height) - var(--map-tools-height)); /* the whole free screen (dvh follows the address bar) */
-    min-height: 260px; /* still usable when the phone is turned */
+    min-height: 260px; /* still usable when the phone is turned. px = pixels */
     border: 0; /* no border at the screen edge */
-    border-radius: 0; /* no rounded corners at the screen edge */
-    box-shadow: none; /* no shadow */
-  } /* end of the map */
-  :root { --map-tools-height: calc(44px + 2 * var(--space-2)); } /* one row of buttons */
-  .map-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); min-height: var(--map-tools-height); padding: var(--space-2) var(--space-4); background: var(--color-surface); border-bottom: 1px solid var(--color-border); } /* the buttons under the map */
-  .map-tools .btn { min-height: 44px; padding: var(--space-1); font-size: 0.8rem; line-height: 1.15; } /* big touch targets, short texts */
-} /* end of the phone styles */
+    border-radius: 0; /* no rounded corners at the screen edge. border-radius = how round the corners are; 50% makes a circle */
+    box-shadow: none; /* no shadow. box-shadow: to the right, down, blur, size, colour */
+  } /* end of the map: } closes the rule */
+  :root { --map-tools-height: calc(44px + 2 * var(--space-2)); } /* one row of buttons. :root = the <html> element. --name = a variable of our own; other rules read it with var(--name) */
+  .map-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); min-height: var(--map-tools-height); padding: var(--space-2) var(--space-4); background: var(--color-surface); border-bottom: 1px solid var(--color-border); } /* the buttons under the map. used in MapPage.jsx. display: grid = the children stand in rows and columns. border: thickness, kind of line, colour */
+  .map-tools .btn { min-height: 44px; padding: var(--space-1); font-size: 0.8rem; line-height: 1.15; } /* big touch targets, short texts. used in MapPage.jsx */
+} /* end of the phone styles: } closes the rule */

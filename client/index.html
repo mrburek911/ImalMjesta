@@ -1,19 +1,19 @@
-<!doctype html><!-- tells the browser this is a modern HTML5 page -->
-<html lang="bs"><!-- the page language (Bosnian by default; the app updates it when the language changes) -->
+<!doctype html><!-- tells the browser this is a modern HTML5 page; without this line old rules for drawing pages would be used -->
+<html lang="bs"><!-- the page language (Bosnian by default; the app updates it when the language changes); screen readers choose their voice by it; I18nContext.jsx changes it -->
   <head><!-- information about the page (not shown) -->
-    <meta charset="utf-8" /><!-- text encoding: UTF-8 shows č, ć, ž, š, đ correctly -->
+    <meta charset="utf-8" /><!-- text encoding: UTF-8 shows č, ć, ž, š, đ correctly; without it "č" could appear as strange signs -->
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" /><!-- phones use the real screen width (no zoomed-out desktop view); 2.4: viewport-fit=cover lets the app use the whole screen (the CSS keeps clear of the notch) -->
-    <meta name="description" content="ImalMjesta - live parking availability in Ilidža, Sarajevo." /><!-- short description for search engines -->
+    <meta name="description" content="ImalMjesta - live parking availability in Ilidža, Sarajevo." /><!-- short description for search engines; Google shows this sentence under the link -->
     <meta name="color-scheme" content="light dark" /><!-- 2.1: the page supports light and dark mode -->
-    <meta name="theme-color" content="#0b5c6b" /><!-- 2.4: colour of the phone's status bar (the same as the header) -->
+    <meta name="theme-color" content="#0b5c6b" /><!-- 2.4: colour of the phone's status bar (the same as the header); some browsers colour the bar at the top of the screen with it -->
     <link rel="manifest" href="/manifest.webmanifest" /><!-- 2.4: name, icons and colours of the installed app (explained in the README) -->
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" /><!-- 2.4: home screen icon on iPhone and iPad -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><!-- the tab icon (client/public/favicon.svg) -->
-    <title>ImalMjesta</title><!-- tab title until React sets the page title -->
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" /><!-- 2.4: home screen icon on iPhone and iPad; Apple does not take the icon from the manifest -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><!-- the tab icon (client/public/favicon.svg); SVG = a drawing made of lines, sharp in every size -->
+    <title>ImalMjesta</title><!-- tab title until React sets the page title; done by usePageTitle.js for every page -->
   </head><!-- end of head -->
   <body><!-- the visible page -->
     <noscript>ImalMjesta needs JavaScript. / ImalMjesta zahtijeva JavaScript.</noscript><!-- shown only when JavaScript is turned off -->
-    <div id="root"></div><!-- React draws the whole app inside this element (see src/main.jsx) -->
-    <script type="module" src="/src/main.jsx"></script><!-- the app's entry file (Vite bundles it for production) -->
+    <div id="root"></div><!-- React draws the whole app inside this element (see src/main.jsx); id="root" is the name by which main.jsx finds it -->
+    <script type="module" src="/src/main.jsx"></script><!-- the app's entry file (Vite bundles it for production); type="module" allows import/export -->
   </body><!-- end of body -->
 </html><!-- end of the page -->

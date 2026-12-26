@@ -7,10 +7,10 @@
    ===================================================================== */
 
 /* ---------- Design tokens: light theme (the default) ---------- */
-:root { /* the <html> element: variables defined here work everywhere */
-  color-scheme: light; /* native controls (scrollbars, date pickers) in light colours */
+:root { /* the <html> element: variables defined here work everywhere. :root = the <html> element */
+  color-scheme: light; /* native controls (scrollbars, date pickers) in light colours. color-scheme tells the browser which colours its own parts should have */
   /* Brand & neutrals */
-  --color-brand: #0b5c6b; /* petrol: links, borders, highlights */
+  --color-brand: #0b5c6b; /* petrol: links, borders, highlights. --name = a variable of our own; other rules read it with var(--name). #rrggbb = a colour made of red, green and blue, written with the digits 0-9 and a-f */
   --color-brand-dark: #073f4a; /* darker petrol: hover */
   --color-brand-soft: #e3f1f3; /* very light petrol: soft backgrounds */
   --color-header-bg: #0b5c6b; /* 2.1: header background (stays dark in both themes) */
@@ -59,21 +59,21 @@
   --marker-closed: #5b3fa8; /* purple marker, white symbol */
   --marker-accessible: #1d4ed8; /* blue ring for accessible zones */
 
-  --radius: 10px; /* rounded corners */
-  --shadow: 0 1px 3px rgb(0 0 0 / 0.08), 0 4px 12px rgb(0 0 0 / 0.06); /* soft card shadow */
-  --space-1: 0.25rem; /* spacing scale: 4 px */
+  --radius: 10px; /* rounded corners. px = pixels */
+  --shadow: 0 1px 3px rgb(0 0 0 / 0.08), 0 4px 12px rgb(0 0 0 / 0.06); /* soft card shadow. rgb(0 0 0 / 0.5) = black, half see-through */
+  --space-1: 0.25rem; /* spacing scale: 4 px. 1rem = the normal letter size of the page; it grows with "Large" text */
   --space-2: 0.5rem; /* 8 px */
   --space-3: 0.75rem; /* 12 px */
   --space-4: 1rem; /* 16 px */
   --space-5: 1.5rem; /* 24 px */
   --space-6: 2rem; /* 32 px */
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif; /* the device's own font */
-} /* end of the light tokens */
+} /* end of the light tokens: } closes the rule */
 
 /* ---------- 2.1: Design tokens: dark theme ---------- */
 /* SettingsContext puts data-theme="dark" on <html> when dark mode is chosen
    (or when "Same as my device" is chosen and the device is in dark mode). */
-:root[data-theme="dark"] { /* only when the dark theme is active */
+:root[data-theme="dark"] { /* only when the dark theme is active. [name="x"] = only elements with this attribute */
   color-scheme: dark; /* native controls in dark colours */
   --color-brand: #4fb3c4; /* light petrol: readable on dark backgrounds */
   --color-brand-dark: #7fcbd8; /* even lighter: hover */
@@ -100,7 +100,7 @@
   --free-text: #7ee2a0; /* free: light green text */
   --crowded: #d9a521; /* crowded: amber */
   --crowded-bg: #3a2d07; /* crowded: dark amber background */
-  --crowded-text: #f5cf6b; /* crowded: light amber text */
+  --crowded-text: #f5cf6b; /* crowded: light amber text. --name = a variable of our own; other rules read it with var(--name) */
   --full: #f47067; /* full: lighter red */
   --full-bg: #3d1517; /* full: dark red background */
   --full-text: #ffaba6; /* full: light red text */
@@ -113,202 +113,202 @@
   --accessible: #79a8ff; /* accessible: light blue */
   --accessible-bg: #172745; /* accessible: dark blue background */
   --shadow: 0 1px 3px rgb(0 0 0 / 0.5), 0 4px 12px rgb(0 0 0 / 0.4); /* stronger shadow on dark */
-} /* end of the dark tokens */
+} /* end of the dark tokens: } closes the rule */
 
 /* ---------- 2.1: Large text ---------- */
 /* All sizes use rem, so making the root font bigger enlarges the whole page
    (19 px instead of 16 px), the same way browser zoom does. */
-:root[data-text-size="large"] { /* only when "Large" is chosen */
-  font-size: 118.75%; /* 16 px x 1.1875 = 19 px */
-} /* end of large text */
+:root[data-text-size="large"] { /* only when "Large" is chosen. :root = the <html> element */
+  font-size: 118.75%; /* 16 px x 1.1875 = 19 px. font-size: 1rem = the normal size of the page. % = part of the surrounding element */
+} /* end of large text: } closes the rule */
 
 /* ---------- Reset ---------- */
-*, *::before, *::after { box-sizing: border-box; } /* width includes padding and border */
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-height, 4rem) + var(--space-2)); } /* phones must not enlarge text by themselves; 2.4: the sticky header never covers what the page scrolls to */
+*, *::before, *::after { box-sizing: border-box; } /* width includes padding and border. ::before / ::after = an extra element that only exists in the CSS. * = every element. box-sizing: border-box = the edge and the inner space are part of the width */
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-height, 4rem) + var(--space-2)); } /* phones must not enlarge text by themselves; 2.4: the sticky header never covers what the page scrolls to. an old rule: phones may not change the letter size by themselves. scroll-padding = keep this much space at the edge when jumping to a part of the page */
 body { /* the whole page */
-  margin: 0; /* no default margin */
-  font-family: var(--font); /* the device's font */
+  margin: 0; /* no default margin. margin = space outside the edge; "auto" shares the free space */
+  font-family: var(--font); /* the device's font. font-family = the letters; the next name is used if the first is missing. var(--x) = the value of the variable --x, defined at the top of base.css */
   font-size: 1rem; /* 16 px (19 px with large text) */
-  line-height: 1.55; /* comfortable line spacing */
-  color: var(--color-text); /* main text colour */
-  background: var(--color-bg); /* page background */
-  min-height: 100vh; /* at least the screen height */
-  display: flex; /* column layout ... */
-  flex-direction: column; /* ... so the footer stays at the bottom */
-} /* end of body */
+  line-height: 1.55; /* comfortable line spacing. line-height = the distance between two lines of text */
+  color: var(--color-text); /* main text colour. color = the colour of the text */
+  background: var(--color-bg); /* page background. background = the colour behind it */
+  min-height: 100vh; /* at least the screen height. min-height = never lower than this. 100vh = the height of the screen, 100vw = its width (dvh: without the address bar of a phone) */
+  display: flex; /* column layout ... display: flex = the children stand next to each other */
+  flex-direction: column; /* ... so the footer stays at the bottom. flex-direction: column = below each other */
+} /* end of body: } closes the rule */
 /* React: the app renders inside <div id="root">, so #root takes the body's
    place as the full-height column that pushes the footer down. */
-#root { flex: 1; display: flex; flex-direction: column; } /* fills the body */
+#root { flex: 1; display: flex; flex-direction: column; } /* fills the body. # = the element with this id. flex: may grow, may shrink, first size */
 main { flex: 1; } /* the content takes the free space */
-img { max-width: 100%; height: auto; } /* images never overflow */
+img { max-width: 100%; height: auto; } /* images never overflow. max-width = never wider than this. height = how high */
 h1, h2, h3 { line-height: 1.25; margin: 0 0 var(--space-3); } /* tighter headings */
 h1 { font-size: 1.6rem; } /* page headings */
 h2 { font-size: 1.2rem; } /* section headings */
 h3 { font-size: 1.05rem; } /* small headings */
 p { margin: 0 0 var(--space-3); } /* space under paragraphs */
-a { color: var(--color-brand); text-underline-offset: 2px; } /* links in the brand colour */
-a:hover { color: var(--color-brand-dark); } /* darker (lighter in dark mode) on hover */
+a { color: var(--color-brand); text-underline-offset: 2px; } /* links in the brand colour. text-underline-offset = the distance between a word and its line */
+a:hover { color: var(--color-brand-dark); } /* darker (lighter in dark mode) on hover. :hover = while the mouse is on it */
 
 /* Clearly visible keyboard focus everywhere */
-:focus-visible { /* only for keyboard focus, not mouse clicks */
-  outline: 3px solid var(--color-focus); /* yellow ring */
-  outline-offset: 2px; /* a little gap */
-  box-shadow: 0 0 0 5px var(--color-text); /* dark (light in dark mode) ring around it */
-  border-radius: 4px; /* rounded */
-} /* end of focus style */
-main:focus, [tabindex="-1"]:focus { outline: none; box-shadow: none; } /* elements focused by code only get no ring */
+:focus-visible { /* only for keyboard focus, not mouse clicks. :focus-visible = while the keyboard is on it */
+  outline: 3px solid var(--color-focus); /* yellow ring. outline = a line around the element that takes no space */
+  outline-offset: 2px; /* a little gap. outline-offset = the distance of that line */
+  box-shadow: 0 0 0 5px var(--color-text); /* dark (light in dark mode) ring around it. box-shadow: to the right, down, blur, size, colour */
+  border-radius: 4px; /* rounded. border-radius = how round the corners are; 50% makes a circle */
+} /* end of focus style: } closes the rule */
+main:focus, [tabindex="-1"]:focus { outline: none; box-shadow: none; } /* elements focused by code only get no ring. :focus = while it has the focus */
 
-.visually-hidden { /* hidden on screen, read by screen readers */
-  position: absolute !important; /* out of the layout */
-  width: 1px; /* tiny */
+.visually-hidden { /* hidden on screen, read by screen readers. used in AdminPage.jsx, AlertsAdmin.jsx, MapPage.jsx, NavigateLinks.jsx and 2 more files. the dot means: all elements whose className contains this name */
+  position: absolute !important; /* out of the layout. position: absolute = placed freely inside its anchor. !important = stronger than all other rules */
+  width: 1px; /* tiny. width = how wide */
   height: 1px; /* tiny */
   margin: -1px; /* no space */
-  padding: 0; /* no padding */
-  overflow: hidden; /* cut off the text */
-  clip: rect(0 0 0 0); /* fully clipped */
-  white-space: nowrap; /* one line (no tall box) */
-  border: 0; /* no border */
-} /* end of visually-hidden */
+  padding: 0; /* no padding. padding = space inside the edge */
+  overflow: hidden; /* cut off the text. overflow = what happens to content that does not fit */
+  clip: rect(0 0 0 0); /* fully clipped. clip: rect(0 0 0 0) = nothing of it can be seen, but screen readers still read it */
+  white-space: nowrap; /* one line (no tall box). white-space = what happens to spaces and line ends */
+  border: 0; /* no border. border: thickness, kind of line, colour */
+} /* end of visually-hidden: } closes the rule */
 
-.skip-link { /* "Skip to main content" */
+.skip-link { /* "Skip to main content". used in Layout.jsx */
   position: absolute; /* outside the normal flow */
-  left: var(--space-2); /* near the left edge */
-  top: -100px; /* off screen until focused */
-  z-index: 2000; /* above the sticky header */
+  left: var(--space-2); /* near the left edge. top / right / bottom / left = the distance from that edge */
+  top: -100px; /* off screen until focused. top / right / bottom / left = the distance from that edge. px = pixels */
+  z-index: 2000; /* above the sticky header. z-index = who lies on top; the bigger number wins */
   background: var(--toast-bg); /* dark box (light in dark mode) */
   color: var(--toast-text); /* contrasting text */
   padding: var(--space-2) var(--space-4); /* comfortable size */
   border-radius: var(--radius); /* rounded */
-} /* end of skip-link */
+} /* end of skip-link: } closes the rule */
 .skip-link:focus { top: var(--space-2); color: var(--toast-text); } /* slides into view when focused */
 
-.muted { color: var(--color-muted); } /* secondary text */
+.muted { color: var(--color-muted); } /* secondary text. used in AdminDashboard.jsx, AdminPage.jsx, AlertsAdmin.jsx, ArrivalForecast.jsx and 13 more files */
 
-@media (prefers-reduced-motion: reduce) { /* the user asked for less motion */
-  *, *::before, *::after { animation: none !important; transition: none !important; } /* no animations at all */
-} /* end of reduced motion */
+@media (prefers-reduced-motion: reduce) { /* the user asked for less motion. @media = only if the condition in the brackets is true */
+  *, *::before, *::after { animation: none !important; transition: none !important; } /* no animations at all. animation: name, time, how it moves, how often. transition = changes slowly instead of suddenly */
+} /* end of reduced motion: } closes the rule */
 
 /* ---------- Layout ---------- */
-.container { /* page width */
+.container { /* page width. used in AboutPage.jsx, AdminPage.jsx, Loading.jsx, LoginPage.jsx and 7 more files */
   width: 100%; /* full width on phones */
   max-width: 1200px; /* limited on wide screens */
   margin: 0 auto; /* centred */
   padding: var(--space-4); /* space around the content */
-} /* end of container */
-.container--narrow { max-width: 640px; } /* forms and short pages */
-.page-intro { margin-bottom: var(--space-4); } /* heading block */
-.page-intro p { color: var(--color-muted); max-width: 70ch; } /* readable line length */
+} /* end of container: } closes the rule */
+.container--narrow { max-width: 640px; } /* forms and short pages. used in LoginPage.jsx, NotFoundPage.jsx, RegisterPage.jsx, ReportPage.jsx */
+.page-intro { margin-bottom: var(--space-4); } /* heading block. used in MapPage.jsx, ReportPage.jsx, StatsPage.jsx. margin = space outside the edge; "auto" shares the free space */
+.page-intro p { color: var(--color-muted); max-width: 70ch; } /* readable line length. "a b" (with a space) = b somewhere inside a. 1ch = as wide as the digit 0 */
 
-.card { /* white box */
+.card { /* white box. used in AboutPage.jsx, AdminDashboard.jsx, AdminPage.jsx, AlertsAdmin.jsx and 10 more files */
   background: var(--color-surface); /* card colour */
   border: 1px solid var(--color-border); /* thin border */
   border-radius: var(--radius); /* rounded */
   box-shadow: var(--shadow); /* soft shadow */
   padding: var(--space-4); /* inner space */
   margin-bottom: var(--space-4); /* space below */
-} /* end of card */
+} /* end of card: } closes the rule */
 
-.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); } /* simple grid: one column on phones that may shrink (long words cannot widen the page) */
-.grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* 2 columns on phones */
+.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); } /* simple grid: one column on phones that may shrink (long words cannot widen the page). used in AdminDashboard.jsx, AdminPage.jsx, AlertsAdmin.jsx, PayPointsAdmin.jsx and 4 more files. display: grid = the children stand in rows and columns */
+.grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* 2 columns on phones. used in AdminDashboard.jsx, StatsPage.jsx. grid-template-columns = the widths of the columns; 1fr = one part of the free space. minmax(0, 1fr) = may become as narrow as needed */
 @media (min-width: 760px) { /* tablets and wider */
-  .grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* 2 equal columns */
+  .grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* 2 equal columns. used in AdminDashboard.jsx, AdminPage.jsx, AlertsAdmin.jsx, PayPointsAdmin.jsx and 4 more files. repeat(n, x) = x, n times */
   .grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } /* 4 equal columns */
-} /* end of the media query */
+} /* end of the media query: } closes the rule */
 
 /* ---------- Header & navigation ---------- */
-.site-header { /* the top bar */
+.site-header { /* the top bar. used in Layout.jsx */
   background: var(--color-header-bg); /* petrol */
-  color: #fff; /* white text (enough contrast in both themes) */
-  position: sticky; /* stays at the top while scrolling */
+  color: #fff; /* white text (enough contrast in both themes). #rrggbb = a colour made of red, green and blue, written with the digits 0-9 and a-f */
+  position: sticky; /* stays at the top while scrolling. position: sticky = scrolls along and then stays at the edge */
   top: 0; /* stick to the top edge */
   z-index: 1000; /* above Leaflet panes */
-} /* end of site-header */
-.header__inner { /* centred header content */
+} /* end of site-header: } closes the rule */
+.header__inner { /* centred header content. used in Layout.jsx */
   max-width: 1200px; /* same width as the page */
-  margin: 0 auto; /* centred */
+  margin: 0 auto; /* centred. margin = space outside the edge; "auto" shares the free space */
   padding: var(--space-2) var(--space-4); /* inner space */
-  padding: calc(var(--space-2) + env(safe-area-inset-top)) max(var(--space-4), env(safe-area-inset-right)) var(--space-2) max(var(--space-4), env(safe-area-inset-left)); /* 2.4: the same, but clear of the notch */
-  display: flex; /* items in a row ... */
-  flex-wrap: wrap; /* ... that may wrap on phones */
-  align-items: center; /* vertically centred */
-  gap: var(--space-2) var(--space-4); /* space between items */
-} /* end of header__inner */
-.brand { /* logo + name */
-  color: #fff; /* white */
-  font-weight: 700; /* bold */
-  font-size: 1.2rem; /* a bit bigger */
-  text-decoration: none; /* no underline */
+  padding: calc(var(--space-2) + env(safe-area-inset-top)) max(var(--space-4), env(safe-area-inset-right)) var(--space-2) max(var(--space-4), env(safe-area-inset-left)); /* 2.4: the same, but clear of the notch. calc() = the browser calculates it. env(safe-area-inset-...) = the space that the rounded edge or the bar of a phone needs */
+  display: flex; /* items in a row ... display: flex = the children stand next to each other */
+  flex-wrap: wrap; /* ... that may wrap on phones. flex-wrap: wrap = go to a new line if there is no space */
+  align-items: center; /* vertically centred. align-items = where the children stand from top to bottom */
+  gap: var(--space-2) var(--space-4); /* space between items. gap = the free space between the children */
+} /* end of header__inner: } closes the rule */
+.brand { /* logo + name. used in Layout.jsx */
+  color: #fff; /* white. color = the colour of the text */
+  font-weight: 700; /* bold. font-weight: 400 = normal, 700 = bold */
+  font-size: 1.2rem; /* a bit bigger. font-size: 1rem = the normal size of the page. 1rem = the normal letter size of the page; it grows with "Large" text */
+  text-decoration: none; /* no underline. text-decoration = the line under a link */
   display: inline-flex; /* mark and name in a row */
   align-items: center; /* vertically centred */
-  gap: var(--space-2); /* space between them */
-  margin-right: auto; /* push the rest to the right */
-} /* end of brand */
+  gap: var(--space-2); /* space between them. var(--x) = the value of the variable --x, defined at the top of base.css */
+  margin-right: auto; /* push the rest to the right. margin = space outside the edge; "auto" shares the free space */
+} /* end of brand: } closes the rule */
 .brand:hover { color: #fff; } /* stays white */
-.brand__mark { /* the "P" square */
+.brand__mark { /* the "P" square. used in Layout.jsx */
   display: inline-grid; /* centre the letter */
-  place-items: center; /* centred */
+  place-items: center; /* centred. place-items: center = in the middle, both ways */
   width: 2rem; /* square ... */
-  height: 2rem; /* ... shape */
-  background: #fff; /* white square */
+  height: 2rem; /* ... shape. height = how high */
+  background: #fff; /* white square. background = the colour behind it */
   color: #0b5c6b; /* petrol letter (fixed: the square is always white) */
-  border-radius: 7px; /* rounded */
+  border-radius: 7px; /* rounded. border-radius = how round the corners are; 50% makes a circle */
   font-weight: 800; /* extra bold */
-} /* end of brand__mark */
+} /* end of brand__mark: } closes the rule */
 
-.nav { order: 3; } /* 2.4: phones: takes no space (the list is a box above the bottom bar) */
+.nav { order: 3; } /* 2.4: phones: takes no space (the list is a box above the bottom bar). used in Layout.jsx. order = the place among the neighbours */
 
-.nav__list { /* the links */
-  list-style: none; /* no bullets */
+.nav__list { /* the links. used in Layout.jsx */
+  list-style: none; /* no bullets. list-style: none = no dots in front of the list */
   margin: 0; /* no extra space */
-  padding: 0; /* no indent */
-  display: none; /* hidden on phones until the menu opens */
-  flex-direction: column; /* one link per line */
-} /* end of nav__list */
-.nav__list.is-open { display: flex; } /* the menu is open */
-.nav__list a, .nav__list .link-button { /* each link */
-  display: block; /* full row */
+  padding: 0; /* no indent. padding = space inside the edge */
+  display: none; /* hidden on phones until the menu opens. display: none = not there at all */
+  flex-direction: column; /* one link per line. flex-direction: column = below each other */
+} /* end of nav__list: } closes the rule */
+.nav__list.is-open { display: flex; } /* the menu is open. .a.b (without a space) = an element with both classes */
+.nav__list a, .nav__list .link-button { /* each link. used in Layout.jsx */
+  display: block; /* full row. block = takes the whole width */
   color: #fff; /* white */
   text-decoration: none; /* no underline */
   padding: var(--space-3) var(--space-2); /* big touch area */
   border-radius: 6px; /* rounded hover background */
-  min-height: 44px; /* touch target */
-  width: 100%; /* full width */
-  text-align: left; /* buttons align like links */
-} /* end of the links */
-.nav__list a:hover, .nav__list .link-button:hover { background: rgb(255 255 255 / 0.12); color: #fff; } /* light highlight */
-.nav__list a[aria-current="page"] { background: rgb(255 255 255 / 0.18); font-weight: 700; text-decoration: underline; } /* the current page (not only colour) */
+  min-height: 44px; /* touch target. min-height = never lower than this */
+  width: 100%; /* full width. width = how wide. % = part of the surrounding element */
+  text-align: left; /* buttons align like links. text-align = left, right or in the middle */
+} /* end of the links: } closes the rule */
+.nav__list a:hover, .nav__list .link-button:hover { background: rgb(255 255 255 / 0.12); color: #fff; } /* light highlight. :hover = while the mouse is on it. the dot means: all elements whose className contains this name */
+.nav__list a[aria-current="page"] { background: rgb(255 255 255 / 0.18); font-weight: 700; text-decoration: underline; } /* the current page (not only colour). [name="x"] = only elements with this attribute */
 
-.header__tools { display: flex; align-items: center; gap: var(--space-3); order: 2; } /* 2.1: display settings + language */
-.lang-switch { display: flex; align-items: center; gap: var(--space-2); } /* label + select */
+.header__tools { display: flex; align-items: center; gap: var(--space-3); order: 2; } /* 2.1: display settings + language. used in Layout.jsx */
+.lang-switch { display: flex; align-items: center; gap: var(--space-2); } /* label + select. used in Layout.jsx */
 .lang-switch label { font-size: 0.875rem; margin: 0; } /* small label */
-.lang-switch__select { /* the language select */
-  font: inherit; /* page font */
+.lang-switch__select { /* the language select. used in Layout.jsx */
+  font: inherit; /* page font. font = weight, size / line height and letters in one line */
   width: auto; /* only as wide as needed */
   padding: var(--space-1) var(--space-2); /* small */
-  border-radius: 6px; /* rounded */
-  border: 1px solid #fff; /* white border */
+  border-radius: 6px; /* rounded. px = pixels */
+  border: 1px solid #fff; /* white border. border: thickness, kind of line, colour */
   min-height: 36px; /* touch target */
-} /* end of the select */
+} /* end of the select: } closes the rule */
 
 @media (min-width: 900px) { /* wide screens */
   .nav { order: 2; width: auto; } /* menu in the same row */
   .nav__list { display: flex; flex-direction: row; margin: 0; gap: var(--space-1); } /* links side by side */
   .nav__list a, .nav__list .link-button { padding: var(--space-2) var(--space-3); min-height: 0; } /* smaller links */
   .header__tools { order: 3; } /* tools at the end */
-} /* end of the media query */
+} /* end of the media query: } closes the rule */
 
-.site-footer { /* the bottom bar */
+.site-footer { /* the bottom bar. used in Layout.jsx */
   text-align: center; /* centred */
   font-size: 0.875rem; /* small */
   color: var(--color-muted); /* grey */
   padding: var(--space-5) var(--space-4); /* space around */
-} /* end of site-footer */
+} /* end of site-footer: } closes the rule */
 
 /* ---------- Forms ---------- */
-label, .field-label { display: block; font-weight: 600; margin-bottom: var(--space-1); } /* labels above fields */
-.field { margin-bottom: var(--space-4); } /* space between fields */
-.hint { display: block; font-size: 0.875rem; color: var(--color-muted); margin-top: var(--space-1); font-weight: 400; } /* small help text */
-input[type="text"], input[type="email"], input[type="password"], input[type="number"], /* text-like inputs ... */
+label, .field-label { display: block; font-weight: 600; margin-bottom: var(--space-1); } /* labels above fields. used in MapPage.jsx. a name without a dot = all elements with this tag. margin = space outside the edge; "auto" shares the free space */
+.field { margin-bottom: var(--space-4); } /* space between fields. used in AdminPage.jsx, AlertsAdmin.jsx, LoginPage.jsx, PayPointsAdmin.jsx and 4 more files */
+.hint { display: block; font-size: 0.875rem; color: var(--color-muted); margin-top: var(--space-1); font-weight: 400; } /* small help text. used in AdminPage.jsx, ArrivalForecast.jsx, DisplaySettings.jsx, LoginPage.jsx and 13 more files. margin = space outside the edge; "auto" shares the free space */
+input[type="text"], input[type="email"], input[type="password"], input[type="number"], /* text-like inputs ... the comma means: the same rule also for the next selector */
 input[type="month"], input[type="datetime-local"], input[type="search"], select, textarea { /* ... and the others (2.1: datetime-local; 2.2: search; 2.3: no file input) */
   width: 100%; /* full width */
   font: inherit; /* page font */
@@ -318,125 +318,125 @@ input[type="month"], input[type="datetime-local"], input[type="search"], select,
   border-radius: 6px; /* rounded */
   padding: var(--space-2) var(--space-3); /* inner space */
   min-height: 44px; /* touch target */
-} /* end of inputs */
-input:disabled, select:disabled, textarea:disabled { opacity: 0.65; cursor: not-allowed; } /* 2.1: disabled fields look disabled */
-textarea { min-height: 120px; resize: vertical; } /* taller, only vertical resizing */
-fieldset { border: 0; padding: 0; margin: 0 0 var(--space-4); min-width: 0; } /* no default box */
+} /* end of inputs: } closes the rule */
+input:disabled, select:disabled, textarea:disabled { opacity: 0.65; cursor: not-allowed; } /* 2.1: disabled fields look disabled. :disabled = while it is switched off. opacity: 1 = fully visible, 0 = invisible. cursor: pointer = the mouse becomes a hand */
+textarea { min-height: 120px; resize: vertical; } /* taller, only vertical resizing. resize = in which direction the user may pull it bigger */
+fieldset { border: 0; padding: 0; margin: 0 0 var(--space-4); min-width: 0; } /* no default box. margin = space outside the edge; "auto" shares the free space. min-width = never narrower than this */
 legend { font-weight: 600; margin-bottom: var(--space-2); padding: 0; } /* like a label */
-.check { display: flex; align-items: center; gap: var(--space-2); font-weight: 400; min-height: 36px; } /* checkbox + text */
-.check input { width: 1.15rem; height: 1.15rem; accent-color: var(--color-brand); } /* bigger, brand-coloured checkbox */
+.check { display: flex; align-items: center; gap: var(--space-2); font-weight: 400; min-height: 36px; } /* checkbox + text. used in AdminPage.jsx, DisplaySettings.jsx, MapPage.jsx. display: flex = the children stand next to each other. align-items = where the children stand from top to bottom */
+.check input { width: 1.15rem; height: 1.15rem; accent-color: var(--color-brand); } /* bigger, brand-coloured checkbox. "a b" (with a space) = b somewhere inside a. accent-color = the colour the browser uses for ticked boxes and bars */
 
-[aria-invalid="true"] { border-color: var(--full) !important; border-width: 2px !important; } /* invalid field: thick red border */
-.field-error { color: var(--full-text); font-size: 0.9rem; margin-top: var(--space-1); font-weight: 600; } /* message under a field */
-.field-error::before { content: '⚠ '; } /* warning sign (not only colour) */
-.form-error { /* error summary box */
+[aria-invalid="true"] { border-color: var(--full) !important; border-width: 2px !important; } /* invalid field: thick red border. border-color = only the colour of the edge. border-width = only the thickness of the edge. !important = stronger than all other rules */
+.field-error { color: var(--full-text); font-size: 0.9rem; margin-top: var(--space-1); font-weight: 600; } /* message under a field. used in FormErrors.jsx, ParkingDialog.jsx. color = the colour of the text. font-size: 1rem = the normal size of the page */
+.field-error::before { content: '⚠ '; } /* warning sign (not only colour). ::before / ::after = an extra element that only exists in the CSS. content = text that only exists in the CSS */
+.form-error { /* error summary box. used in AdminDashboard.jsx, AdminPage.jsx, FormErrors.jsx, ProblemMapAdmin.jsx, ZonePage.jsx */
   background: var(--full-bg); /* light red */
   color: var(--full-text); /* dark red text */
-  border-left: 4px solid var(--full); /* red bar */
+  border-left: 4px solid var(--full); /* red bar. border: thickness, kind of line, colour */
   padding: var(--space-3); /* inner space */
   border-radius: 6px; /* rounded */
   margin-bottom: var(--space-4); /* space below */
-} /* end of form-error */
-.form-success { /* success box */
+} /* end of form-error: } closes the rule */
+.form-success { /* success box. used in ReportPage.jsx */
   background: var(--free-bg); /* light green */
   color: var(--free-text); /* dark green text */
   border-left: 4px solid var(--free); /* green bar */
   padding: var(--space-3); /* inner space */
-  border-radius: 6px; /* rounded */
+  border-radius: 6px; /* rounded. border-radius = how round the corners are; 50% makes a circle */
   margin-bottom: var(--space-4); /* space below */
-} /* end of form-success */
+} /* end of form-success: } closes the rule */
 
 /* ---------- Buttons ---------- */
-.btn { /* the main button */
+.btn { /* the main button. used in AboutPage.jsx, AdminPage.jsx, AlertsAdmin.jsx, GuideContext.jsx and 15 more files */
   display: inline-flex; /* icon + text */
   align-items: center; /* centred vertically */
-  justify-content: center; /* centred horizontally */
-  gap: var(--space-1); /* space between icon and text */
+  justify-content: center; /* centred horizontally. justify-content = how the children share the line from left to right */
+  gap: var(--space-1); /* space between icon and text. gap = the free space between the children. var(--x) = the value of the variable --x, defined at the top of base.css */
   font: inherit; /* page font */
-  font-weight: 600; /* semi-bold */
+  font-weight: 600; /* semi-bold. font-weight: 400 = normal, 700 = bold */
   min-height: 44px; /* comfortable touch target */
-  padding: var(--space-2) var(--space-4); /* inner space */
+  padding: var(--space-2) var(--space-4); /* inner space. padding = space inside the edge */
   border-radius: var(--radius); /* rounded */
   border: 2px solid var(--color-btn-bg); /* same colour as the fill */
-  background: var(--color-btn-bg); /* petrol */
+  background: var(--color-btn-bg); /* petrol. background = the colour behind it */
   color: var(--color-on-brand); /* white (dark in dark mode) */
   cursor: pointer; /* hand cursor */
-  text-decoration: none; /* links styled as buttons have no underline */
-} /* end of btn */
+  text-decoration: none; /* links styled as buttons have no underline. text-decoration = the line under a link */
+} /* end of btn: } closes the rule */
 .btn:hover { background: var(--color-brand-dark); border-color: var(--color-brand-dark); color: var(--color-on-brand); } /* darker on hover */
 .btn:disabled { opacity: 0.6; cursor: not-allowed; } /* looks disabled */
 .btn--primary { /* same as .btn; the name makes the intent clear in JSX */ }
-.btn--secondary { background: var(--color-input-bg); color: var(--color-brand); } /* light button with petrol text */
+.btn--secondary { background: var(--color-input-bg); color: var(--color-brand); } /* light button with petrol text. used in AboutPage.jsx, AdminPage.jsx, GuideContext.jsx, MapPage.jsx and 5 more files */
 .btn--secondary:hover { background: var(--color-brand-soft); color: var(--color-brand-dark); } /* soft fill on hover */
-.btn--ghost { background: transparent; color: var(--color-brand); border-color: var(--color-border); } /* outline only */
+.btn--ghost { background: transparent; color: var(--color-brand); border-color: var(--color-border); } /* outline only. used in AdminPage.jsx, GuideContext.jsx, MapPage.jsx, QuickReport.jsx */
 .btn--ghost:hover { background: var(--color-brand-soft); color: var(--color-brand-dark); border-color: var(--color-brand); } /* soft fill on hover */
-.btn--danger { background: var(--color-input-bg); color: var(--full-text); border-color: var(--full); } /* red outline */
+.btn--danger { background: var(--color-input-bg); color: var(--full-text); border-color: var(--full); } /* red outline. used in AdminPage.jsx, AlertsAdmin.jsx, PayPointsAdmin.jsx, RampScheduleAdmin.jsx */
 .btn--danger:hover { background: var(--full-bg); color: var(--full-text); border-color: var(--full); } /* light red fill on hover */
-.btn--small { min-height: 36px; padding: var(--space-1) var(--space-3); font-size: 0.9rem; } /* compact button */
-.btn--block { width: 100%; } /* full width */
+.btn--small { min-height: 36px; padding: var(--space-1) var(--space-3); font-size: 0.9rem; } /* compact button. used in AdminPage.jsx, AlertsAdmin.jsx, MapPage.jsx, ParkingBanner.jsx and 5 more files. min-height = never lower than this. 1rem = the normal letter size of the page; it grows with "Large" text */
+.btn--block { width: 100%; } /* full width. used in LoginPage.jsx, RegisterPage.jsx, ReportPage.jsx. width = how wide */
 
-.link-button { /* a button that looks like a link */
+.link-button { /* a button that looks like a link. used in Layout.jsx, MapPage.jsx */
   background: none; /* no fill */
-  border: 0; /* no border */
+  border: 0; /* no border. border: thickness, kind of line, colour */
   padding: 0; /* no padding */
-  font: inherit; /* page font */
+  font: inherit; /* page font. font = weight, size / line height and letters in one line */
   color: var(--color-brand); /* link colour */
   text-decoration: underline; /* underlined like a link */
-  text-underline-offset: 2px; /* a little gap */
+  text-underline-offset: 2px; /* a little gap. text-underline-offset = the distance between a word and its line */
   cursor: pointer; /* hand cursor */
-  text-align: left; /* like text */
-} /* end of link-button */
-.icon-button { /* round button with a symbol */
+  text-align: left; /* like text. text-align = left, right or in the middle */
+} /* end of link-button: } closes the rule */
+.icon-button { /* round button with a symbol. used in AlertBanner.jsx, FavoriteButton.jsx, MapPage.jsx. the dot means: all elements whose className contains this name */
   background: var(--color-input-bg); /* 2.1: themed */
   border: 1px solid var(--color-border); /* thin border */
-  border-radius: 50%; /* circle */
+  border-radius: 50%; /* circle. % = part of the surrounding element */
   width: 44px; /* touch target ... */
-  height: 44px; /* ... size */
-  flex-shrink: 0; /* never squeezed in a row */
+  height: 44px; /* ... size. height = how high */
+  flex-shrink: 0; /* never squeezed in a row. flex-shrink: 0 = never becomes narrower */
   font-size: 1.5rem; /* big symbol */
-  line-height: 1; /* centred symbol */
+  line-height: 1; /* centred symbol. line-height = the distance between two lines of text */
   cursor: pointer; /* hand cursor */
   color: var(--color-text); /* symbol colour */
-} /* end of icon-button */
-.button-row { display: flex; flex-wrap: wrap; gap: var(--space-2); } /* buttons side by side */
+} /* end of icon-button: } closes the rule */
+.button-row { display: flex; flex-wrap: wrap; gap: var(--space-2); } /* buttons side by side. used in AdminPage.jsx, GuideContext.jsx, ParkingDialog.jsx, ProblemMapAdmin.jsx and 2 more files. flex-wrap: wrap = go to a new line if there is no space */
 
 /* ======================================================================
    2.4 additions: phones (the same limit, 899 px, as in useMediaQuery.js)
    ====================================================================== */
 
 /* ---------- 2.4: Offline message ---------- */
-.offline-banner { /* strip under the header */
+.offline-banner { /* strip under the header. used in OfflineBanner.jsx */
   margin: 0; /* no space around it */
   padding: var(--space-2) var(--space-4); /* inner space */
   text-align: center; /* centred */
   font-weight: 700; /* bold */
   background: var(--toast-bg); /* dark strip (light in dark mode) */
   color: var(--toast-text); /* contrasting text */
-} /* end of offline-banner */
+} /* end of offline-banner: } closes the rule */
 
 /* ---------- 2.4: Bottom navigation bar ---------- */
-.bottom-nav { display: none; } /* wide screens: the header has all links */
-@media (max-width: 899px) { /* phones and small tablets */
-  :root { --bottom-nav-height: calc(3.75rem + env(safe-area-inset-bottom)); } /* bar + the phone's home bar */
-  html { scroll-padding-bottom: calc(var(--bottom-nav-height) + var(--space-2)); } /* the bar never covers the focused element */
-  body { padding-bottom: var(--bottom-nav-height); } /* the footer ends above the bar */
+.bottom-nav { display: none; } /* wide screens: the header has all links. used in BottomNav.jsx. display: none = not there at all */
+@media (max-width: 899px) { /* phones and small tablets. @media = only if the condition in the brackets is true */
+  :root { --bottom-nav-height: calc(3.75rem + env(safe-area-inset-bottom)); } /* bar + the phone's home bar. :root = the <html> element. --name = a variable of our own; other rules read it with var(--name). calc() = the browser calculates it */
+  html { scroll-padding-bottom: calc(var(--bottom-nav-height) + var(--space-2)); } /* the bar never covers the focused element. scroll-padding = keep this much space at the edge when jumping to a part of the page */
+  body { padding-bottom: var(--bottom-nav-height); } /* the footer ends above the bar. padding = space inside the edge */
   .bottom-nav { /* the bar */
-    display: block; /* visible */
-    position: fixed; /* always on the screen */
-    left: 0; /* full ... */
-    right: 0; /* ... width */
-    bottom: 0; /* at the bottom */
+    display: block; /* visible. block = takes the whole width */
+    position: fixed; /* always on the screen. position: fixed = always at the same place of the screen */
+    left: 0; /* full ... top / right / bottom / left = the distance from that edge */
+    right: 0; /* ... width. top / right / bottom / left = the distance from that edge */
+    bottom: 0; /* at the bottom. top / right / bottom / left = the distance from that edge */
     height: var(--bottom-nav-height); /* bar + home bar */
-    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); /* clear of the notch and the home bar */
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); /* clear of the notch and the home bar. env(safe-area-inset-...) = the space that the rounded edge or the bar of a phone needs */
     background: var(--color-surface); /* card colour */
-    border-top: 1px solid var(--color-border); /* thin line above */
-    z-index: 1050; /* above the page, below the bottom sheet */
-  } /* end of the bar */
-  .bottom-nav__list { list-style: none; margin: 0; padding: 0; height: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); } /* five equal columns */
-  .bottom-nav__item { /* a link or the Menu button */
-    display: flex; /* icon and text ... */
-    flex-direction: column; /* ... below each other */
-    align-items: center; /* centred */
+    border-top: 1px solid var(--color-border); /* thin line above. border: thickness, kind of line, colour. px = pixels */
+    z-index: 1050; /* above the page, below the bottom sheet. z-index = who lies on top; the bigger number wins */
+  } /* end of the bar: } closes the rule */
+  .bottom-nav__list { list-style: none; margin: 0; padding: 0; height: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); } /* five equal columns. used in BottomNav.jsx. list-style: none = no dots in front of the list. margin = space outside the edge; "auto" shares the free space */
+  .bottom-nav__item { /* a link or the Menu button. used in BottomNav.jsx */
+    display: flex; /* icon and text ... display: flex = the children stand next to each other */
+    flex-direction: column; /* ... below each other. flex-direction: column = below each other */
+    align-items: center; /* centred. align-items = where the children stand from top to bottom */
     justify-content: center; /* centred */
     gap: 2px; /* small gap */
     width: 100%; /* the whole column */
@@ -445,32 +445,32 @@ legend { font-weight: 600; margin-bottom: var(--space-2); padding: 0; } /* like 
     border: 0; /* no button border */
     background: none; /* no button fill */
     font: inherit; /* page font */
-    color: var(--color-text); /* text colour */
+    color: var(--color-text); /* text colour. color = the colour of the text */
     text-decoration: none; /* no underline */
-    cursor: pointer; /* hand cursor */
-  } /* end of an item */
-  .bottom-nav__item:hover { color: var(--color-brand); } /* brand colour on hover */
-  .bottom-nav__item:focus-visible { outline-offset: -4px; box-shadow: none; } /* the focus ring stays inside the bar */
-  .bottom-nav__item[aria-current="page"], .bottom-nav__item[aria-expanded="true"] { color: var(--color-brand); font-weight: 700; box-shadow: inset 0 4px 0 var(--color-brand); } /* current page / open menu: a bar on top and bold text (not only colour) */
-  .bottom-nav__icon { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } /* line icons */
-  .bottom-nav__text { font-size: 0.7rem; line-height: 1.2; max-width: 100%; white-space: nowrap; } /* short text on one line */
+    cursor: pointer; /* hand cursor. cursor: pointer = the mouse becomes a hand */
+  } /* end of an item: } closes the rule */
+  .bottom-nav__item:hover { color: var(--color-brand); } /* brand colour on hover. :hover = while the mouse is on it */
+  .bottom-nav__item:focus-visible { outline-offset: -4px; box-shadow: none; } /* the focus ring stays inside the bar. :focus-visible = while the keyboard is on it. outline-offset = the distance of that line. box-shadow: to the right, down, blur, size, colour */
+  .bottom-nav__item[aria-current="page"], .bottom-nav__item[aria-expanded="true"] { color: var(--color-brand); font-weight: 700; box-shadow: inset 0 4px 0 var(--color-brand); } /* current page / open menu: a bar on top and bold text (not only colour). [name="x"] = only elements with this attribute. font-weight: 400 = normal, 700 = bold */
+  .bottom-nav__icon { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } /* line icons. used in BottomNav.jsx. fill = the colour inside a drawing. stroke = the colour of a line in a drawing */
+  .bottom-nav__text { font-size: 0.7rem; line-height: 1.2; max-width: 100%; white-space: nowrap; } /* short text on one line. used in BottomNav.jsx. font-size: 1rem = the normal size of the page. max-width = never wider than this */
 
   /* the header fits on one line, which leaves more room for the map */
-  .header__inner { column-gap: var(--space-3); } /* smaller gaps */
-  .lang-switch label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); } /* "Language" only for screen readers */
-  .lang-switch__select { min-height: 44px; } /* full touch target */
+  .header__inner { column-gap: var(--space-3); } /* smaller gaps. used in Layout.jsx. column-gap = the space between two columns */
+  .lang-switch label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); } /* "Language" only for screen readers. used in Layout.jsx. "a b" (with a space) = b somewhere inside a. position: absolute = placed freely inside its anchor */
+  .lang-switch__select { min-height: 44px; } /* full touch target. used in Layout.jsx */
 
   /* the full menu opens as a box above the bar */
-  .nav__list { /* the links */
+  .nav__list { /* the links. used in Layout.jsx */
     position: fixed; /* on top of the page */
     left: 0; /* full ... */
     right: 0; /* ... width */
-    bottom: var(--bottom-nav-height); /* right above the bar */
-    max-height: calc(100vh - var(--bottom-nav-height) - var(--header-height, 4rem)); /* never higher than the free space */
-    overflow-y: auto; /* scroll inside if needed */
-    padding: var(--space-3) max(var(--space-4), env(safe-area-inset-right)) var(--space-3) max(var(--space-4), env(safe-area-inset-left)); /* inner space */
-    background: var(--color-header-bg); /* petrol like the header */
-    border-radius: 16px 16px 0 0; /* rounded top corners */
-    box-shadow: 0 -6px 24px rgb(0 0 0 / 0.3); /* shadow above */
-  } /* end of the menu box */
-} /* end of the phone styles */
+    bottom: var(--bottom-nav-height); /* right above the bar. var(--x) = the value of the variable --x, defined at the top of base.css */
+    max-height: calc(100vh - var(--bottom-nav-height) - var(--header-height, 4rem)); /* never higher than the free space. max-height = never higher than this. 100vh = the height of the screen, 100vw = its width (dvh: without the address bar of a phone) */
+    overflow-y: auto; /* scroll inside if needed. overflow-y: auto = a scroll bar from top to bottom if needed */
+    padding: var(--space-3) max(var(--space-4), env(safe-area-inset-right)) var(--space-3) max(var(--space-4), env(safe-area-inset-left)); /* inner space. padding = space inside the edge */
+    background: var(--color-header-bg); /* petrol like the header. background = the colour behind it */
+    border-radius: 16px 16px 0 0; /* rounded top corners. border-radius = how round the corners are; 50% makes a circle */
+    box-shadow: 0 -6px 24px rgb(0 0 0 / 0.3); /* shadow above. rgb(0 0 0 / 0.5) = black, half see-through */
+  } /* end of the menu box: } closes the rule */
+} /* end of the phone styles: } closes the rule */
