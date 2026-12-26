@@ -10,7 +10,7 @@ const en = { // the English dictionary
     name: 'ImalMjesta', // the app's name
     skipToContent: 'Skip to main content', // link for keyboard users that jumps over the menu
     loading: 'Loading…', // shown while data loads
-    footer: 'ImalMjesta v2.5 · student project · map data © OpenStreetMap contributors', // footer line
+    footer: 'ImalMjesta v2.6 · student project · map data © OpenStreetMap contributors', // footer line
   }, // end of app
   nav: { // navigation menu
     label: 'Main navigation', // name of the menu for screen readers
@@ -411,10 +411,10 @@ const en = { // the English dictionary
     noAccount1: 'Live map with instant updates, directions, "Best spot now" and the typical occupancy for every hour.', // 2.1: list item
     noAccount2: 'Favourites and a parking timer with a reminder - saved only in your browser.', // 2.1: list item
     noAccount3: 'Dark mode and larger text in the "Display" menu.', // 2.1: list item
-    newTitle: 'New in version 2.5', // 2.5: heading
-    new1: '20 more parking places: Pejton, Lužani, around the tram and bus terminal, and Sokolović-kolonija. ImalMjesta now shows 39 zones.', // 2.5: list item
-    new2: 'If nobody has told us yet whether a place is free or paid, it says so. You can also filter by it.', // 2.5: list item
-    new3: 'Places only for customers or residents are marked, and "Best spot now" never suggests them.', // 2.5: list item
+    newTitle: 'New in version 2.6', // 2.6: heading
+    new1: 'Safer accounts: after 10 wrong passwords, an account cannot be guessed any further for 15 minutes.', // 2.6: list item
+    new2: 'Fairer reports: sending the same report many times at once now counts only once.', // 2.6: list item
+    new3: 'The parking places are the same as in version 2.5: 39 zones.', // 2.6: list item
     sourceTitle: 'Where the zones come from', // 2.4: heading
     sourceText: 'The zones around IUS come from the project team. The others come from OpenStreetMap (© OpenStreetMap contributors) and were read on 21 December 2026. The project team knows the places in Pejton, Lužani, around the terminal and in Sokolović-kolonija, but has not checked prices and rules everywhere. What we do not know is shown as "not known" or "not entered".', // 2.4: text
     moreTitle: 'What else it can do', // 2.4: heading for the 2.2 features
@@ -612,6 +612,7 @@ const en = { // the English dictionary
     WRONG_CREDENTIALS: 'Wrong e-mail or password.', // 401
     REPORT_COOLDOWN: 'You already reported this zone. You can report it again in 5 minutes.', // 429
     TOO_MANY_REQUESTS: 'Too many requests. Please wait a moment.', // 429
+    TOO_MANY_LOGIN_ATTEMPTS: 'Too many wrong attempts for this account. Try again in 15 minutes.', // 2.6: 429 on the login page
     TOO_MANY_LISTENERS: 'Live updates are busy right now. The map still refreshes every 30 seconds.', // 2.1: 503
     NO_RAMP: 'This zone has no ramp.', // 2.1: 400
     TOO_MANY_ENTRIES: 'This zone already has the maximum number of entries.', // 2.1: 400 (2.2: also places to pay)

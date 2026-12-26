@@ -5,7 +5,7 @@ import bcrypt from 'bcrypt'; // password hashing library
 import { query } from '../db.js'; // database helper
 import { validate } from '../utils/validate.js'; // input validation
 import { HttpError, conflict } from '../utils/httpError.js'; // error helpers
-import { setAuthCookie, clearAuthCookie } from '../middleware/auth.js'; // cookie helpers
+import { startSession, endSession } from '../middleware/auth.js'; // open and close a login
 import { publicUser } from '../utils/trust.js'; // safe user shape (no password hash)
 
 const BCRYPT_ROUNDS = 12; // cost factor: higher = slower to crack (12 takes about 0.25 s)
@@ -30,7 +30,7 @@ export async function register(req, res) { // create an account
        RETURNING id, name, email, role, trust_points, created_at`, // give back the new user
       [data.name, data.email, passwordHash], // $1, $2, $3
     ); // end of query
-    setAuthCookie(res, rows[0]); // log the new user in
+    await startSession(res, rows[0]); // log the new user in
     res.status(201).json({ user: publicUser(rows[0]) }); // 201 Created
   } catch (err) { // the insert failed
     if (err.code === '23505') throw conflict('EMAIL_TAKEN', 'This e-mail is already registered.'); // unique rule: e-mail exists
@@ -53,13 +53,13 @@ export async function login(req, res) { // log in
   const ok = await bcrypt.compare(data.password, user?.password_hash ?? DUMMY_HASH); // compare with the real or the dummy hash
   if (!user || !ok) throw new HttpError(401, 'WRONG_CREDENTIALS', 'Wrong e-mail or password.'); // same message for both cases
 
-  setAuthCookie(res, user); // set the login cookie
+  await startSession(res, user); // save the login and set the cookie
   res.json({ user: publicUser(user) }); // send the user (without the hash)
 } // end of login
 
 /** POST /api/auth/logout */
-export function logout(_req, res) { // log out
-  clearAuthCookie(res); // remove the cookie
+export async function logout(req, res) { // log out
+  await endSession(req, res); // end the login on the server and remove the cookie
   res.status(204).end(); // 204 No Content
 } // end of logout
 

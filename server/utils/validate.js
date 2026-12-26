@@ -44,6 +44,7 @@ function checkField(raw, rule) { // the heart of the validator
     case 'string': // plain text
     case 'email': { // e-mail address (text with extra rules)
       if (typeof raw !== 'string') return [null, 'invalid']; // must really be text
+      if (raw.includes('\u0000')) return [null, 'invalid']; // 2.6: a hidden "zero" character; PostgreSQL cannot store it (would be a 500)
       let value = raw.trim(); // ignore spaces at the start and end
       if (rule.type === 'email') { // extra e-mail rules
         value = value.toLowerCase(); // e-mails are stored in lower case

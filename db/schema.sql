@@ -1,7 +1,7 @@
 -- =====================================================================
--- ImalMjesta 2.5 - database schema (PostgreSQL 13 or newer)
+-- ImalMjesta 2.6 - database schema (PostgreSQL 13 or newer)
 --
--- How to run it:  npm run db:reset   (or: psql -d imalmjesta_25 -f db/schema.sql)
+-- How to run it:  npm run db:reset   (or: psql -d imalmjesta_26 -f db/schema.sql)
 -- WARNING: this file deletes and recreates all tables (for development).
 --
 -- Design notes:
@@ -18,6 +18,7 @@
 --    'overcharging' were removed: reports are about places, not people.
 --  * New in 2.5: zone type 'unknown' (free or paid not known) and zones.access
 --    (who may park: everybody, customers only, residents only).
+--  * New in 2.6: the sessions table (open logins), so logging out works on the server.
 --  * New in 2.4: zones.area (part of Ilidža), and zones.price_per_hour may be
 --    NULL = "price not known". A wrong price is worse than no price.
 -- =====================================================================
@@ -30,6 +31,7 @@ DROP TABLE IF EXISTS leaving_notices  CASCADE; -- "I'm leaving now" notices
 DROP TABLE IF EXISTS problem_reports  CASCADE; -- problem reports (broken machines, signs, prices...)
 DROP TABLE IF EXISTS status_reports   CASCADE; -- free / crowded / full / closed reports
 DROP TABLE IF EXISTS zones            CASCADE; -- parking zones
+DROP TABLE IF EXISTS sessions         CASCADE; -- 2.6: open logins
 DROP TABLE IF EXISTS users            CASCADE; -- user accounts
 
 -- ---------------------------------------------------------------------
@@ -45,6 +47,20 @@ CREATE TABLE users ( -- one row per account
     trust_points   INTEGER      NOT NULL DEFAULT 0 CHECK (trust_points >= 0), -- reliability score, never negative
     created_at     TIMESTAMPTZ  NOT NULL DEFAULT now() -- when the account was created
 ); -- end of users
+
+-- ---------------------------------------------------------------------
+-- 2.6 sessions: one row per open login (one per browser). The login cookie
+-- only works while its row exists, so logging out really ends it.
+-- ---------------------------------------------------------------------
+CREATE TABLE sessions ( -- one row per login
+    id          UUID        PRIMARY KEY, -- random id, also stored inside the signed login cookie
+    user_id     INTEGER     NOT NULL REFERENCES users (id) ON DELETE CASCADE, -- who is logged in; deleted together with the user
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(), -- when they logged in
+    expires_at  TIMESTAMPTZ NOT NULL, -- when the login ends by itself (the same time as in the cookie)
+    CONSTRAINT sessions_expiry_after_creation CHECK (expires_at > created_at) -- expiry must be after creation
+); -- end of sessions
+
+CREATE INDEX idx_sessions_user ON sessions (user_id); -- all logins of one user
 
 -- ---------------------------------------------------------------------
 -- zones: one parking area (a lot or a group of spots)

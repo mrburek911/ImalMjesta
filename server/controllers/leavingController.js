@@ -2,7 +2,7 @@
  * leavingController.js - "leaving now" notices: a driver about to free a
  * spot tells others. Notices live 5 minutes.
  */
-import { query } from '../db.js'; // database helper
+import { query, withUserLock } from '../db.js'; // database helpers
 import { validate } from '../utils/validate.js'; // input validation
 import { findZoneOr404 } from './zonesController.js'; // load a zone or 404
 import { broadcast } from '../utils/liveEvents.js'; // 2.1: instant updates
@@ -17,16 +17,20 @@ export async function createLeavingNotice(req, res) { // send a notice
   }); // end of validate
   const zone = await findZoneOr404(data.zoneId); // 404 if the zone does not exist
 
-  await query( // a driver can only leave one place at a time: end any earlier notice
-    'UPDATE leaving_notices SET expires_at = now() WHERE user_id = $1 AND expires_at > now()', // expire the user's active notices
-    [req.user.id], // $1
-  ); // end of query
-  const { rows } = await query( // save the new notice
-    `INSERT INTO leaving_notices (zone_id, user_id, expires_at) -- columns
-     VALUES ($1, $2, now() + make_interval(mins => $3)) -- expires in 5 minutes
-     RETURNING id, zone_id, created_at, expires_at`, // give back the saved row
-    [zone.id, req.user.id, NOTICE_LIFETIME_MINUTES], // the values
-  ); // end of query
+  const { rows } = await withUserLock(req.user.id, async (client) => { // 2.6: both steps together, one request at a time
+    await client.query( // a driver can only leave one place at a time: end any earlier notice
+      `UPDATE leaving_notices -- end it instead of deleting it (the dashboard counts today's notices)
+       SET expires_at = GREATEST(clock_timestamp(), created_at + INTERVAL '1 millisecond') -- now, but always after its creation (database rule)
+       WHERE user_id = $1 AND expires_at > now()`, // the user's active notices
+      [req.user.id], // $1
+    ); // end of query
+    return client.query( // save the new notice
+      `INSERT INTO leaving_notices (zone_id, user_id, expires_at) -- columns
+       VALUES ($1, $2, now() + make_interval(mins => $3)) -- expires in 5 minutes
+       RETURNING id, zone_id, created_at, expires_at`, // give back the saved row
+      [zone.id, req.user.id, NOTICE_LIFETIME_MINUTES], // the values
+    ); // end of query
+  }); // end of withUserLock
   const n = rows[0]; // the new notice
   broadcast('zones', { zoneId: zone.id }); // 2.1: open maps show it at once
   res.status(201).json({ // 201 Created

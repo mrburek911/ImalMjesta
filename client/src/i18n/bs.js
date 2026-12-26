@@ -10,7 +10,7 @@ const bs = { // the Bosnian dictionary
     name: 'ImalMjesta', // the app's name
     skipToContent: 'Preskoči na glavni sadržaj', // link for keyboard users that jumps over the menu
     loading: 'Učitavanje…', // shown while data loads
-    footer: 'ImalMjesta v2.5 · studentski projekat · podaci karte © OpenStreetMap saradnici', // footer line
+    footer: 'ImalMjesta v2.6 · studentski projekat · podaci karte © OpenStreetMap saradnici', // footer line
   }, // end of app
   nav: { // navigation menu
     label: 'Glavna navigacija', // name of the menu for screen readers
@@ -411,10 +411,10 @@ const bs = { // the Bosnian dictionary
     noAccount1: 'Karta uživo s trenutnim ažuriranjima, upute za vožnju, "Najbolje mjesto sada" i uobičajena zauzetost za svaki sat.', // 2.1: list item
     noAccount2: 'Favoriti i parking tajmer s podsjetnikom - čuvaju se samo u vašem pregledniku.', // 2.1: list item
     noAccount3: 'Tamni način i veći tekst u meniju "Prikaz".', // 2.1: list item
-    newTitle: 'Novo u verziji 2.5', // 2.5: heading
-    new1: 'Još 20 parkinga: Pejton, Lužani, oko tramvajskog i autobuskog terminala i Sokolović-kolonija. ImalMjesta sada prikazuje 39 zona.', // 2.5: list item
-    new2: 'Ako nam još niko nije rekao da li se parking plaća, to jasno piše. Po tome se može i filtrirati.', // 2.5: list item
-    new3: 'Parkinzi samo za goste, kupce ili stanare su označeni, a "Najbolje mjesto sada" ih nikad ne predlaže.', // 2.5: list item
+    newTitle: 'Novo u verziji 2.6', // 2.6: heading
+    new1: 'Sigurniji računi: nakon 10 pogrešnih lozinki, pogađanje za taj račun je blokirano 15 minuta.', // 2.6: list item
+    new2: 'Pravednije prijave: ista prijava poslana mnogo puta odjednom sada se računa samo jednom.', // 2.6: list item
+    new3: 'Parkinzi su isti kao u verziji 2.5: 39 zona.', // 2.6: list item
     sourceTitle: 'Odakle dolaze zone', // 2.4: heading
     sourceText: 'Zone oko IUS-a unio je projektni tim. Ostale dolaze s OpenStreetMapa (© OpenStreetMap saradnici), a podaci su preuzeti 21. decembra 2026. Projektni tim poznaje mjesta na Pejtonu, Lužanima, oko terminala i u Sokolović-koloniji, ali nije svugdje provjerio cijene i pravila. Ono što ne znamo prikazano je kao "nije poznato" ili "nije uneseno".', // 2.4: text
     moreTitle: 'Šta još može', // 2.4: heading for the 2.2 features
@@ -612,6 +612,7 @@ const bs = { // the Bosnian dictionary
     WRONG_CREDENTIALS: 'Pogrešan e-mail ili lozinka.', // 401
     REPORT_COOLDOWN: 'Već ste prijavili ovu zonu. Ponovo možete za 5 minuta.', // 429
     TOO_MANY_REQUESTS: 'Previše zahtjeva. Sačekajte trenutak.', // 429
+    TOO_MANY_LOGIN_ATTEMPTS: 'Previše pogrešnih pokušaja za ovaj račun. Pokušajte ponovo za 15 minuta.', // 2.6: 429 on the login page
     TOO_MANY_LISTENERS: 'Ažuriranja uživo su trenutno zauzeta. Karta se i dalje osvježava svakih 30 sekundi.', // 2.1: 503
     NO_RAMP: 'Ova zona nema rampu.', // 2.1: 400
     TOO_MANY_ENTRIES: 'Ova zona već ima najveći broj unosa.', // 2.1: 400 (2.2: also places to pay)

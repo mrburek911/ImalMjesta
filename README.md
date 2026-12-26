@@ -24,7 +24,8 @@ it at once. Less circling means less time, fuel and CO₂.
 
 **Security**
 - Passwords hashed with bcrypt and login in an httpOnly cookie
-- Limits on requests
+- Server-side sessions, so logging out ends the login
+- Limits on requests and on wrong passwords
 - Parameterised SQL queries, input validation and security headers
 
 ## Built with
@@ -45,8 +46,8 @@ The commands below are for Linux.
 ```bash
 sudo systemctl start postgresql
 sudo -u postgres psql -c "CREATE ROLE imalmjesta LOGIN PASSWORD 'your_password';"
-sudo -u postgres psql -c "CREATE DATABASE imalmjesta_25 OWNER imalmjesta;"
-sudo -u postgres psql -c "CREATE DATABASE imalmjesta_25_test OWNER imalmjesta;"
+sudo -u postgres psql -c "CREATE DATABASE imalmjesta_26 OWNER imalmjesta;"
+sudo -u postgres psql -c "CREATE DATABASE imalmjesta_26_test OWNER imalmjesta;"
 ```
 
 **2. Add your settings**
@@ -76,14 +77,15 @@ For development with automatic reload, use `npm run dev` and open <http://localh
 | emir@example.com | Demo1234! | Driver |
 | lejla@example.com | Demo1234! | Driver |
 
-These passwords are public and meant for local use only.
+These passwords are public and meant for local use only. Run `npm run accounts:secure`
+before putting the app on a server.
 
 ## Tests
 
 ```bash
 npm test
 ```
-44 automated tests. They use only the `imalmjesta_25_test` database.
+58 automated tests. They use only the `imalmjesta_26_test` database.
 
 ## Project structure
 

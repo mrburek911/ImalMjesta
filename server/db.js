@@ -52,3 +52,23 @@ export async function withTransaction(callback) { // used e.g. when a report als
     client.release(); // give the connection back to the pool
   } // end of try/catch/finally
 } // end of withTransaction
+
+const USER_LOCK = 1; // first number of the lock below: "this is a lock for one user"
+
+/**
+ * 2.6: like withTransaction, but one user's calls run one after the other.
+ * Without this, 100 requests sent at the same moment all pass a check such as
+ * "only one report every 5 minutes", because none of them is saved yet.
+ * Other users do not wait. PostgreSQL frees the lock when the transaction ends.
+ * Use only client.query() in the callback, never query(): waiting requests may
+ * be holding all the other connections.
+ * @param {number} userId the logged-in user
+ * @param {(client: pg.PoolClient) => Promise<any>} callback the check AND the insert
+ * @returns {Promise<any>} whatever the callback returns
+ */
+export function withUserLock(userId, callback) { // used for everything that has a limit per user
+  return withTransaction(async (client) => { // the lock lives as long as the transaction
+    await client.query('SELECT pg_advisory_xact_lock($1::INT, $2::INT)', [USER_LOCK, userId]); // wait until this user's earlier request is finished
+    return callback(client); // now check and save
+  }); // end of the transaction
+} // end of withUserLock

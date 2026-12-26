@@ -4,7 +4,7 @@
  * Created by drivers, handled by the admin/municipality.
  * 2.3: no photos, and no reports about other people (reports are about places).
  */
-import { query } from '../db.js'; // database helper
+import { query, withUserLock } from '../db.js'; // database helpers
 import { validate, idParam } from '../utils/validate.js'; // input validation
 import { notFound, tooMany } from '../utils/httpError.js'; // error helpers (404, 429)
 
@@ -48,21 +48,23 @@ export async function createProblemReport(req, res) { // logged-in users
   const zone = await query('SELECT id FROM zones WHERE id = $1', [data.zoneId]); // does the zone exist?
   if (zone.rowCount === 0) throw notFound('Zone not found.'); // no: 404
 
-  const recent = await query( // how many reports did this user send in the last hour?
-    `SELECT COUNT(*)::INT AS n FROM problem_reports -- count
-     WHERE user_id = $1 AND created_at > now() - INTERVAL '1 hour'`, // this user, last hour
-    [req.user.id], // $1
-  ); // end of query
-  if (recent.rows[0].n >= MAX_REPORTS_PER_HOUR) { // limit reached
-    throw tooMany('TOO_MANY_REQUESTS', 'Too many problem reports in the last hour.'); // 429
-  } // end of the limit check
+  const { rows } = await withUserLock(req.user.id, async (client) => { // 2.6: count + insert together, one request at a time
+    const recent = await client.query( // how many reports did this user send in the last hour?
+      `SELECT COUNT(*)::INT AS n FROM problem_reports -- count
+       WHERE user_id = $1 AND created_at > now() - INTERVAL '1 hour'`, // this user, last hour
+      [req.user.id], // $1
+    ); // end of query
+    if (recent.rows[0].n >= MAX_REPORTS_PER_HOUR) { // limit reached
+      throw tooMany('TOO_MANY_REQUESTS', 'Too many problem reports in the last hour.'); // 429
+    } // end of the limit check
 
-  const { rows } = await query( // save the report
-    `INSERT INTO problem_reports (zone_id, user_id, category, description) -- columns
-     VALUES ($1, $2, $3, $4) -- values
-     RETURNING *`, // give back the saved row
-    [data.zoneId, req.user.id, data.category, data.description], // the values
-  ); // end of query
+    return client.query( // save the report
+      `INSERT INTO problem_reports (zone_id, user_id, category, description) -- columns
+       VALUES ($1, $2, $3, $4) -- values
+       RETURNING *`, // give back the saved row
+      [data.zoneId, req.user.id, data.category, data.description], // the values
+    ); // end of query
+  }); // end of withUserLock
   res.status(201).json({ report: toProblem(rows[0]) }); // 201 Created
 } // end of createProblemReport
 

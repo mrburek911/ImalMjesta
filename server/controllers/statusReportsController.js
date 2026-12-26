@@ -2,7 +2,7 @@
  * statusReportsController.js - status reports ("free / crowded / full", plus
  * "closed" for zones with a ramp) and the trust point updates they cause.
  */
-import { query, withTransaction } from '../db.js'; // database helpers
+import { query, withUserLock } from '../db.js'; // database helpers
 import { validate, idParam } from '../utils/validate.js'; // input validation
 import { tooMany, badRequest } from '../utils/httpError.js'; // 429 and 400 errors
 import { trustDelta, trustLevel } from '../utils/trust.js'; // trust rules
@@ -55,17 +55,17 @@ export async function createStatusReport(req, res) { // send a new report
     throw badRequest('This zone has no ramp, so it cannot be reported as closed.', { status: 'closed_not_allowed' }); // 400
   } // end of the ramp check
 
-  const recent = await query( // did this user report this zone in the last 5 minutes?
-    `SELECT 1 FROM status_reports -- we only need to know if a row exists
-     WHERE zone_id = $1 AND user_id = $2 AND created_at > now() - make_interval(mins => $3) -- same zone, same user, recent
-     LIMIT 1`, // one row is enough
-    [data.zoneId, req.user.id, COOLDOWN_MINUTES], // $1, $2, $3
-  ); // end of query
-  if (recent.rowCount > 0) { // yes: too soon
-    throw tooMany('REPORT_COOLDOWN', `You can report this zone again in ${COOLDOWN_MINUTES} minutes.`); // 429
-  } // end of the cooldown check
+  const report = await withUserLock(req.user.id, async (client) => { // 2.6: check + trust update + insert together, one request at a time
+    const recent = await client.query( // did this user report this zone in the last 5 minutes?
+      `SELECT 1 FROM status_reports -- we only need to know if a row exists
+       WHERE zone_id = $1 AND user_id = $2 AND created_at > clock_timestamp() - make_interval(mins => $3) -- same zone, same user, recent
+       LIMIT 1`, // one row is enough
+      [data.zoneId, req.user.id, COOLDOWN_MINUTES], // $1, $2, $3
+    ); // end of query
+    if (recent.rowCount > 0) { // yes: too soon
+      throw tooMany('REPORT_COOLDOWN', `You can report this zone again in ${COOLDOWN_MINUTES} minutes.`); // 429
+    } // end of the cooldown check
 
-  const report = await withTransaction(async (client) => { // trust update + insert together
     await applyTrustPoints(client, data.zoneId, req.user.id, data.status); // reward or penalise earlier reporters
     const { rows } = await client.query( // save the new report
       `INSERT INTO status_reports (zone_id, user_id, status, expires_at) -- columns

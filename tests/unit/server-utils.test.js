@@ -4,6 +4,8 @@
  */
 import { test } from 'node:test'; // Node's built-in test runner
 import assert from 'node:assert/strict'; // strict comparison helpers
+import { readFile } from 'node:fs/promises'; // reads a file as text
+import { DEMO_PASSWORD_HASHES } from '../../server/utils/demoAccounts.js'; // 2.6: the public demo passwords
 import { trustDelta, trustLevel } from '../../server/utils/trust.js'; // trust rules
 import { validate } from '../../server/utils/validate.js'; // input validator
 import { csvCell, toCsv } from '../../server/utils/csv.js'; // CSV helpers
@@ -88,3 +90,9 @@ test('2.2 server distanceMeters matches known distances', () => { // one test ca
   const oneKmNorth = { lat: ius.lat + 1 / 111.195, lng: ius.lng }; // about 1 km north
   assert.ok(Math.abs(distanceMeters(ius, oneKmNorth) - 1000) < 2); // within 2 m
 }); // end of test
+
+test('2.6 the list of demo password hashes matches db/seed.sql', async () => { // one test case
+  const seed = await readFile(new URL('../../db/seed.sql', import.meta.url), 'utf8'); // the demo data
+  const inSeed = new Set(seed.match(/\$2b\$\d\d\$[./A-Za-z0-9]{53}/g)); // every bcrypt hash in it
+  assert.deepEqual([...inSeed].sort(), [...DEMO_PASSWORD_HASHES].sort()); // the production check knows all of them
+}); // end of this test
