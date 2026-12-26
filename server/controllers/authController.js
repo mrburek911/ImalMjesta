@@ -3,7 +3,7 @@
  *
  * Uses: server/db.js, server/middleware/auth.js, server/utils/httpError.js, server/utils/trust.js,
  *    server/utils/validate.js
- * Used by: server/routes/auth.js
+ * Used by: server/routes/auth.js (2.9: BCRYPT_ROUNDS also by server/controllers/usersController.js)
  */
 import bcrypt from 'bcrypt'; // bcrypt = the library that turns a password into a "hash": a long text that cannot be turned back into the password. It is slow on purpose, so guessing takes very long. without { } = the main thing ("export default") of that file
 import { query } from '../db.js'; // { query } = our helper from server/db.js that sends one SQL command to PostgreSQL. "../" means: go one folder up, from controllers/ to server/. import { a } from file = take the part with the name a out of that file
@@ -12,7 +12,7 @@ import { HttpError, conflict } from '../utils/httpError.js'; // HttpError = an e
 import { startSession, endSession } from '../middleware/auth.js'; // startSession saves a login in the database and sends the cookie; endSession removes both again (server/middleware/auth.js)
 import { publicUser } from '../utils/trust.js'; // publicUser() copies only the harmless fields of a user, so the password hash can never be sent to the browser (server/utils/trust.js)
 
-const BCRYPT_ROUNDS = 12; // the "cost" of bcrypt: 12 means 2 to the power of 12 = 4096 rounds of calculation for one password (about 0.25 s). Unnoticeable for one login, terrible for someone who tries millions. const = a name whose value is set once
+export const BCRYPT_ROUNDS = 12; // 2.9: exported, so usersController.js hashes a new password with the same cost. The "cost" of bcrypt: 12 means 2 to the power of 12 = 4096 rounds of calculation for one password (about 0.25 s). Unnoticeable for one login, terrible for someone who tries millions. const = a name whose value is set once
 
 // Used when the e-mail does not exist, so a login attempt takes the same time
 // either way and attackers cannot find out which e-mails are registered.

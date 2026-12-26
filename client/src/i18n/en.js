@@ -13,7 +13,7 @@ const en = { // the English dictionary
     name: 'ImalMjesta', // the app's name. Used in Layout.jsx, WatchContext.jsx, usePageTitle.js
     skipToContent: 'Skip to main content', // link for keyboard users that jumps over the menu. Used in Layout.jsx
     loading: 'Loading…', // shown while data loads. Used in AdminDashboard.jsx, ArrivalForecast.jsx, Loading.jsx and 3 more
-    footer: 'ImalMjesta v2.8 · student project · map data © OpenStreetMap contributors', // footer line. Used in Layout.jsx
+    footer: 'ImalMjesta v2.9 · student project · map data © OpenStreetMap contributors', // footer line. Used in Layout.jsx
   }, // } closes the group "app"; the comma separates the groups
   nav: { // navigation menu
     label: 'Main navigation', // name of the menu for screen readers. Used in Layout.jsx
@@ -292,6 +292,19 @@ const en = { // the English dictionary
     active: 'active', // report still counts. Used in ProfilePage.jsx
     expired: 'expired', // report no longer counts. Used in ProfilePage.jsx
   }, // } closes the group "profile"; the comma separates the groups
+  account: { // 2.9: change password and delete the account (AccountSettings.jsx)
+    passwordTitle: 'Change password', // heading of the first box. Used in AccountSettings.jsx
+    currentPassword: 'Current password', // label. Used in AccountSettings.jsx
+    newPassword: 'New password', // label. Used in AccountSettings.jsx
+    passwordButton: 'Change password', // button. Used in AccountSettings.jsx
+    passwordChanged: 'Your password has been changed. Other browsers where you were logged in are now logged out.', // message after the change. Used in AccountSettings.jsx
+    deleteTitle: 'Delete my account', // heading of the second box. Used in AccountSettings.jsx
+    deleteText: 'This deletes your account, your status reports, your problem reports and your "I\'m leaving now" notices. It cannot be undone.', // what happens. Used in AccountSettings.jsx
+    deleteLocal: 'Your favourites, your parking spot and your display settings are saved only in this browser, so they stay.', // what stays. Used in AccountSettings.jsx
+    deletePassword: 'Your password (to confirm)', // label. Used in AccountSettings.jsx
+    deleteButton: 'Delete my account forever', // red button. Used in AccountSettings.jsx
+    deleted: 'Your account has been deleted.', // message after the deletion. Used in AccountSettings.jsx
+  }, // } closes the group "account"; the comma separates the groups
   stats: { // statistics page
     title: 'Statistics', // heading. Used in StatsPage.jsx
     intro: 'Based on reports from the last 30 days. Open data for the municipality and everyone.', // text. Used in StatsPage.jsx
@@ -402,7 +415,7 @@ const en = { // the English dictionary
     name: 'Name', // label. Used in RegisterPage.jsx
     email: 'E-mail', // label. Used in LoginPage.jsx, ProfilePage.jsx, RegisterPage.jsx
     password: 'Password', // label. Used in LoginPage.jsx, RegisterPage.jsx
-    passwordHint: 'At least 8 characters.', // hint. Used in RegisterPage.jsx
+    passwordHint: 'At least 8 characters.', // hint. Used in RegisterPage.jsx, AccountSettings.jsx (2.9)
     loginButton: 'Log in', // button. Used in LoginPage.jsx
     registerButton: 'Create account', // button. Used in RegisterPage.jsx
     noAccount: 'No account yet?', // text before the register link. Used in LoginPage.jsx
@@ -426,10 +439,10 @@ const en = { // the English dictionary
     noAccount1: 'Live map with instant updates, directions, "Best spot now" and the typical occupancy for every hour.', // 2.1: list item. Used in AboutPage.jsx
     noAccount2: 'Favourites, where you parked, and a parking timer with a reminder - saved only in your browser.', // 2.1: list item. Used in AboutPage.jsx
     noAccount3: 'Dark mode and larger text in the "Display" menu.', // 2.1: list item. Used in AboutPage.jsx
-    newTitle: 'New in version 2.7', // 2.7: heading. Used in AboutPage.jsx
-    new1: '"I parked here": one button saves where you parked and asks how full it is. One tap is enough.', // 2.7: list item. Used in AboutPage.jsx
-    new2: '"I\'m leaving now": tells others that a spot is being freed, and ends your parking and the timer.', // 2.7: list item. Used in AboutPage.jsx
-    new3: 'The more drivers use the two buttons, the fewer places show "Unknown".', // 2.7: list item. Used in AboutPage.jsx
+    newTitle: 'New in version 2.9', // 2.9: heading. Used in AboutPage.jsx
+    new1: 'Change your password on your profile page. Other browsers where you were logged in are logged out.', // 2.9: list item. Used in AboutPage.jsx
+    new2: 'Delete your account on your profile page. Your reports are deleted with it.', // 2.9: list item. Used in AboutPage.jsx
+    new3: 'Both need your password, so nobody else can do it at a computer you left open.', // 2.9: list item. Used in AboutPage.jsx
     sourceTitle: 'Where the zones come from', // 2.4: heading. Used in AboutPage.jsx
     sourceText: 'The zones around IUS come from the project team. The others come from OpenStreetMap (© OpenStreetMap contributors) and were read on 21 December 2026. The project team knows the places in Pejton, Lužani, around the terminal and in Sokolović-kolonija, but has not checked prices and rules everywhere. What we do not know is shown as "not known" or "not entered".', // 2.4: text. Used in AboutPage.jsx
     moreTitle: 'What else it can do', // 2.4: heading for the 2.2 features. Used in AboutPage.jsx
@@ -611,6 +624,8 @@ const en = { // the English dictionary
     in_the_past: 'The end is already in the past.', // 2.1: period already over. Used in FormErrors.jsx
     too_long_period: 'An announcement can last at most 90 days.', // 2.1: period too long. Used in FormErrors.jsx
     too_far: 'This position is more than 2 km from the zone.', // 2.2: place to pay too far away. Used in FormErrors.jsx
+    wrong_password: 'The password is wrong.', // 2.9: wrong current password. Used in FormErrors.jsx
+    same_as_old: 'The new password must be different from the current one.', // 2.9: the same password again. Used in FormErrors.jsx
     errorSummary: 'Please correct the highlighted fields.', // summary at the top of a form. Used in FormErrors.jsx
   }, // } closes the group "form"; the comma separates the groups
   errors: { // error codes from the API
@@ -627,7 +642,8 @@ const en = { // the English dictionary
     WRONG_CREDENTIALS: 'Wrong e-mail or password.', // 401. Used in format.js
     REPORT_COOLDOWN: 'You already reported this zone. You can report it again in 5 minutes.', // 429. Used in format.js
     TOO_MANY_REQUESTS: 'Too many requests. Please wait a moment.', // 429. Used in format.js
-    TOO_MANY_LOGIN_ATTEMPTS: 'Too many wrong attempts for this account. Try again in 15 minutes.', // 2.6: 429 on the login page. Used in format.js
+    TOO_MANY_LOGIN_ATTEMPTS: 'Too many wrong attempts for this account. Try again in 15 minutes.', // 2.6: 429 on the login page (2.9: also for wrong passwords on the profile page). Used in format.js
+    ADMIN_CANNOT_DELETE: 'An admin account cannot be deleted here.', // 2.9: 403. Used in AccountSettings.jsx, format.js
     TOO_MANY_LISTENERS: 'Live updates are busy right now. The map still refreshes every 30 seconds.', // 2.1: 503. Used in format.js
     NO_RAMP: 'This zone has no ramp.', // 2.1: 400. Used in format.js
     TOO_MANY_ENTRIES: 'This zone already has the maximum number of entries.', // 2.1: 400 (2.2: also places to pay). Used in format.js

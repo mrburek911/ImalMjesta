@@ -2,8 +2,8 @@
  * api.test.js - automated tests of the real API against a real database.
  *
  * SAFETY: these tests DELETE and recreate all data, so they only ever use a
- * database whose name ends with "_test" (default: imalmjesta_28_test).
- * Create it once:  sudo -u postgres psql -c "CREATE DATABASE imalmjesta_28_test OWNER imalmjesta;"
+ * database whose name ends with "_test" (default: imalmjesta_29_test).
+ * Create it once:  sudo -u postgres psql -c "CREATE DATABASE imalmjesta_29_test OWNER imalmjesta;"
  * Run with:        npm test
  *
  * Uses: server/app.js, server/db.js, server/utils/liveEvents.js
@@ -15,7 +15,7 @@ import { execFileSync } from 'node:child_process'; // starts scripts/db-reset.js
 import { once } from 'node:events'; // waits until something happens once, e.g. "listening" = the server is ready
 import { fileURLToPath } from 'node:url'; // turns an address like file:///home/... into a normal path like /home/...
 
-const TEST_DB = process.env.PGDATABASE_TEST || 'imalmjesta_28_test'; // process.env = the settings from outside; || takes the name on the right if nothing was set. const = a name whose value is set once
+const TEST_DB = process.env.PGDATABASE_TEST || 'imalmjesta_29_test'; // process.env = the settings from outside; || takes the name on the right if nothing was set. const = a name whose value is set once
 if (!TEST_DB.endsWith('_test')) throw new Error(`Refusing to run: "${TEST_DB}" does not end with "_test".`); // the most important line of this file: these tests delete everything, so any name without "_test" at the end stops them at once. throw = stop here and report an error. .endsWith() = does the text end with it?
 process.env.PGDATABASE = TEST_DB; // set BEFORE the server code is loaded: server/config.js reads this value, and dotenv does not replace a value that already exists
 const ROOT = fileURLToPath(new URL('../../', import.meta.url)); // import.meta.url is the address of this file; '../../' goes two folders up, to the project folder. new = make a new object of this kind

@@ -33,17 +33,17 @@ const AdminPage = lazy(() => import('./pages/AdminPage.jsx')); // the admin page
 export default function App() { // main.jsx draws this component inside all providers. export default = the main thing of this file; it is imported without { }
   return ( // what a component returns is what appears on the screen. return = the result of the function
     <Routes>{/* looks at the address and draws the fitting <Route>. Routes picks the <Route> that fits the address */}
-      <Route element={<Layout />}>{/* a route without its own address: Layout draws header and footer, and the page appears in its <Outlet />. <Layout> is our own component from Layout.jsx; the names after it are the values it gets */}
-        <Route index element={<MapPage />} />{/* "index" = the address "/" itself. <MapPage> is our own component from MapPage.jsx; the names after it are the values it gets. { } inside the tags = here JavaScript begins, and its result is shown */}
-        <Route path="zones/:id" element={<ZonePage />} />{/* ":id" is a placeholder; ZonePage.jsx reads it with useParams(). <ZonePage> is our own component from ZonePage.jsx; the names after it are the values it gets */}
-        <Route path="report" element={<RequireAuth><ReportPage /></RequireAuth>} />{/* RequireAuth sends guests to the login first. <RequireAuth> is our own component from RequireAuth.jsx; the names after it are the values it gets. <ReportPage> is our own component from ReportPage.jsx; the names after it are the values it gets */}
-        <Route path="profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />{/* the profile exists only for logged-in users. <ProfilePage> is our own component from ProfilePage.jsx; the names after it are the values it gets */}
-        <Route path="stats" element={<Suspense fallback={<Loading />}><StatsPage /></Suspense>} />{/* while the file is loading, Suspense shows the "fallback", our Loading text. <Loading> is our own component from Loading.jsx; the names after it are the values it gets. <StatsPage> is written further up in this file */}
+      <Route element={<Layout />}>{/* a route without its own address: Layout draws header and footer, and the page appears in its <Outlet />. <Layout> is our own component from Layout.jsx */}
+        <Route index element={<MapPage />} />{/* "index" = the address "/" itself. <MapPage> is our own component from MapPage.jsx. { } inside the tags = here JavaScript begins, and its result is shown */}
+        <Route path="zones/:id" element={<ZonePage />} />{/* ":id" is a placeholder; ZonePage.jsx reads it with useParams(). <ZonePage> is our own component from ZonePage.jsx */}
+        <Route path="report" element={<RequireAuth><ReportPage /></RequireAuth>} />{/* RequireAuth sends guests to the login first. <RequireAuth> is our own component from RequireAuth.jsx. <ReportPage> is our own component from ReportPage.jsx */}
+        <Route path="profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />{/* the profile exists only for logged-in users. <ProfilePage> is our own component from ProfilePage.jsx */}
+        <Route path="stats" element={<Suspense fallback={<Loading />}><StatsPage /></Suspense>} />{/* while the file is loading, Suspense shows the "fallback", our Loading text. <Loading> is our own component from Loading.jsx. <StatsPage> is written further up in this file */}
         <Route path="admin" element={<RequireAuth><Suspense fallback={<Loading />}><AdminPage /></Suspense></RequireAuth>} />{/* both together: login first, then load the file. The page itself checks for the admin role, and so does the server. <AdminPage> is written further up in this file */}
-        <Route path="login" element={<LoginPage />} />{/* for guests. <LoginPage> is our own component from LoginPage.jsx; the names after it are the values it gets */}
-        <Route path="register" element={<RegisterPage />} />{/* for guests. <RegisterPage> is our own component from RegisterPage.jsx; the names after it are the values it gets */}
-        <Route path="about" element={<AboutPage />} />{/* for everybody. <AboutPage> is our own component from AboutPage.jsx; the names after it are the values it gets */}
-        <Route path="*" element={<NotFoundPage />} />{/* "*" fits every address that no line above fits. <NotFoundPage> is our own component from NotFoundPage.jsx; the names after it are the values it gets */}
+        <Route path="login" element={<LoginPage />} />{/* for guests. <LoginPage> is our own component from LoginPage.jsx */}
+        <Route path="register" element={<RegisterPage />} />{/* for guests. <RegisterPage> is our own component from RegisterPage.jsx */}
+        <Route path="about" element={<AboutPage />} />{/* for everybody. <AboutPage> is our own component from AboutPage.jsx */}
+        <Route path="*" element={<NotFoundPage />} />{/* "*" fits every address that no line above fits. <NotFoundPage> is our own component from NotFoundPage.jsx */}
       </Route>{/* end of the frame route: </...> closes the tag with the same name */}
     </Routes> // end of the routes
   ); // end of return: ) ends what return gives back, the semicolon ends the command

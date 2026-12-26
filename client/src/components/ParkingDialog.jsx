@@ -42,7 +42,7 @@ function StatusQuestion({ zone, legend, onSent, onClose }) { // a component of i
   const [busy, setBusy] = useState(false); // true switches the buttons off. useState keeps a value between two drawings: [the value, the function that changes it]; changing it draws the component again. [a, b] = takes the first and the second element out of a list
   const [error, setError] = useState(''); // '' = no error
 
-  if (!online) return <OfflineNote />; // no report without a connection. <OfflineNote> is our own component from OfflineBanner.jsx; the names after it are the values it gets. ! = not
+  if (!online) return <OfflineNote />; // no report without a connection. <OfflineNote> is our own component from OfflineBanner.jsx. ! = not
   if (!user) { // guests cannot report. if (condition) = do it only when the condition is true
     const next = encodeURIComponent(location.pathname + location.search); // encodeURIComponent makes the address safe as a value inside another address
     return ( // a hint with a login link. return = the result of the function

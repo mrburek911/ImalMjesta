@@ -1,7 +1,7 @@
 -- =====================================================================
--- ImalMjesta 2.8 - database schema (PostgreSQL 13 or newer)
+-- ImalMjesta 2.9 - database schema (PostgreSQL 13 or newer)
 --
--- How to run it:  npm run db:reset   (or: psql -d imalmjesta_28 -f db/schema.sql)
+-- How to run it:  npm run db:reset   (or: psql -d imalmjesta_29 -f db/schema.sql)
 -- WARNING: this file deletes and recreates all tables (for development).
 --
 -- Design notes:
@@ -21,6 +21,8 @@
 --  * New in 2.6: the sessions table (open logins), so logging out works on the server.
 --  * New in 2.4: zones.area (part of Ilidža), and zones.price_per_hour may be
 --    NULL = "price not known". A wrong price is worse than no price.
+--  * 2.9: no table changes. "Delete my account" deletes the row in users;
+--    ON DELETE CASCADE then removes its logins and reports (usersController.js).
 -- =====================================================================
 
 -- Delete the old tables first (CASCADE also removes indexes and foreign keys).

@@ -85,7 +85,7 @@ function ReportActions({ zone, user, onReport, onLeaving, busy }) { // only used
   const location = useLocation(); // location.pathname and location.search = the present address
   const online = useOnline(); // without a connection the buttons are grey
 
-  if (!user && !online) return <OfflineNote />; // && = both: not logged in and no connection. <OfflineNote> is our own component from OfflineBanner.jsx; the names after it are the values it gets. if (condition) = do it only when the condition is true
+  if (!user && !online) return <OfflineNote />; // && = both: not logged in and no connection. <OfflineNote> is our own component from OfflineBanner.jsx. if (condition) = do it only when the condition is true
   if (!user) { // guests cannot report
     const next = encodeURIComponent(location.pathname + location.search); // encodeURIComponent makes the address safe as a value inside another address
     return ( // a hint with a login link
@@ -121,7 +121,7 @@ function ReportActions({ zone, user, onReport, onLeaving, busy }) { // only used
       {parking?.zoneId !== zone.id && ( // ?. because parking is null if nobody has parked. !== = is not the same
         <button type="button" className="btn btn--secondary" disabled={busy || !online} onClick={() => onLeaving(zone)}>{/* "I'm leaving now" */}
           <span aria-hidden="true">🚗 </span>{/* car symbol */}
-          {t('leaving.button')}{/* the word itself, in the chosen language */}
+          {t('leaving.button')}{/* "I'm leaving now", in the chosen language */}
         </button> // end of the button
       )}{/* end of the parking check: ) ends the group, } ends the JavaScript part */}
     </div> // end of the actions
@@ -160,7 +160,7 @@ export default function ZoneDetails({ // used by MapPage.jsx (panel) and ZonePag
       <p className="tags">{/* type and accessibility tags */}
         <TypeTag type={zone.type} />{/* "Paid" ... <TypeTag> is our own component from StatusBadge.jsx; the names after it are the values it gets */}
         <AccessTag access={zone.access} />{/* 2.5: "Customers only" (nothing for public zones). <AccessTag> is our own component from StatusBadge.jsx; the names after it are the values it gets */}
-        {zone.isAccessible && <AccessibleTag />}{/* "Has accessible spots". condition && something = draw it only if the condition is true. <AccessibleTag> is our own component from StatusBadge.jsx; the names after it are the values it gets */}
+        {zone.isAccessible && <AccessibleTag />}{/* "Has accessible spots". condition && something = draw it only if the condition is true. <AccessibleTag> is our own component from StatusBadge.jsx */}
       </p>{/* end of the tags */}
 
       {zone.scheduledClosure && ( // 2.1: a planned closure applies now
@@ -172,7 +172,7 @@ export default function ZoneDetails({ // used by MapPage.jsx (panel) and ZonePag
       )}{/* end of the closure check: ) ends the group, } ends the JavaScript part */}
 
       {zone.hasRamp && ( // the zone has a ramp
-        <p className="ramp-note">{/* a sentence that explains this part */}
+        <p className="ramp-note">{/* a note that the ramp can be closed */}
           <span aria-hidden="true">⊘ </span>{/* closed symbol */}
           {t('panel.ramp')}{/* "This parking has a ramp ..." */}
         </p> // end of the note

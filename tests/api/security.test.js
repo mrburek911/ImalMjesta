@@ -11,12 +11,12 @@
  */
 import { test, before, after } from 'node:test'; // test = one test case, before / after = code that runs before the first and after the last test. import { a } from file = take the part with the name a out of that file
 import assert from 'node:assert/strict'; // assert stops a test with an error if something is not as expected; "strict" compares with ===. without { } = the main thing ("export default") of that file
-import { execFileSync, spawn, spawnSync } from 'node:child_process'; // three ways to start another program: and wait for its text, and go on at once, and wait for its exit code
+import { execFileSync, spawn, spawnSync } from 'node:child_process'; // three ways to start another program: execFileSync waits and gives back its text, spawn goes on at once, spawnSync waits and gives its exit code
 import { once } from 'node:events'; // waits until something happens once, e.g. "listening" = the server is ready
 import { createServer } from 'node:net'; // a very simple server; here it only helps to find a free port
 import { fileURLToPath } from 'node:url'; // turns an address like file:///home/... into a normal path like /home/...
 
-const TEST_DB = process.env.PGDATABASE_TEST || 'imalmjesta_28_test'; // the name from outside, or our default. || = or. const = a name whose value is set once
+const TEST_DB = process.env.PGDATABASE_TEST || 'imalmjesta_29_test'; // the name from outside, or our default. || = or. const = a name whose value is set once
 if (!TEST_DB.endsWith('_test')) throw new Error(`Refusing to run: "${TEST_DB}" does not end with "_test".`); // these tests delete everything, so any name without "_test" at the end stops them at once. throw = stop here and report an error. .endsWith() = does the text end with it?
 process.env.PGDATABASE = TEST_DB; // set BEFORE the server code is loaded, so server/config.js uses the test database
 const ROOT = fileURLToPath(new URL('../../', import.meta.url)); // two folders above this file. new = make a new object of this kind
@@ -196,6 +196,90 @@ test('2.6 logging out ends the login on the server, so a copied cookie stops wor
   await pool.query("UPDATE sessions SET expires_at = now() - INTERVAL '1 second', created_at = now() - INTERVAL '8 days' WHERE user_id = 4"); // changes the times in the table instead of waiting for 8 days
   assert.equal(await who(laptop), null); // a login ends after 7 days
   assert.equal((await api('POST', '/auth/logout')).status, 204); // without a cookie: no error
+}); // end of this test: } ends the function, ) ends test(, the semicolon ends the command
+
+/**
+ * 2.9: make a new account for one test, so the demo accounts stay as they are.
+ * @param {string} email the e-mail of the new account
+ * @param {string} ip the pretended address (the sign-up limit counts per address)
+ * @returns {Promise<string>} the login cookie of the new account
+ */
+async function newAccount(email, ip) { // e.g. newAccount('sara@example.com', '10.0.10.1')
+  const { status, cookie } = await api('POST', '/auth/register', { ip, body: { name: 'Test', email, password: 'First1234!' } }); // the same request as the page "Create account"
+  assert.equal(status, 201); // 201 = the account was made
+  return cookie; // a sign-up also logs in
+} // end of newAccount: } ends the function newAccount
+
+/**
+ * 2.9: who is logged in with this cookie?
+ * @param {string} cookie a login cookie
+ * @returns {Promise<string|null>} the e-mail, or null for "nobody"
+ */
+const who = async (cookie) => (await api('GET', '/auth/me', { cookie })).body.user?.email ?? null; // GET /api/auth/me answers { user: null } for guests (the logout test above has its own copy inside it). ?. = stop without an error if the part before it is missing. ?? = take the value on the right if the left one is missing
+
+test('2.9 change password: needs the current one and ends the other logins', async () => { // checks PUT /api/users/me/password (server/controllers/usersController.js)
+  const here = await newAccount('sara@example.com', '10.0.10.1'); // the browser where the password is changed
+  const other = (await login('sara@example.com', 'First1234!', '10.0.10.2')).cookie; // the same person in a second browser
+  const change = (cookie, currentPassword, newPassword) => api('PUT', '/users/me/password', { cookie, body: { currentPassword, newPassword } }); // a short way to send the form. (x) => y = a short function: it gets x and gives back y
+
+  assert.equal((await change(undefined, 'First1234!', 'Second1234!')).status, 401); // a guest cannot change anything: 401 = log in first
+  const wrong = await change(here, 'wrong', 'Second1234!'); // a wrong current password
+  assert.equal(wrong.status, 400); // 400 = the input is not right
+  assert.equal(wrong.body.error.details.currentPassword, 'wrong_password'); // the reason belongs to the field "Current password"
+  assert.equal((await change(here, 'First1234!', 'First1234!')).body.error.details.newPassword, 'same_as_old'); // the same password again changes nothing
+  assert.equal((await change(here, 'First1234!', 'short')).body.error.details.newPassword, 'too_short'); // the same rule as at sign-up: at least 8 characters
+
+  assert.equal((await change(here, 'First1234!', 'Second1234!')).status, 204); // 204 = done
+  assert.equal(await who(here), 'sara@example.com'); // this browser stays logged in
+  assert.equal(await who(other), null); // the other browser has been logged out, in case somebody else knew the old password
+  assert.equal((await login('sara@example.com', 'First1234!', '10.0.10.3')).status, 401); // the old password does not work any more
+  assert.equal((await login('sara@example.com', 'Second1234!', '10.0.10.3')).status, 200); // the new one does
+}); // end of this test: } ends the function, ) ends test(, the semicolon ends the command
+
+test('2.9 wrong passwords on the profile page are limited per account', async () => { // somebody at an open computer must not be able to guess the password forever
+  const cookie = await newAccount('limit@example.com', '10.0.10.4'); // a new account for this test
+  for (let i = 0; i < 10; i += 1) { // ten wrong tries one after the other. for (start; condition; step) = repeat as long as the condition is true
+    assert.equal((await api('DELETE', '/users/me', { cookie, body: { password: `wrong${i}` } })).status, 400); // each one is refused, but the account stays
+  } // end of the loop: } ends the loop
+  const blocked = await api('PUT', '/users/me/password', { cookie, body: { currentPassword: 'First1234!', newPassword: 'Other1234!' } }); // the 11th try, now even with the right password
+  assert.equal(blocked.status, 429); // 429 = too many: both forms share one limit
+  assert.equal(blocked.body.error.code, 'TOO_MANY_LOGIN_ATTEMPTS'); // the browser shows "Too many wrong attempts for this account. Try again in 15 minutes."
+  const sara = (await login('sara@example.com', 'Second1234!', '10.0.10.5')).cookie; // another account
+  assert.equal((await api('DELETE', '/users/me', { cookie: sara, body: { password: 'wrong' } })).status, 400); // is not blocked: the limit counts per account
+}); // end of this test: } ends the function, ) ends test(, the semicolon ends the command
+
+test('2.9 delete account: needs the password, removes everything of the account, refuses admins', async () => { // checks DELETE /api/users/me (server/controllers/usersController.js)
+  const cookie = await newAccount('gone@example.com', '10.0.11.1'); // the account that will be deleted
+  const second = (await login('gone@example.com', 'First1234!', '10.0.11.2')).cookie; // a second login of the same account
+  assert.equal((await api('POST', '/status-reports', { cookie, body: { zoneId: 12, status: 'free' } })).status, 201); // a status report ...
+  assert.equal((await api('POST', '/leaving', { cookie, body: { zoneId: 12 } })).status, 201); // ... a "leaving now" notice ...
+  assert.equal((await api('POST', '/problem-reports', { cookie, body: { zoneId: 12, category: 'other', description: 'A test problem.' } })).status, 201); // ... and a problem report
+  const { rows: [{ id }] } = await pool.query("SELECT id FROM users WHERE email = 'gone@example.com'"); // the number of the account. { rows: [{ id }] } takes the id of the first row in one step
+  const count = async () => (await pool.query( // how many rows of this account are left in the four tables
+    `SELECT (SELECT COUNT(*) FROM status_reports WHERE user_id = $1) + (SELECT COUNT(*) FROM leaving_notices WHERE user_id = $1) -- four small counts, added up with +
+          + (SELECT COUNT(*) FROM problem_reports WHERE user_id = $1) + (SELECT COUNT(*) FROM sessions WHERE user_id = $1) AS n`, // AS n = the name of the result
+    [id], // $1 = the number of the account
+  )).rows[0].n; // the single number; PostgreSQL sends COUNT as text, e.g. "5"
+
+  assert.equal((await api('DELETE', '/users/me', { body: { password: 'First1234!' } })).status, 401); // a guest cannot delete anything
+  const wrong = await api('DELETE', '/users/me', { cookie, body: { password: 'wrong' } }); // a wrong password
+  assert.equal(wrong.status, 400); // refused
+  assert.equal(wrong.body.error.details.password, 'wrong_password'); // the reason belongs to the password field
+  assert.equal(await count(), '5'); // nothing was deleted: the status report, the notice and the problem report + 2 logins
+
+  const done = await api('DELETE', '/users/me', { cookie, body: { password: 'First1234!' } }); // now with the right password
+  assert.equal(done.status, 204); // 204 = done
+  assert.match(done.cookie, /^imalmjesta_token=$/); // the answer tells the browser to empty its login cookie. /.../ = a pattern that a text can be compared with
+  assert.equal(await count(), '0'); // the reports, the notice and both logins are gone (ON DELETE CASCADE in db/schema.sql)
+  assert.equal((await pool.query("SELECT COUNT(*) FROM users WHERE email = 'gone@example.com'")).rows[0].count, '0'); // the account itself is gone
+  assert.equal(await who(second), null); // the second login does not work any more
+  assert.equal((await login('gone@example.com', 'First1234!', '10.0.11.3')).status, 401); // and nobody can log in with it
+
+  const admin = (await login('admin@example.com', 'Admin123!', '10.0.11.4')).cookie; // the municipality's account
+  const refused = await api('DELETE', '/users/me', { cookie: admin, body: { password: 'Admin123!' } }); // even with the right password
+  assert.equal(refused.status, 403); // 403 = not allowed
+  assert.equal(refused.body.error.code, 'ADMIN_CANNOT_DELETE'); // the browser shows "An admin account cannot be deleted here."
+  assert.equal(await who(admin), 'admin@example.com'); // the admin account still works
 }); // end of this test: } ends the function, ) ends test(, the semicolon ends the command
 
 test('2.6 attack 9: production does not start with the public demo passwords', async () => { // everybody can read the demo passwords in the project, so a real server must not start with them. This test must stay the LAST one, because it changes the passwords

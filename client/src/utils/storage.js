@@ -22,7 +22,7 @@
  *    client/src/context/ParkingContext.jsx, client/src/context/SettingsContext.jsx,
  *    client/src/context/WatchContext.jsx
  */
-export function readJson(key, fallback) { // used by the contexts for favourites, timer, watched zones and display settings. export = other files may import it
+export function readJson(key, fallback) { // used by the contexts for favourites, timer, watched zones and display settings, and by AlertBanner.jsx for closed announcements. export = other files may import it
   try { // reading can fail for two reasons: storage is blocked, or the text is damaged. try = if something goes wrong in here, catch takes over
     const text = localStorage.getItem(key); // localStorage stores only text, under a name ("key"); null if there is nothing. const = a name whose value is set once
     return text === null ? fallback : JSON.parse(text); // JSON.parse turns text back into a list or an object. a ? b : c = if a is true take b, otherwise c. JSON.parse makes an object out of text

@@ -12,8 +12,8 @@
  * - Throws a 400 HttpError with details { field: reason } on failure.
  *   The reason is a short key ("required", "too_short" ...) that the
  *   frontend translates.
- * - Works for JSON bodies, query strings and multipart forms. In the last
- *   two every value arrives as a string, so numbers and booleans are parsed.
+ * - Works for JSON bodies and query strings. In query strings every value
+ *   arrives as a string, so numbers and booleans are parsed.
  *
  * Supported types: string, email, int, number, bool, enum, enumList,
  * time ("HH:MM", new in 2.1) and datetime (ISO 8601, new in 2.1).
@@ -22,9 +22,10 @@
  * Used by: server/controllers/adminController.js, server/controllers/alertsController.js,
  *    server/controllers/authController.js, server/controllers/dashboardController.js,
  *    server/controllers/leavingController.js, server/controllers/payPointsController.js,
- *    server/controllers/problemReportsController.js, server/controllers/rampSchedulesController.js,
- *    server/controllers/statusReportsController.js, server/controllers/zonesController.js,
- *    tests/unit/server-utils.test.js
+ *    server/controllers/problemReportsController.js,
+ *    server/controllers/rampSchedulesController.js,
+ *    server/controllers/statusReportsController.js, server/controllers/usersController.js,
+ *    server/controllers/zonesController.js, tests/unit/server-utils.test.js
  */
 import { badRequest } from './httpError.js'; // creates the 400 error; from httpError.js. import { a } from file = take the part with the name a out of that file
 
@@ -109,9 +110,10 @@ function checkField(raw, rule) { // private helper; validate() calls it once per
  * Used by: server/controllers/adminController.js, server/controllers/alertsController.js,
  *    server/controllers/authController.js, server/controllers/dashboardController.js,
  *    server/controllers/leavingController.js, server/controllers/payPointsController.js,
- *    server/controllers/problemReportsController.js, server/controllers/rampSchedulesController.js,
- *    server/controllers/statusReportsController.js, server/controllers/zonesController.js,
- *    tests/unit/server-utils.test.js
+ *    server/controllers/problemReportsController.js,
+ *    server/controllers/rampSchedulesController.js,
+ *    server/controllers/statusReportsController.js, server/controllers/usersController.js,
+ *    server/controllers/zonesController.js, tests/unit/server-utils.test.js
  */
 export function validate(input, schema) { // the only exported main function; every controller that receives input calls it first. export = other files may import it
   const source = input ?? {}; // "??": if there is no body at all, continue with an empty object, so that "required" fields are reported properly. ?? = take the value on the right if the left one is missing (null or undefined)

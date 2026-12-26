@@ -71,7 +71,7 @@ export default function QuickReport({ zone, user, busy, onReport, onDetails, onC
         <AccessTag access={zone.access} />{/* 2.5: "Customers only" (nothing for public zones). <AccessTag> is our own component from StatusBadge.jsx; the names after it are the values it gets */}
       </p>{/* end of the status line */}
       <ParkButton zone={zone} onLeaving={leave} busy={busy || leavingBusy} />{/* 2.7: "I parked here" / "I'm leaving now". <ParkButton> is our own component from ParkButton.jsx; the names after it are the values it gets */}
-      <OfflineNote />{/* 2.4: why the buttons are switched off (nothing while online). <OfflineNote> is our own component from OfflineBanner.jsx; the names after it are the values it gets */}
+      <OfflineNote />{/* 2.4: why the buttons are switched off (nothing while online). <OfflineNote> is our own component from OfflineBanner.jsx */}
       {user ? ( // logged in: the report buttons
         <>{/* confirm + buttons. <> </> = a wrapper that leaves nothing on the page */}
           <ConfirmStatusButton zone={zone} onReport={onReport} busy={busy} />{/* "Still free? Confirm". <ConfirmStatusButton> is our own component from ZoneDetails.jsx; the names after it are the values it gets */}

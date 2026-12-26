@@ -8,7 +8,7 @@
  * Field names in `details` match the API field names.
  *
  * Uses: client/src/hooks/useFormat.js, client/src/i18n/I18nContext.jsx
- * Used by: client/src/components/admin/AlertsAdmin.jsx,
+ * Used by: client/src/components/AccountSettings.jsx, client/src/components/admin/AlertsAdmin.jsx,
  *    client/src/components/admin/PayPointsAdmin.jsx,
  *    client/src/components/admin/RampScheduleAdmin.jsx, client/src/pages/AdminPage.jsx,
  *    client/src/pages/LoginPage.jsx, client/src/pages/RegisterPage.jsx,
@@ -37,7 +37,7 @@ export function fieldReason(error, name) { // used by the other functions of thi
  * @param {string} [hintId] id of a hint text under the field
  * @param {string} [id] the input's id (default: the name)
  * @returns {object} props for the input
- * Used by: client/src/components/admin/AlertsAdmin.jsx,
+ * Used by: client/src/components/AccountSettings.jsx, client/src/components/admin/AlertsAdmin.jsx,
  *    client/src/components/admin/PayPointsAdmin.jsx,
  *    client/src/components/admin/RampScheduleAdmin.jsx, client/src/pages/AdminPage.jsx,
  *    client/src/pages/LoginPage.jsx, client/src/pages/RegisterPage.jsx,
@@ -57,7 +57,7 @@ export function fieldProps(name, error, hintId, id = name) { // used by all form
 /**
  * The message under a field (renders nothing when the field is valid).
  * @param {{name: string, error: object|null, id?: string}} props field name, error, input id
- * Used by: client/src/components/admin/AlertsAdmin.jsx,
+ * Used by: client/src/components/AccountSettings.jsx, client/src/components/admin/AlertsAdmin.jsx,
  *    client/src/components/admin/PayPointsAdmin.jsx,
  *    client/src/components/admin/RampScheduleAdmin.jsx, client/src/pages/AdminPage.jsx,
  *    client/src/pages/LoginPage.jsx, client/src/pages/RegisterPage.jsx,
@@ -78,7 +78,7 @@ export function FieldError({ name, error, id = name }) { // stands under every f
  * Summary at the top of a form. Shows "please correct the fields" when
  * there are field errors for this form, otherwise the translated error.
  * @param {{error: object|null, fields?: string[]}} props the error and the field names this form shows
- * Used by: client/src/components/admin/AlertsAdmin.jsx,
+ * Used by: client/src/components/AccountSettings.jsx, client/src/components/admin/AlertsAdmin.jsx,
  *    client/src/components/admin/PayPointsAdmin.jsx,
  *    client/src/components/admin/RampScheduleAdmin.jsx, client/src/pages/AdminPage.jsx,
  *    client/src/pages/LoginPage.jsx, client/src/pages/RegisterPage.jsx,

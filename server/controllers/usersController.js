@@ -1,10 +1,19 @@
 /**
  * usersController.js - the logged-in user's profile: trust level and own reports.
+ * 2.9: also change the password and delete the account.
  *
- * Uses: server/db.js, server/utils/trust.js
+ * Uses: server/controllers/authController.js, server/db.js, server/middleware/auth.js,
+ *    server/utils/httpError.js, server/utils/liveEvents.js, server/utils/trust.js,
+ *    server/utils/validate.js
  * Used by: server/routes/users.js
  */
-import { query } from '../db.js'; // sends one SQL command to PostgreSQL (server/db.js). import { a } from file = take the part with the name a out of that file
+import bcrypt from 'bcrypt'; // 2.9: turns passwords into hashes and compares them, as in authController.js
+import { query, withUserLock } from '../db.js'; // query sends one SQL command to PostgreSQL; 2.9: withUserLock runs several commands as one unit, one request of a user after the other (server/db.js). import { a } from file = take the part with the name a out of that file
+import { BCRYPT_ROUNDS } from './authController.js'; // 2.9: the cost of a hash, so new passwords are as strong as the ones made at registration
+import { endSession } from '../middleware/auth.js'; // 2.9: removes the login cookie after the account is deleted
+import { validate } from '../utils/validate.js'; // 2.9: checks the fields of the request and answers 400 by itself (server/utils/validate.js)
+import { HttpError, badRequest } from '../utils/httpError.js'; // 2.9: errors with a status number; badRequest = 400 with the reason for each field (server/utils/httpError.js)
+import { broadcast } from '../utils/liveEvents.js'; // 2.9: tells open maps that zones changed (server/utils/liveEvents.js)
 import { publicUser, trustLevel, TRUST_LEVELS } from '../utils/trust.js'; // publicUser = the user without secret fields, trustLevel = points to level, TRUST_LEVELS = the list of all levels (server/utils/trust.js)
 
 /**
@@ -62,3 +71,65 @@ export async function myProfile(req, res) { // called by GET /api/users/me/profi
     })), // end of map: } ends the object, ) ends the result of the short function, ) ends .map(, the comma says that something follows
   }); // end of res.json: } ends the object, ) ends res.json(, the semicolon ends the command
 } // end of myProfile: } ends the function myProfile
+
+/**
+ * 2.9: stop with 400 if the password is not the user's password.
+ * The comparison is made inside the transaction of the caller, after the lock.
+ * @param {import('pg').PoolClient} client the connection of the transaction
+ * @param {number} userId the logged-in user
+ * @param {string} password what the user typed
+ * @param {string} field the name of the form field, so the error appears next to it
+ * Used by: only this file
+ */
+async function checkPassword(client, userId, password, field) { // not exported: only the two functions below use it
+  const { rows } = await client.query('SELECT password_hash FROM users WHERE id = $1', [userId]); // the stored hash; the user exists, because loadUser has just found them. const { a, b } = x takes the parts a and b out of the object x
+  const ok = await bcrypt.compare(password, rows[0].password_hash); // compare() hashes the typed password in the same way and says true if both are the same. await = wait for the answer before going on
+  if (!ok) throw badRequest('The password is wrong.', { [field]: 'wrong_password' }); // { [field]: ... } uses the value of field as the name, e.g. { currentPassword: 'wrong_password' }; the form shows form.wrong_password from en.js / bs.js. throw = stop here and report an error
+} // end of checkPassword: } ends the function checkPassword
+
+/**
+ * 2.9: PUT /api/users/me/password { currentPassword, newPassword } (logged-in users)
+ * The login in this browser stays open; logins in other browsers are ended,
+ * in case somebody else knew the old password.
+ * Used by: server/routes/users.js
+ */
+export async function changePassword(req, res) { // called by routes/users.js; the form is in client/src/components/AccountSettings.jsx. async = a function that may wait with await; it gives back a promise. export = other files may import it
+  const data = validate(req.body, { // only these two fields are accepted. validate(input, rules) checks the input (server/utils/validate.js)
+    currentPassword: { type: 'string', required: true, max: 72 }, // no "min": an old password is checked by comparing, not by its length. bcrypt reads at most 72 bytes
+    newPassword: { type: 'string', required: true, min: 8, max: 72 }, // the same rules as at registration (authController.js)
+  }); // end of validate: } ends the object, ) ends validate(, the semicolon ends the command
+  if (data.newPassword === data.currentPassword) { // the same password again would change nothing. === = is exactly the same. if (condition) = do it only when the condition is true
+    throw badRequest('The new password must be different from the current one.', { newPassword: 'same_as_old' }); // 400 with the reason next to the field "New password"
+  } // end of the same-password check: } ends the "if" part
+  const newHash = await bcrypt.hash(data.newPassword, BCRYPT_ROUNDS); // calculated before the lock, because it takes about 0.25 s. The plain password is never saved
+
+  await withUserLock(req.user.id, async (client) => { // everything inside is one unit: either all three steps are saved or none
+    await checkPassword(client, req.user.id, data.currentPassword, 'currentPassword'); // stops here with 400 if the current password is wrong
+    await client.query('UPDATE users SET password_hash = $1 WHERE id = $2', [newHash, req.user.id]); // save the new hash; $1 and $2 are placeholders, the values come separately
+    await client.query('DELETE FROM sessions WHERE user_id = $1 AND id <> $2', [req.user.id, req.sessionId]); // end all other logins of this user; <> = "not equal", so the login in this browser stays (req.sessionId comes from middleware/auth.js)
+  }); // end of the transaction: } ends the function, ) ends withUserLock(, the semicolon ends the command
+  res.status(204).end(); // 204 = done, there is nothing to send back. .end() finishes the answer
+} // end of changePassword: } ends the function changePassword
+
+/**
+ * 2.9: DELETE /api/users/me { password } (logged-in drivers)
+ * Deletes the account. The database deletes its logins, status reports,
+ * problem reports and "leaving now" notices with it (ON DELETE CASCADE in
+ * db/schema.sql). Admin accounts are refused, so the municipality cannot lock
+ * itself out by mistake.
+ * Used by: server/routes/users.js
+ */
+export async function deleteAccount(req, res) { // called by routes/users.js; the form is in client/src/components/AccountSettings.jsx
+  if (req.user.role === 'admin') { // checked first: an admin gets the same answer whatever was typed
+    throw new HttpError(403, 'ADMIN_CANNOT_DELETE', 'An admin account cannot be deleted here.'); // 403 = not allowed; the browser translates the code (errors.ADMIN_CANNOT_DELETE). new = make a new object of this kind
+  } // end of the admin check: } ends the "if" part
+  const data = validate(req.body, { password: { type: 'string', required: true, max: 72 } }); // the password confirms that the owner really wants this
+
+  await withUserLock(req.user.id, async (client) => { // one unit: the check and the deletion cannot be separated
+    await checkPassword(client, req.user.id, data.password, 'password'); // stops here with 400 if the password is wrong; then nothing is deleted
+    await client.query('DELETE FROM users WHERE id = $1', [req.user.id]); // one command: the database deletes the rows of the other tables by itself
+  }); // end of the transaction: } ends the function, ) ends withUserLock(, the semicolon ends the command
+  await endSession(req, res); // remove the cookie from the browser (the row in "sessions" is already gone)
+  broadcast('zones', {}); // the deleted reports no longer count, so open maps load the zones again
+  res.status(204).end(); // 204 = done, nothing to send back
+} // end of deleteAccount: } ends the function deleteAccount

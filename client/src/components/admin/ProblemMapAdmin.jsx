@@ -16,7 +16,7 @@ import L from 'leaflet'; // Leaflet itself (for bounds). without { } = the main 
 import { admin } from '../../services/api.js'; // the admin API
 import { useI18n } from '../../i18n/I18nContext.jsx'; // the texts in Bosnian and English
 import useFormat from '../../hooks/useFormat.js'; // functions that write times, prices, distances and errors as text (client/src/hooks/useFormat.js)
-import { ILIDZA_CENTER, ILIDZA_ZOOM, TILE_URL, TILE_ATTRIBUTION } from '../mapConfig.js'; // the centre, the pictures and the icons of the maps
+import { ILIDZA_CENTER, ILIDZA_ZOOM, TILE_URL, TILE_ATTRIBUTION } from '../mapConfig.js'; // the centre and zoom for all of Ilidža, and where the map pictures come from
 
 export const PROBLEM_GROUPS = ['accessible', 'pricing', 'all']; // the server knows the same three words (server/controllers/dashboardController.js). export = other files may import it. const = a name whose value is set once
 export const PROBLEM_DAYS = [30, 90, 365]; // days; the server accepts only these three numbers
@@ -44,7 +44,7 @@ function FitToData({ zones }) { // draws nothing, it only moves the map. ({ a, b
   return null; // null draws nothing
 } // end of FitToData: } ends the function FitToData
 
-export default function ProblemMapAdmin() { // AdminPage.jsx draws it. export default = the main thing of this file; it is imported without { }. Used by AdminPage.jsx
+export default function ProblemMapAdmin() { // AdminPage.jsx draws it. export default = the main thing of this file; it is imported without { }
   const { t } = useI18n(); // t('name') gives a text in the chosen language (client/src/i18n/I18nContext.jsx). const { a, b } = x takes the parts a and b out of the object x
   const { formatNumber, errorMessage } = useFormat(); // functions that write times, prices, distances and errors as text (client/src/hooks/useFormat.js)
   const [group, setGroup] = useState('accessible'); // the main reason for this map: accessible spots that are blocked. useState keeps a value between two drawings: [the value, the function that changes it]; changing it draws the component again
@@ -56,7 +56,7 @@ export default function ProblemMapAdmin() { // AdminPage.jsx draws it. export de
     let cancelled = false; // every run of the effect has its own "cancelled". let = a name whose value may change later
     admin // the object "admin" of client/src/services/api.js
       .problemMap(group, days) // GET /api/admin/problem-map?group=...&days=...
-      .then((result) => { // .then runs when the answer has arrived. .then() runs when the answer is there
+      .then((result) => { // .then() runs when the answer has arrived
         if (cancelled) return; // the admin has chosen something else in the meantime
         setData(result); // React draws the circles and the table
         setError(null); // an old error disappears
@@ -75,7 +75,7 @@ export default function ProblemMapAdmin() { // AdminPage.jsx draws it. export de
   return ( // everything inside the brackets appears on the screen
     <section className="card" aria-labelledby="problem-map-title">{/* a box with a border and a shadow. <section> = a part of the page with its own heading. className = the name(s) under which the CSS files describe the look: .card is in base.css */}
       <h2 id="problem-map-title">{t('problemMap.title')}</h2>{/* "Problem map". <h2> = a heading one level below <h1>. id = a name that exists only once on the page */}
-      <p className="muted">{t('problemMap.intro')}</p>{/* a sentence that explains this part. <p> = a paragraph. { } inside the tags = here JavaScript begins, and its result is shown */}
+      <p className="muted">{t('problemMap.intro')}</p>{/* "Where problems are reported. Use it to see where ...". <p> = a paragraph. { } inside the tags = here JavaScript begins, and its result is shown */}
       <div className="button-row problem-map__filters">{/* the two filters. <div> = a plain box that groups other elements */}
         <div className="field filters__inline">{/* group */}
           <label htmlFor="problem-map-group">{t('problemMap.group')}</label>{/* "Problems". <label> = the text of a field; htmlFor names the id of that field */}
@@ -122,7 +122,7 @@ export default function ProblemMapAdmin() { // AdminPage.jsx draws it. export de
               <th scope="col" className="num">{t('problemMap.unresolved')}</th>{/* "Not resolved" */}
             </tr>{/* end of the header row */}
           </thead>{/* end of the header */}
-          <tbody>{/* the rows with the data. <tbody> = the rows with the data */}
+          <tbody>{/* <tbody> = the rows with the data */}
             {data && zones.length === 0 && ( // no problems in this window. && = and. === = is exactly the same
               <tr>{/* one row for the whole table */}
                 <td colSpan={3} className="muted">{t('problemMap.none')}</td>{/* "No reports in this period.". <td> = a normal cell. colSpan = the cell is as wide as that many columns */}

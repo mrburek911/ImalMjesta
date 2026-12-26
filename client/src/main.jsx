@@ -10,7 +10,7 @@
  *   WatchProvider        - 2.2 "notify me when free" (uses translations, toasts, live updates)
  *   GuideProvider        - 2.2 first-visit guide (uses translations)
  *   FavoritesProvider    - 2.1 favourite zones
- *   ParkingProvider     - 2.1 parking timer, 2.7 "I parked here" (uses translations + toasts)
+ *   ParkingProvider      - 2.1 parking timer, 2.7 "I parked here" (uses translations + toasts)
  *   AuthProvider         - the logged-in user
  *
  * Uses: client/src/App.jsx, client/src/context/AuthContext.jsx,
@@ -44,17 +44,17 @@ import { AuthProvider } from './context/AuthContext.jsx'; // the user
 createRoot(document.getElementById('root')).render( // finds the empty <div id="root"> of index.html and draws the whole app into it
   <React.StrictMode>{/* only while developing: React runs some things twice to find mistakes; it draws nothing itself */}
     <BrowserRouter>{/* watches the address in the browser, so that a link changes the page without loading everything again. BrowserRouter connects the app with the address line of the browser */}
-      <SettingsProvider>{/* 2.1: everything inside may use useSettings(). <SettingsProvider> is our own component from SettingsContext.jsx; the names after it are the values it gets */}
-        <ConnectionProvider>{/* 2.4: everything inside may use useOnline(). <ConnectionProvider> is our own component from ConnectionContext.jsx; the names after it are the values it gets */}
-          <I18nProvider>{/* everything inside may use useI18n(). <I18nProvider> is our own component from I18nContext.jsx; the names after it are the values it gets */}
-            <ToastProvider>{/* everything inside may use useToast(); it also draws the messages. <ToastProvider> is our own component from ToastContext.jsx; the names after it are the values it gets */}
-              <LiveUpdatesProvider>{/* 2.1: everything inside may use useLiveEvent(); it holds the one open connection. <LiveUpdatesProvider> is our own component from LiveUpdatesContext.jsx; the names after it are the values it gets */}
-                <WatchProvider>{/* 2.2: everything inside may use useWatches(). <WatchProvider> is our own component from WatchContext.jsx; the names after it are the values it gets */}
-                  <GuideProvider>{/* 2.2: everything inside may use useGuide(); it also draws the guide window. <GuideProvider> is our own component from GuideContext.jsx; the names after it are the values it gets */}
-                    <FavoritesProvider>{/* 2.1: everything inside may use useFavorites(). <FavoritesProvider> is our own component from FavoritesContext.jsx; the names after it are the values it gets */}
-                      <ParkingProvider>{/* 2.7: everything inside may use useParking(). <ParkingProvider> is our own component from ParkingContext.jsx; the names after it are the values it gets */}
-                        <AuthProvider>{/* everything inside may use useAuth(). <AuthProvider> is our own component from AuthContext.jsx; the names after it are the values it gets */}
-                          <App />{/* all pages; because it stands in the middle, it can use everything above. <App> is our own component from App.jsx; the names after it are the values it gets */}
+      <SettingsProvider>{/* 2.1: everything inside may use useSettings(). <SettingsProvider> is our own component from SettingsContext.jsx */}
+        <ConnectionProvider>{/* 2.4: everything inside may use useOnline(). <ConnectionProvider> is our own component from ConnectionContext.jsx */}
+          <I18nProvider>{/* everything inside may use useI18n(). <I18nProvider> is our own component from I18nContext.jsx */}
+            <ToastProvider>{/* everything inside may use useToast(); it also draws the messages. <ToastProvider> is our own component from ToastContext.jsx */}
+              <LiveUpdatesProvider>{/* 2.1: everything inside may use useLiveEvent(); it holds the one open connection. <LiveUpdatesProvider> is our own component from LiveUpdatesContext.jsx */}
+                <WatchProvider>{/* 2.2: everything inside may use useWatches(). <WatchProvider> is our own component from WatchContext.jsx */}
+                  <GuideProvider>{/* 2.2: everything inside may use useGuide(); it also draws the guide window. <GuideProvider> is our own component from GuideContext.jsx */}
+                    <FavoritesProvider>{/* 2.1: everything inside may use useFavorites(). <FavoritesProvider> is our own component from FavoritesContext.jsx */}
+                      <ParkingProvider>{/* 2.7: everything inside may use useParking(). <ParkingProvider> is our own component from ParkingContext.jsx */}
+                        <AuthProvider>{/* everything inside may use useAuth(). <AuthProvider> is our own component from AuthContext.jsx */}
+                          <App />{/* all pages; because it stands in the middle, it can use everything above. <App> is our own component from App.jsx */}
                         </AuthProvider>{/* end of AuthProvider: </...> closes the tag with the same name */}
                       </ParkingProvider>{/* end of ParkingProvider */}
                     </FavoritesProvider>{/* end of FavoritesProvider */}

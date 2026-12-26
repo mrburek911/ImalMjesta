@@ -1,5 +1,5 @@
 -- =====================================================================
--- ImalMjesta 2.8 - demo data
+-- ImalMjesta 2.9 - demo data
 --
 -- Run AFTER schema.sql (npm run db:reset does both in the right order).
 --

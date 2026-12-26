@@ -100,7 +100,7 @@ export default function ReportPage() { // App.jsx shows it at the address /repor
     <div className="container container--narrow">{/* a narrow page, because there is only a form or a short text. <div> = a plain box that groups other elements. className = the name(s) under which the CSS files describe the look: .container is in base.css */}
       <div className="page-intro">{/* heading + intro */}
         <h1>{t('report.title')}</h1>{/* "Report a problem". <h1> = the most important heading; every page has exactly one. { } inside the tags = here JavaScript begins, and its result is shown */}
-        <p>{t('report.intro')}</p>{/* a sentence that explains this part. <p> = a paragraph */}
+        <p>{t('report.intro')}</p>{/* "Report a problem with the place itself, such as a ...". <p> = a paragraph */}
       </div>{/* end of the intro: </...> closes the tag with the same name */}
 
       {sent ? ( // sent: success message
@@ -159,7 +159,7 @@ export default function ReportPage() { // App.jsx shows it at the address /repor
             <FieldError name="description" error={error} />{/* the reason under the field, or nothing if the value is right (FormErrors.jsx) */}
           </div>{/* end of the field */}
 
-          <OfflineNote />{/* 2.4: why the button is switched off (nothing while online). <OfflineNote> is our own component from OfflineBanner.jsx; the names after it are the values it gets */}
+          <OfflineNote />{/* 2.4: why the button is switched off (nothing while online). <OfflineNote> is our own component from OfflineBanner.jsx */}
           <button type="submit" className="btn btn--block" disabled={submitting || !online}>{/* send. || = or. disabled = grey and not usable while the condition is true */}
             {t('report.submit')}{/* "Send report" */}
           </button>{/* end of the button */}

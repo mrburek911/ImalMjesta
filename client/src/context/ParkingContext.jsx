@@ -114,7 +114,7 @@ export function ParkingProvider({ children }) { // nothing of this is sent to th
    */
   const park = useCallback((zone) => { // ParkButton.jsx calls it
     setParking(createParking(zone)); // without a timer at first; an earlier spot is simply replaced
-    setQuestion({ kind: 'parked', zone }); // { kind: ..., zone } ParkingDialog.jsx is watching this value and opens
+    setQuestion({ kind: 'parked', zone }); // a small object { kind, zone }; ParkingDialog.jsx watches this value and opens when it is not null
   }, []); // [] = always the same function
 
   /**

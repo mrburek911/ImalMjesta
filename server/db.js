@@ -26,7 +26,7 @@ import pg from 'pg'; // the "pg" library, which speaks PostgreSQL's network lang
 // of strings. Safe here because our numeric values are small.
 pg.types.setTypeParser(pg.types.builtins.NUMERIC, (value) => parseFloat(value)); // PostgreSQL sends NUMERIC values (prices, latitude) as text to avoid rounding. This tells pg to pass such text through parseFloat, so "1.00" becomes the number 1 in every query of the app. (x) => y = a short function: it gets x and gives back y
 
-export const pool = new pg.Pool({ max: 10 }); // opening a connection is slow, so a "pool" keeps up to 10 open and lends them out. server.js, the tests and the scripts import it to close it at the end. export = other files may import it. Used by db-reset.js, secure-accounts.js, server.js, api.test.js and 1 more files
+export const pool = new pg.Pool({ max: 10 }); // opening a connection is slow, so a "pool" keeps up to 10 open and lends them out. server.js, the tests and the scripts import it to close it at the end. export = other files may import it. Used by db-reset.js, secure-accounts.js, server.js, api.test.js and security.test.js
 
 pool.on('error', (err) => { // register a listener for problems on connections that nobody is using at the moment; without it, such an error would stop the whole program
   console.error('Unexpected PostgreSQL pool error:', err.message); // only write it to the log: the pool throws the broken connection away and opens a new one when needed
@@ -83,8 +83,9 @@ const USER_LOCK = 1; // PostgreSQL's advisory locks are identified by two number
  * @param {number} userId the logged-in user
  * @param {(client: pg.PoolClient) => Promise<any>} callback the check AND the insert
  * @returns {Promise<any>} whatever the callback returns
- * Used by: server/controllers/leavingController.js, server/controllers/problemReportsController.js,
- *    server/controllers/statusReportsController.js
+ * Used by: server/controllers/leavingController.js,
+ *    server/controllers/problemReportsController.js,
+ *    server/controllers/statusReportsController.js, server/controllers/usersController.js
  */
 export function withUserLock(userId, callback) { // used by the controllers for status reports, problem reports and "leaving" notices, i.e. everything that has a limit per user
   return withTransaction(async (client) => { // start a transaction with the function above; the arrow function receives its connection as "client"

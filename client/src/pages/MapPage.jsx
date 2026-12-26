@@ -661,7 +661,7 @@ export default function MapPage() { // App.jsx shows it at the address /. export
     <div className="container map-page">{/* keeps the page from becoming too wide on big screens. <div> = a plain box that groups other elements */}
       <div className="page-intro">{/* heading + intro */}
         <h1>{t('map.title')}</h1>{/* "Parking map". <h1> = the most important heading; every page has exactly one */}
-        <p>{t('map.intro')}</p>{/* a sentence that explains this part. <p> = a paragraph */}
+        <p>{t('map.intro')}</p>{/* "Live parking situation in Ilidža. Reports from drivers ...". <p> = a paragraph */}
       </div>{/* end of the intro */}
 
       {/* 2.4: on phones the map comes first. The keys let React move the blocks instead of rebuilding them. */}
@@ -681,13 +681,13 @@ export default function MapPage() { // App.jsx shows it at the address /. export
         ))}{/* end of the statuses: ) ends the result of the short function, ) ends LEGEND.map(, } ends the JavaScript part */}
         <li>{/* accessible entry */}
           <span className="legend__marker zone-marker zone-marker--unknown zone-marker--accessible" aria-hidden="true">{/* marker with a blue ring */}
-            ?{/* only the sign; the word stands next to it */}
+            ?{/* the "?" of a zone without reports, only as an example; what matters here is the blue ring */}
           </span>{' '}{/* a space: </span> ends <span>, } ends the JavaScript part, {' '} = a real space */}
           <span>{t('panel.accessible')}</span>{/* "Has accessible spots". t('name') takes the text from en.js or bs.js */}
         </li>{/* end of the entry */}
         <li>{/* 2.1: favourite entry */}
           <span className="legend__marker zone-marker zone-marker--unknown zone-marker--favorite" aria-hidden="true">{/* marker with a star */}
-            ?{/* only the sign; the word stands next to it */}
+            ?{/* the "?" of a zone without reports, only as an example; what matters here is the star */}
           </span>{' '}{/* a space: </span> ends <span>, } ends the JavaScript part, {' '} = a real space */}
           <span>{t('favorites.legend')}</span>{/* "Favourite" */}
         </li>{/* end of the entry */}
@@ -728,7 +728,7 @@ export default function MapPage() { // App.jsx shows it at the address /. export
             <span aria-hidden="true">♿ </span>{/* only the sign; the word stands next to it */}
             {t('map.accessibleList')}{/* "Accessible parking spots" */}
           </h2>{/* end of the heading */}
-          <p className="muted">{t('map.accessibleHint')}</p>{/* a sentence that explains this part */}
+          <p className="muted">{t('map.accessibleHint')}</p>{/* "Zones known to have spots reserved for people with ..." */}
           <ul className="zone-list">{/* the zones */}
             {accessibleZones.length === 0 && <li className="muted">{t('map.noAccessible')}</li>}{/* a sentence instead of an empty list */}
             {accessibleZones.map((zone) => ( // one item per zone

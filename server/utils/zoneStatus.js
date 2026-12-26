@@ -79,7 +79,7 @@ const ZONE_STATUS_SQL = ` -- begin of the SQL text
  * @returns {{text: string, params: Array}} SQL text and its parameter values
  * Used by: server/controllers/dashboardController.js, server/controllers/zonesController.js
  */
-export function buildZoneQuery(filters = {}) { // used by zonesController.js; "= {}" allows a call without filters. export = other files may import it
+export function buildZoneQuery(filters = {}) { // used by zonesController.js and dashboardController.js; "= {}" allows a call without filters. export = other files may import it
   const where = []; // collects the conditions as texts. const = a name whose value is set once
   const params = []; // collects the values; the condition texts only contain $1, $2 ... and never the values themselves
 
@@ -115,7 +115,7 @@ export function buildZoneQuery(filters = {}) { // used by zonesController.js; "=
  * @returns {object} the zone as the frontend expects it
  * Used by: server/controllers/dashboardController.js, server/controllers/zonesController.js
  */
-export function toZone(row) { // used by zonesController.js; other controllers get their zones through findZoneOr404
+export function toZone(row) { // used by zonesController.js and dashboardController.js; other controllers get their zones through findZoneOr404 in zonesController.js
   return { // translates database names (price_per_hour) into JavaScript names (pricePerHour)
     id: row.id, // number of the zone, used in addresses such as /zones/3
     name: row.name, // name as shown on the map

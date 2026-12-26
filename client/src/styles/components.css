@@ -508,7 +508,7 @@ details.data-table summary { cursor: pointer; color: var(--color-brand); font-we
 .quick-report__login { margin: 0; } /* login hint. used in QuickReport.jsx */
 .quick-report__details { justify-self: start; } /* "All details". used in QuickReport.jsx */
 
-/* ---------- 2.2: Dialogs (first-visit guide, keyboard shortcuts) ---------- */
+/* ---------- 2.2: Dialogs (first-visit guide, keyboard shortcuts; 2.7: the parking dialog) ---------- */
 .dialog { /* native <dialog>. used in GuideContext.jsx, ParkingDialog.jsx, ShortcutHelp.jsx */
   width: min(480px, calc(100vw - 2 * var(--space-4))); /* never wider than the screen */
   max-height: calc(100vh - 2 * var(--space-4)); /* never taller than the screen */

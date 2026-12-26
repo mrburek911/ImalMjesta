@@ -68,7 +68,7 @@ export function AccessTag({ access }) { // used in the lists, the popup, the det
   return ( // everything inside the brackets appears on the screen
     <span className="tag tag--limited">{/* an amber tag */}
       <span aria-hidden="true">⚠ </span>{/* warning sign (decoration) */}
-      {t(`access.${access}`)}{/* the word itself, in the chosen language */}
+      {t(`access.${access}`)}{/* who may park here, e.g. "Customers only", in the chosen language */}
     </span> // end of the tag
   ); // end of return: ) ends what return gives back, the semicolon ends the command
 } // end of AccessTag: } ends the function AccessTag
@@ -82,7 +82,7 @@ export function AccessibleTag() { // used in the zone details
   return ( // everything inside the brackets appears on the screen
     <span className="tag tag--accessible">{/* a blue tag */}
       <span aria-hidden="true">♿ </span>{/* the wheelchair symbol (decoration) */}
-      {t('panel.accessible')}{/* the word itself, in the chosen language */}
+      {t('panel.accessible')}{/* "Has accessible spots", in the chosen language */}
     </span> // end of the tag
   ); // end of return: ) ends what return gives back, the semicolon ends the command
 } // end of AccessibleTag: } ends the function AccessibleTag

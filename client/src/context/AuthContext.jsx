@@ -6,10 +6,12 @@
  * asking GET /api/auth/me once when the app starts.
  *
  * Uses: client/src/context/ConnectionContext.jsx, client/src/services/api.js
- * Used by: client/src/components/Layout.jsx, client/src/components/ParkingDialog.jsx,
- *    client/src/components/RequireAuth.jsx, client/src/hooks/useZoneActions.js,
- *    client/src/main.jsx, client/src/pages/AdminPage.jsx, client/src/pages/LoginPage.jsx,
- *    client/src/pages/MapPage.jsx, client/src/pages/RegisterPage.jsx, client/src/pages/ZonePage.jsx
+ * Used by: client/src/components/AccountSettings.jsx, client/src/components/Layout.jsx,
+ *    client/src/components/ParkingDialog.jsx, client/src/components/RequireAuth.jsx,
+ *    client/src/hooks/useZoneActions.js, client/src/main.jsx,
+ *    client/src/pages/AdminPage.jsx, client/src/pages/LoginPage.jsx,
+ *    client/src/pages/MapPage.jsx, client/src/pages/RegisterPage.jsx,
+ *    client/src/pages/ZonePage.jsx
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'; // React building blocks. import { a } from file = take the part with the name a out of that file
 import { auth } from '../services/api.js'; // the auth API calls
@@ -70,9 +72,10 @@ export function AuthProvider({ children }) { // children = everything inside <Au
 /**
  * Hook: const { user, loading, login, register, logout } = useAuth();
  * @returns {object} the context value
- * Used by: client/src/components/Layout.jsx, client/src/components/ParkingDialog.jsx,
- *    client/src/components/RequireAuth.jsx, client/src/hooks/useZoneActions.js,
- *    client/src/pages/AdminPage.jsx, client/src/pages/LoginPage.jsx, client/src/pages/MapPage.jsx,
+ * Used by: client/src/components/AccountSettings.jsx, client/src/components/Layout.jsx,
+ *    client/src/components/ParkingDialog.jsx, client/src/components/RequireAuth.jsx,
+ *    client/src/hooks/useZoneActions.js, client/src/pages/AdminPage.jsx,
+ *    client/src/pages/LoginPage.jsx, client/src/pages/MapPage.jsx,
  *    client/src/pages/RegisterPage.jsx, client/src/pages/ZonePage.jsx
  */
 export function useAuth() { // components write: const { user } = useAuth();

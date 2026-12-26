@@ -1,10 +1,10 @@
 /**
  * ProfilePage.jsx - profile page (/profile): user info, trust level with
  * progress, own reports. Only reachable when logged in (wrapped in
- * <RequireAuth> in App.jsx). 2.3: no photos.
+ * <RequireAuth> in App.jsx). 2.3: no photos. 2.9: + change password and delete the account.
  *
- * Uses: client/src/components/StatusBadge.jsx, client/src/context/ToastContext.jsx,
- *    client/src/hooks/useFormat.js, client/src/hooks/usePageTitle.js,
+ * Uses: client/src/components/AccountSettings.jsx, client/src/components/StatusBadge.jsx,
+ *    client/src/context/ToastContext.jsx, client/src/hooks/useFormat.js, client/src/hooks/usePageTitle.js,
  *    client/src/i18n/I18nContext.jsx, client/src/services/api.js
  * Used by: client/src/App.jsx
  */
@@ -16,6 +16,7 @@ import { useToast } from '../context/ToastContext.jsx'; // small messages at the
 import useFormat from '../hooks/useFormat.js'; // functions that write times, prices, distances and errors as text (client/src/hooks/useFormat.js). without { } = the main thing ("export default") of that file
 import usePageTitle from '../hooks/usePageTitle.js'; // writes the title of the browser tab
 import { StatusBadge, ProblemStatusTag } from '../components/StatusBadge.jsx'; // badges
+import AccountSettings from '../components/AccountSettings.jsx'; // 2.9: "Change password" and "Delete my account"
 
 export default function ProfilePage() { // App.jsx shows it at the address /profile, inside <RequireAuth>. export default = the main thing of this file; it is imported without { }
   const { t } = useI18n(); // t('name') gives a text in the chosen language (client/src/i18n/I18nContext.jsx). const { a, b } = x takes the parts a and b out of the object x. const = a name whose value is set once
@@ -110,6 +111,8 @@ export default function ProfilePage() { // App.jsx shows it at the address /prof
           </ul>{/* end of the list */}
         </section>{/* end of the card */}
       </div>{/* end of the second row */}
+
+      <AccountSettings user={user} />{/* 2.9: the two account boxes. <AccountSettings> is our own component from AccountSettings.jsx; the names after it are the values it gets */}
     </div> // end of the page
   ); // end of return: ) ends what return gives back, the semicolon ends the command
 } // end of ProfilePage: } ends the function ProfilePage

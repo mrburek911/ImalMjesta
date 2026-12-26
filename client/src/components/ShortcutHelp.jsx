@@ -41,8 +41,8 @@ const ShortcutHelp = forwardRef(function ShortcutHelp(_props, ref) { // forwardR
           </div> // end of the pair: </...> closes the tag with the same name
         ))}{/* end of the pairs: ) ends the result of the short function, ) ends SHORTCUTS.map(, } ends the JavaScript part */}
       </dl>{/* end of the list */}
-      <form method="dialog">{/* a button in a method="dialog" form closes the dialog without JavaScript. <form> groups fields; its button or the Enter key triggers onSubmit */}
-        <button type="submit" className="btn">{t('shortcuts.close')}</button>{/* "Close". <button> = something to press; type="button" keeps it from sending a form */}
+      <form method="dialog">{/* a button in a method="dialog" form closes the dialog without JavaScript. <form> groups fields and buttons; this one has no onSubmit */}
+        <button type="submit" className="btn">{t('shortcuts.close')}</button>{/* "Close". <button> = something to press; type="submit" sends the form, and a form with method="dialog" closes its dialog instead of sending anything */}
       </form>{/* end of the form */}
     </dialog> // end of the dialog
   ); // end of return: ) ends what return gives back, the semicolon ends the command

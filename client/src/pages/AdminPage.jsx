@@ -259,7 +259,7 @@ function ZoneForm({ areas, form, setForm, error, saving, onSubmit, onCancel, tit
       </label>{/* end of the checkbox */}
 
       <div className="button-row">{/* buttons */}
-        <button type="submit" className="btn" disabled={saving}>{/* save. <button> = something to press; type="button" keeps it from sending a form. disabled = grey and not usable while the condition is true */}
+        <button type="submit" className="btn" disabled={saving}>{/* save. <button> = something to press; type="submit" sends the form. disabled = grey and not usable while the condition is true */}
           {t('admin.save')}{/* "Save zone" */}
         </button>{/* end of the button */}
         <button type="button" className="btn btn--ghost" onClick={onCancel}>{/* cancel. onClick = the function that runs after a click */}
@@ -360,7 +360,7 @@ export default function AdminPage() { // App.jsx shows it at the address /admin,
   function zonePayload() { // only used by saveZone below
     return { // an object with the names that the server knows (server/controllers/zonesController.js). return = the result of the function
       name: form.name, // the server cuts off spaces
-      area: form.area.trim() || null, // trim() cuts off spaces; an empty text becomes null. .trim() cuts off spaces at both ends
+      area: form.area.trim() || null, // .trim() cuts off spaces at both ends; an empty text becomes null
       lat: form.lat, // the server turns the text into a number and checks it
       lng: form.lng, // the server turns the text into a number and checks it
       type: form.type, // one of ZONE_TYPES
@@ -452,7 +452,7 @@ export default function AdminPage() { // App.jsx shows it at the address /admin,
     <div className="container">{/* keeps the page from becoming too wide on big screens. <div> = a plain box that groups other elements. className = the name(s) under which the CSS files describe the look: .container is in base.css */}
       <h1>{t('admin.title')}</h1>{/* "Admin panel". <h1> = the most important heading; every page has exactly one. { } inside the tags = here JavaScript begins, and its result is shown */}
 
-      <AdminDashboard />{/* 2.2: today at a glance. <AdminDashboard> is our own component from AdminDashboard.jsx; the names after it are the values it gets */}
+      <AdminDashboard />{/* 2.2: today at a glance. <AdminDashboard> is our own component from AdminDashboard.jsx */}
 
       <section className="card" aria-labelledby="zones-title">{/* zones: form + map + table. <section> = a part of the page with its own heading. aria-labelledby = the id of the text that gives this part its name */}
         <h2 id="zones-title">{t('admin.zones')}</h2>{/* "Zones". t('name') takes the text from en.js or bs.js. <h2> = a heading one level below <h1> */}
@@ -500,7 +500,7 @@ export default function AdminPage() { // App.jsx shows it at the address /admin,
                 <th scope="col">{t('admin.actions')}</th>{/* "Actions" */}
               </tr>{/* end of the header row */}
             </thead>{/* end of the header */}
-            <tbody>{/* the rows with the data. <tbody> = the rows with the data */}
+            <tbody>{/* <tbody> = the rows with the data */}
               {zones.map((z) => ( // one row per zone. .map() makes a new list by doing something with every element
                 <tr key={z.id}>{/* the row */}
                   <th scope="row">{/* the name is the row header */}
@@ -574,7 +574,7 @@ export default function AdminPage() { // App.jsx shows it at the address /admin,
                 <th scope="col">{t('admin.status')}</th>{/* "Status" */}
               </tr>{/* end of the header row */}
             </thead>{/* end of the header */}
-            <tbody>{/* the rows with the data. <tbody> = the rows with the data */}
+            <tbody>{/* <tbody> = the rows with the data */}
               {problems.length === 0 && ( // no reports. condition && something = draw it only if the condition is true. === = is exactly the same
                 <tr>{/* one row for the whole table */}
                   <td colSpan={6} className="muted">{/* across all columns. colSpan = the cell is as wide as that many columns */}
@@ -619,11 +619,11 @@ export default function AdminPage() { // App.jsx shows it at the address /admin,
         </div>{/* end of the wrapper */}
       </section>{/* end of the problems card */}
 
-      <ProblemMapAdmin />{/* 2.2: where problems happen. <ProblemMapAdmin> is our own component from ProblemMapAdmin.jsx; the names after it are the values it gets */}
+      <ProblemMapAdmin />{/* 2.2: where problems happen. <ProblemMapAdmin> is our own component from ProblemMapAdmin.jsx */}
 
       <section className="card" aria-labelledby="export-title">{/* monthly CSV export. <section> = a part of the page with its own heading. aria-labelledby = the id of the text that gives this part its name */}
         <h2 id="export-title">{t('admin.export')}</h2>{/* "Monthly municipality report". <h2> = a heading one level below <h1>. id = a name that exists only once on the page */}
-        <p className="muted">{t('admin.exportDesc')}</p>{/* a sentence that explains this part. <p> = a paragraph */}
+        <p className="muted">{t('admin.exportDesc')}</p>{/* "Download a CSV file (opens in Excel / LibreOffice).". <p> = a paragraph */}
         <div className="field filters__inline">{/* month. <div> = a plain box that groups other elements */}
           <label htmlFor="export-month">{t('admin.month')}</label>{/* "Month". <label> = the text of a field; htmlFor names the id of that field */}
           <input // the month input. <input> = a field; "type" says which kind

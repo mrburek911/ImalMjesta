@@ -17,7 +17,7 @@ export const IUS_CENTER = [IUS_ENTRANCE.lat, IUS_ENTRANCE.lng]; // the two numbe
 export const ILIDZA_CENTER = [43.8276, 18.3026]; // the middle between all 39 zones. Used by ProblemMapAdmin.jsx, AdminPage.jsx, MapPage.jsx
 export const ILIDZA_ZOOM = 13; // 0 = the whole world, 19 = single houses. Used by ProblemMapAdmin.jsx, AdminPage.jsx, MapPage.jsx
 
-// OpenStreetMap tiles. The server sends a Referer header (see app.js),
+// OpenStreetMap tiles. The browser sends a Referer header (server/app.js allows it),
 // which the OSM tile usage policy requires.
 export const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'; // Leaflet replaces {z} with the zoom and {x}, {y} with the place of the square picture. Used by PayPointsAdmin.jsx, ProblemMapAdmin.jsx, AdminPage.jsx, MapPage.jsx
 export const TILE_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'; // the licence of OpenStreetMap asks for this link; it stands in the corner of the map. Used by PayPointsAdmin.jsx, ProblemMapAdmin.jsx, AdminPage.jsx, MapPage.jsx

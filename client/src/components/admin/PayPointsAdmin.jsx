@@ -127,7 +127,7 @@ export default function PayPointsAdmin({ zones }) { // AdminPage.jsx draws it. e
   return ( // everything inside the brackets appears on the screen
     <section className="card" aria-labelledby="pay-admin-title">{/* a box with a border and a shadow. <section> = a part of the page with its own heading. className = the name(s) under which the CSS files describe the look: .card is in base.css */}
       <h2 id="pay-admin-title">{t('pay.adminTitle')}</h2>{/* "Places to pay". <h2> = a heading one level below <h1>. id = a name that exists only once on the page */}
-      <p className="muted">{t('pay.adminHint')}</p>{/* a sentence that explains this part. <p> = a paragraph. { } inside the tags = here JavaScript begins, and its result is shown */}
+      <p className="muted">{t('pay.adminHint')}</p>{/* "Ticket machines, kiosks and other places where drivers ...". <p> = a paragraph. { } inside the tags = here JavaScript begins, and its result is shown */}
       {zones.length === 0 ? ( // no zones yet. a ? b : c = if a is true take b, otherwise c. === = is exactly the same
         <p className="notice">{t('map.noZones')}</p> // nothing to attach a place to
       ) : ( // the form, the map and the list
@@ -163,7 +163,7 @@ export default function PayPointsAdmin({ zones }) { // AdminPage.jsx draws it. e
                 <input {...fieldProps('note', error, undefined, 'pay-note')} type="text" maxLength={120} value={form.note} onChange={update} placeholder={t('pay.notePlaceholder')} />{/* the field itself; fieldProps gives it id, name and the marks for a mistake. maxLength = the most letters one can type. onChange = the function that runs when the value changes */}
                 <FieldError name="note" error={error} id="pay-note" />{/* the reason under the field, or nothing if the value is right (FormErrors.jsx) */}
               </div>{/* end of the field */}
-              <button type="submit" className="btn" disabled={saving || !zoneId}>{/* save. || = or. <button> = something to press; type="button" keeps it from sending a form */}
+              <button type="submit" className="btn" disabled={saving || !zoneId}>{/* save. || = or. <button> = something to press; type="submit" sends the form */}
                 {t('pay.add')}{/* "Add place to pay" */}
               </button>{/* end of the button */}
             </form>{/* end of the form */}
@@ -173,7 +173,7 @@ export default function PayPointsAdmin({ zones }) { // AdminPage.jsx draws it. e
               {points.length === 0 && <li className="muted">{t('pay.none')}</li>}{/* "No places to pay entered yet.". <li> = one line of a list */}
               {points.map((p, index) => ( // each place
                 <li key={p.id} className="schedule-list__item">{/* text + delete button. key = a different value for each element of a list, so React can tell them apart */}
-                  <span>{/* the word itself, in the chosen language. <span> = a small piece inside a line */}
+                  <span>{/* the name of the place and its distance. <span> = a small piece inside a line */}
                     {pointName(p, index)}{/* note or "Ticket machine 1" */}
                     {zone && <span className="muted"> · {formatDistance(distanceMeters(zone, p))}</span>}{/* distance from the zone */}
                   </span>{/* end of the text */}

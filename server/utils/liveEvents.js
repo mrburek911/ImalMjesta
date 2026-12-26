@@ -16,7 +16,8 @@
  * Used by: server/controllers/alertsController.js, server/controllers/leavingController.js,
  *    server/controllers/payPointsController.js, server/controllers/rampSchedulesController.js,
  *    server/controllers/statusReportsController.js, server/controllers/zonesController.js,
- *    server/routes/live.js, server/server.js, tests/api/api.test.js
+ *    server/controllers/usersController.js, server/routes/live.js, server/server.js,
+ *    tests/api/api.test.js
  */
 
 const MAX_CLIENTS = 1000; // more than 1000 open tabs would use too much memory. const = a name whose value is set once
@@ -59,7 +60,7 @@ function stopHeartbeatIfIdle() { // private helper; called when a tab closes
  * @param {import('express').Response} res the response, kept open
  * Used by: server/routes/live.js
  */
-export function addLiveClient(req, res) { // routes/live.js connects this function to GET /api/live; client/src/services/api.js opens the connection. export = other files may import it
+export function addLiveClient(req, res) { // routes/live.js connects this function to GET /api/live; client/src/context/LiveUpdatesContext.jsx opens the connection. export = other files may import it
   if (clients.size >= MAX_CLIENTS) { // the limit from above is reached. >= = bigger or equal
     res.status(503).json({ error: { code: 'TOO_MANY_LISTENERS', message: 'Too many live connections. The page still refreshes every 30 seconds.' } }); // 503 = not available now. The page still works, because it also asks every 30 seconds. .json() sends or reads an object as JSON text. .status(n) sets the number of the answer: 200 = fine, 201 = made, 204 = done, 4xx = your mistake, 5xx = our mistake
     return; // do not register this connection
@@ -88,18 +89,19 @@ export function addLiveClient(req, res) { // routes/live.js connects this functi
  * @param {object} [data] small extra information, e.g. { zoneId: 3 }
  * Used by: server/controllers/alertsController.js, server/controllers/leavingController.js,
  *    server/controllers/payPointsController.js, server/controllers/rampSchedulesController.js,
- *    server/controllers/statusReportsController.js, server/controllers/zonesController.js
+ *    server/controllers/statusReportsController.js, server/controllers/usersController.js,
+ *    server/controllers/zonesController.js
  */
-export function broadcast(type, data = {}) { // used by the controllers for zones, reports, notices, ramp times, places to pay and announcements, right after saving
+export function broadcast(type, data = {}) { // used by the controllers for zones, reports, notices, ramp times, places to pay and announcements, right after saving (2.9: also after an account is deleted)
   if (clients.size === 0) return; // no open tab, nothing to do. === = is exactly the same
   writeToAll(`event: ${type}\ndata: ${JSON.stringify(data)}\n\n`); // the SSE format: a line with the event's name, a line with the data as JSON, an empty line. LiveUpdatesContext.jsx listens for these names. JSON.stringify makes text out of an object. `text ${value}` = a text with values put into it
 } // end of broadcast: } ends the function broadcast
 
 /**
- * Number of open connections (used by the tests).
+ * Number of open connections (kept for tests; nothing calls it now).
  * Used by: nobody at the moment
  */
-export function liveClientCount() { // lets the tests see how many tabs are connected
+export function liveClientCount() { // how many tabs are connected. No file calls it at the moment; it is kept for tests that want to check this
   return clients.size; // a Set has .size, not .length
 } // end of liveClientCount: } ends the function liveClientCount
 

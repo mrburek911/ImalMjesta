@@ -39,7 +39,7 @@ export function OfflineNote() { // used by ZoneDetails.jsx, QuickReport.jsx, Par
   return ( // the note
     <p className="notice offline-note">{/* soft info box */}
       <span aria-hidden="true">⚠ </span>{/* warning sign (decoration) */}
-      {t('offline.reporting')}{/* the word itself, in the chosen language */}
+      {t('offline.reporting')}{/* "Reporting needs an internet connection." in the chosen language */}
     </p> // end of the note
   ); // end of return: ) ends what return gives back, the semicolon ends the command
 } // end of OfflineNote: } ends the function OfflineNote

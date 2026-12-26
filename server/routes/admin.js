@@ -17,4 +17,4 @@ router.get('/export', admin.exportCsv); // GET /api/admin/export?type=...&month=
 router.get('/dashboard', dashboard.dashboard); // 2.2: GET /api/admin/dashboard, the numbers for AdminDashboard.jsx
 router.get('/problem-map', dashboard.problemMap); // 2.2: GET /api/admin/problem-map?group=...&days=..., the circles for ProblemMapAdmin.jsx
 
-export default router; // "default" = the main thing of this file; app.js imports it and connects it to /api/admin. export default = the main thing of this file; it is imported without { }
+export default router; // export default = the main thing of this file; it is imported without { }. app.js imports it and connects it to /api/admin

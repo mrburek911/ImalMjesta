@@ -52,7 +52,7 @@ async function loadPage(request) { // request = what the browser wants to load. 
   try { // fetch throws an error without a connection. try = if something goes wrong in here, catch takes over
     return await fetch(request); // so nobody is ever stuck on an old version while there is a connection. await = wait for the answer before going on. return = the result of the function
   } catch (error) { // no answer from the server
-    const saved = await (await caches.open(CACHE)).match(PAGE); // the page that was stored during 'install'. .match() looks for the pattern in the text
+    const saved = await (await caches.open(CACHE)).match(PAGE); // the page that was stored during 'install'. Here .match() looks in the cache for a stored answer to this address
     if (saved) return saved; // the app opens and shows "You are offline". if (condition) = do it only when the condition is true
     throw error; // throw it again: then the browser shows its normal error page
   } // end of try/catch: } ends the "catch" part
@@ -64,7 +64,7 @@ async function loadPage(request) { // request = what the browser wants to load. 
  * @returns {Promise<Response>} the file
  */
 async function loadFile(request) { // files such as index-abc.js never change their content under the same name, so the stored copy is always right
-  const saved = await (await caches.open(CACHE)).match(request); // undefined if it is not stored
+  const saved = await (await caches.open(CACHE)).match(request); // cache .match() looks for a stored copy of this file; undefined if it is not stored
   return saved ?? fetch(request); // ?? = if there is no copy, ask the server
 } // end of loadFile: } ends the function loadFile
 

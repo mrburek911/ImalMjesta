@@ -13,7 +13,8 @@
  * Uses: server/db.js, server/utils/httpError.js
  * Used by: server/app.js, server/controllers/authController.js, server/routes/admin.js,
  *    server/routes/alerts.js, server/routes/leaving.js, server/routes/problemReports.js,
- *    server/routes/statusReports.js, server/routes/users.js, server/routes/zones.js
+ *    server/routes/statusReports.js, server/routes/users.js, server/routes/zones.js,
+ *    server/controllers/usersController.js (2.9: endSession)
  */
 import { randomUUID } from 'node:crypto'; // from Node's crypto module: creates a random id such as "3b241101-e2bb-4255-8caf-4136c566a962" that nobody can guess. import { a } from file = take the part with the name a out of that file
 import jwt from 'jsonwebtoken'; // library for JSON Web Tokens: small texts with a signature that only our secret can create. without { } = the main thing ("export default") of that file
@@ -132,9 +133,9 @@ export async function startSession(res, user) { // called by register and login 
  * user's logins in other browsers stay open.
  * @param {import('express').Request} req the request
  * @param {import('express').Response} res the response
- * Used by: server/controllers/authController.js
+ * Used by: server/controllers/authController.js, server/controllers/usersController.js
  */
-export async function endSession(req, res) { // called by logout in controllers/authController.js. async = a function that may wait with await; it gives back a promise
+export async function endSession(req, res) { // called by logout in controllers/authController.js (2.9: also by deleteAccount in controllers/usersController.js). async = a function that may wait with await; it gives back a promise
   if (req.sessionId) await query('DELETE FROM sessions WHERE id = $1', [req.sessionId]); // 2.6: only if there is an open login. Without its row, loadUser no longer accepts the token, so even a copied cookie is useless
   res.clearCookie(AUTH_COOKIE, { httpOnly: true, sameSite: 'strict', path: '/' }); // tell the browser to delete the cookie; the options must be the same as when it was set, otherwise the browser keeps it
 } // end of endSession: } ends the function endSession

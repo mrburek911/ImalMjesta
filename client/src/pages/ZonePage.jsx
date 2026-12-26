@@ -3,6 +3,7 @@
  * report buttons and "leaving now". 2.1 adds the typical occupancy for
  * every hour of a chosen weekday and the planned ramp closures.
  * Reloads instantly through live updates and every 30 seconds as a fallback.
+ * 2.7: the details also show "I parked here" (through ZoneDetails.jsx).
  *
  * Uses: client/src/components/StatusBadge.jsx, client/src/components/ZoneDetails.jsx,
  *    client/src/context/AuthContext.jsx, client/src/context/ConnectionContext.jsx,
@@ -46,7 +47,7 @@ function TypicalDay({ zoneId }) { // only used in this file. ({ a, b }) = the fu
     let cancelled = false; // every run of the effect has its own "cancelled". let = a name whose value may change later
     zonesApi // the object "zones" of client/src/services/api.js, here under the name zonesApi
       .typical(zoneId, day ?? undefined) // GET /api/zones/:id/typical?day=...; undefined leaves "day" out. ?? = take the value on the right if the left one is missing (null or undefined)
-      .then((result) => { // .then runs when the answer has arrived. .then() runs when the answer is there
+      .then((result) => { // .then() runs when the answer has arrived
         if (cancelled) return; // the user has chosen another day in the meantime. return = leave the function here. if (condition) = do it only when the condition is true
         setData(result); // React draws the table
         setError(null); // an old error disappears
@@ -88,7 +89,7 @@ function TypicalDay({ zoneId }) { // only used in this file. ({ a, b }) = the fu
                 <th scope="col">{t('typical.reports')}</th>{/* "Reports" */}
               </tr>{/* end of the header row */}
             </thead>{/* end of the header */}
-            <tbody>{/* the rows with the data. <tbody> = the rows with the data */}
+            <tbody>{/* <tbody> = the rows with the data */}
               {rows.map((h) => ( // one row per hour
                 <tr key={h.hour} className={isToday && h.hour === data.currentHour ? 'is-current' : undefined}>{/* the class "is-current" colours the row (components.css) */}
                   <th scope="row">{formatHour(h.hour)}</th>{/* "08:00" */}

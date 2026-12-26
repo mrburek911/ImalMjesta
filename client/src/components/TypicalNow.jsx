@@ -27,7 +27,7 @@ export default function TypicalNow({ zoneId }) { // used by ZoneDetails.jsx. exp
     setData(null); // the numbers of the old zone must not stand next to the new name
     zonesApi // the object "zones" of client/src/services/api.js, here under the name zonesApi
       .typical(zoneId) // GET /api/zones/:id/typical; without a day the server takes today in Sarajevo
-      .then((result) => { // .then runs when the answer has arrived. .then() runs when the answer is there
+      .then((result) => { // .then() runs when the answer has arrived
         if (!cancelled) setData(result); // the user may have opened another zone in the meantime. ! = not. if (condition) = do it only when the condition is true
       }) // end of then: } ends the function, ) ends then(
       .catch(() => {}); // () => {} does nothing: this line of text is not essential. .catch() runs if something went wrong

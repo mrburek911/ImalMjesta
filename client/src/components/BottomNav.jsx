@@ -37,7 +37,7 @@ function Icon({ name }) { // draws one of the drawings above. ({ a, b }) = the f
  *   onToggleMenu open / close the full menu
  *   menuRef      ref to the Menu button (focus returns there)
  */
-export default function BottomNav({ user, menuOpen, onToggleMenu, menuRef }) { // Layout.jsx draws it; components.css shows it only on narrow screens. export default = the main thing of this file; it is imported without { }
+export default function BottomNav({ user, menuOpen, onToggleMenu, menuRef }) { // Layout.jsx draws it; base.css shows it only on narrow screens. export default = the main thing of this file; it is imported without { }
   const { t } = useI18n(); // t('name') gives a text in the chosen language (client/src/i18n/I18nContext.jsx). const { a, b } = x takes the parts a and b out of the object x
   const location = useLocation(); // location.pathname and location.search = the present address
   const items = [ // one object per link: address, icon, visible text and full name

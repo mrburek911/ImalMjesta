@@ -66,7 +66,7 @@ export default function RampScheduleAdmin({ zones }) { // AdminPage.jsx draws it
     try { // without a connection, for example; then "catch" below takes over
       const result = await zonesApi.addRampEntry(zoneId, { // POST /api/zones/:id/ramp-schedule
         weekday: Number(form.weekday), // the select gives text, the server wants a number. Number() makes a number out of text
-        startsAt: form.startsAt.trim(), // trim() cuts off spaces at both ends. .trim() cuts off spaces at both ends
+        startsAt: form.startsAt.trim(), // .trim() cuts off spaces at both ends
         endsAt: form.endsAt.trim(), // 24:00 = midnight at the end of the day
         note: form.note.trim(), // '' is allowed
       }); // end of the request: } ends the object, ) ends zonesApi.addRampEntry(, the semicolon ends the command
@@ -94,7 +94,7 @@ export default function RampScheduleAdmin({ zones }) { // AdminPage.jsx draws it
   return ( // everything inside the brackets appears on the screen
     <section className="card" aria-labelledby="ramp-title">{/* a box with a border and a shadow. <section> = a part of the page with its own heading. className = the name(s) under which the CSS files describe the look: .card is in base.css */}
       <h2 id="ramp-title">{t('admin.rampSchedule')}</h2>{/* "Ramp schedule". <h2> = a heading one level below <h1>. id = a name that exists only once on the page */}
-      <p className="muted">{t('admin.scheduleHint')}</p>{/* a sentence that explains this part. <p> = a paragraph. { } inside the tags = here JavaScript begins, and its result is shown */}
+      <p className="muted">{t('admin.scheduleHint')}</p>{/* "Weekly times when a ramp is down (Sarajevo time). While ...". <p> = a paragraph. { } inside the tags = here JavaScript begins, and its result is shown */}
       {rampZones.length === 0 ? ( // no zone has a ramp. a ? b : c = if a is true take b, otherwise c
         <p className="notice">{t('admin.noRampZones')}</p> // tell the admin what to do
       ) : ( // the form and the list
@@ -158,7 +158,7 @@ export default function RampScheduleAdmin({ zones }) { // AdminPage.jsx draws it
               <input {...fieldProps('note', error, undefined, 'ramp-note')} type="text" maxLength={120} value={form.note} onChange={update} />{/* the field itself; fieldProps gives it id, name and the marks for a mistake */}
               <FieldError name="note" error={error} id="ramp-note" />{/* the reason under the field, or nothing if the value is right (FormErrors.jsx) */}
             </div>{/* end of the field */}
-            <button type="submit" className="btn" disabled={saving || !zoneId}>{/* send. || = or. <button> = something to press; type="button" keeps it from sending a form */}
+            <button type="submit" className="btn" disabled={saving || !zoneId}>{/* send. || = or. <button> = something to press; type="submit" sends the form */}
               {t('admin.addEntry')}{/* "Add closure" */}
             </button>{/* end of the button */}
           </form>{/* end of the form */}

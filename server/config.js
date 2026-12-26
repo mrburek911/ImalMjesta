@@ -16,8 +16,8 @@ import { fileURLToPath } from 'node:url'; // one function from Node's url module
 import dotenv from 'dotenv'; // outside library (see package.json); it copies the KEY=value lines of a .env file into process.env, where every other file can read them
 
 // The project root folder: one level above this "server" folder.
-export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); // read from the inside out: import.meta.url is this file's own address, fileURLToPath makes it a path, dirname cuts off "config.js" (leaving the "server" folder), and resolve(..., '..') goes one folder up. "export" lets app.js use it. Result: the full path of ImalMjesta_2.8. Used by app.js
-export const PRIVATE_DIR = path.join(ROOT, '#_NOT_FOR_GITHUB'); // join puts the two parts together with a slash: <project>/#_NOT_FOR_GITHUB, the folder with everything that must stay private. path.join puts the parts of a path together with the right slash. const = a name whose value is set once
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); // read from the inside out: import.meta.url is this file's own address, fileURLToPath makes it a path, dirname cuts off "config.js" (leaving the "server" folder), and resolve(..., '..') goes one folder up. "export" lets app.js use it. Result: the full path of ImalMjesta_2.9. Used by app.js
+export const PRIVATE_DIR = path.join(ROOT, '#_NOT_FOR_GITHUB'); // path.join puts the two parts together with the right slash: <project>/#_NOT_FOR_GITHUB, the folder with everything that must stay private. const = a name whose value is set once
 export const ENV_FILE = path.join(PRIVATE_DIR, '.env'); // the full path of the private settings file; app.js also shows it in its error message when the secret is missing. Used by app.js
 
 // Load the settings. Values that are ALREADY set in the environment win

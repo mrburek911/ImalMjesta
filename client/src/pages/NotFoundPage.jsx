@@ -15,7 +15,7 @@ export default function NotFoundPage() { // App.jsx shows it for "*" = every add
   return ( // everything inside the brackets appears on the screen. return = the result of the function
     <div className="container container--narrow">{/* a narrow page, because there is only a form or a short text. <div> = a plain box that groups other elements. className = the name(s) under which the CSS files describe the look: .container is in base.css */}
       <h1>{t('notFound.title')}</h1>{/* "Page not found". <h1> = the most important heading; every page has exactly one. { } inside the tags = here JavaScript begins, and its result is shown */}
-      <p>{t('notFound.text')}</p>{/* a sentence that explains this part. <p> = a paragraph */}
+      <p>{t('notFound.text')}</p>{/* "The page you are looking for does not exist or has been ...". <p> = a paragraph */}
       <p>{/* back link */}
         <Link className="btn" to="/">{/* styled as a button. Link (react-router-dom) = a link that changes the page without loading it again; "to" is the address */}
           {t('zone.backToMap')}{/* "Back to the map" */}

@@ -17,7 +17,7 @@ export default function RequireAuth({ children }) { // App.jsx wraps the pages /
   const { user, loading } = useAuth(); // from AuthContext.jsx. const { a, b } = x takes the parts a and b out of the object x. const = a name whose value is set once
   const location = useLocation(); // the page that the visitor wanted to open
 
-  if (loading) return <Loading />; // the answer to "who am I?" has not arrived yet; without this line a logged-in user would be sent away for a moment. <Loading> is our own component from Loading.jsx; the names after it are the values it gets. return = the result of the function
+  if (loading) return <Loading />; // the answer to "who am I?" has not arrived yet; without this line a logged-in user would be sent away for a moment. <Loading> is our own component from Loading.jsx. return = the result of the function
   if (!user) { // a guest. ! = not. if (condition) = do it only when the condition is true
     const next = encodeURIComponent(location.pathname + location.search); // LoginPage.jsx reads "next" and comes back to this address. encodeURIComponent writes special signs in a form that is allowed in an address
     return <Navigate to={`/login?next=${next}`} replace />; // replace = the protected page is not kept in the history, so "Back" does not lead into a circle. Navigate = go to another address at once. `text ${value}` = a text with values put into it

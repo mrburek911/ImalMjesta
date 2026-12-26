@@ -4,7 +4,7 @@
  * "never save the API or map tiles" and "the newest page first" are checked
  * without a browser.
  *
- * Uses: no other file of the project
+ * Uses: no other file of the project as an import (client/src/sw/sw.js is read as text)
  * Used by: the command "npm test"
  */
 import { test } from 'node:test'; // one test case; belongs to Node, no extra package is needed. import { a } from file = take the part with the name a out of that file

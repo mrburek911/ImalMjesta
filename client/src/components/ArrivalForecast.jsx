@@ -35,7 +35,7 @@ export default function ArrivalForecast({ zoneId, zoneStatus, idPrefix = 'zone' 
     setFailed(false); // a new try, so the old error does not count any more
     zonesApi // the object "zones" of client/src/services/api.js, here under the name zonesApi
       .forecast(zoneId, minutes) // GET /api/zones/:id/forecast?minutes=...; the rules are in server/utils/forecast.js
-      .then((result) => { // .then runs when the answer has arrived. .then() runs when the answer is there
+      .then((result) => { // .then() runs when the answer has arrived
         if (!cancelled) setData(result); // if the user has chosen something else in the meantime, this answer is thrown away. ! = not. if (condition) = do it only when the condition is true
       }) // end of then: } ends the function, ) ends then(
       .catch(() => { // .catch runs if the request has failed

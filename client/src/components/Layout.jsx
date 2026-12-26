@@ -91,7 +91,7 @@ export default function Layout() { // App.jsx puts every page inside it. export 
     const measure = () => { // called now and after every change of a size
       const root = document.documentElement; // variables of the CSS are set on this element
       const header = headerRef.current.offsetHeight; // offsetHeight = the height in pixels
-      root.style.setProperty('--header-height', `${header}px`); // components.css reads it with var(--header-height). `text ${value}` = a text with values put into it
+      root.style.setProperty('--header-height', `${header}px`); // base.css reads it with var(--header-height). `text ${value}` = a text with values put into it
       root.style.setProperty('--top-height', `${header + bannersRef.current.offsetHeight}px`); // components.css reads it with var(--top-height) and gives the rest of the screen to the map
     }; // end of measure: } ends the function, the semicolon ends the command
     measure(); // the first measurement
@@ -167,16 +167,16 @@ export default function Layout() { // App.jsx puts every page inside it. export 
             </ul>{/* end of the list */}
           </nav>{/* end of the navigation */}
           <div className="header__tools">{/* 2.1: display settings + language together */}
-            <DisplaySettings />{/* 2.1: theme and text size. <DisplaySettings> is our own component from DisplaySettings.jsx; the names after it are the values it gets */}
+            <DisplaySettings />{/* 2.1: theme and text size. <DisplaySettings> is our own component from DisplaySettings.jsx */}
             <LanguageSwitch />{/* BS / EN. <LanguageSwitch> is written further up in this file */}
           </div>{/* end of the tools */}
         </div>{/* end of the inner header */}
       </header>{/* end of the header */}
 
       <div ref={bannersRef}>{/* 2.4: all banners together (measured for the map height) */}
-        <OfflineBanner />{/* 2.4: "You are offline" (empty while online). <OfflineBanner> is our own component from OfflineBanner.jsx; the names after it are the values it gets */}
-        <AlertBanner />{/* 2.1: announcements (renders nothing when there are none). <AlertBanner> is our own component from AlertBanner.jsx; the names after it are the values it gets */}
-        <ParkingBanner />{/* 2.7: where the driver is parked, and the timer (renders nothing when not parked). <ParkingBanner> is our own component from ParkingBanner.jsx; the names after it are the values it gets */}
+        <OfflineBanner />{/* 2.4: "You are offline" (empty while online). <OfflineBanner> is our own component from OfflineBanner.jsx */}
+        <AlertBanner />{/* 2.1: announcements (renders nothing when there are none). <AlertBanner> is our own component from AlertBanner.jsx */}
+        <ParkingBanner />{/* 2.7: where the driver is parked, and the timer (renders nothing when not parked). <ParkingBanner> is our own component from ParkingBanner.jsx */}
       </div>{/* end of the banners */}
 
       <main id="main" ref={mainRef} tabIndex={-1}>{/* the skip link target; focusable by code. <main> = the real content; it exists once per page. tabIndex={-1} = can get the focus from code, but not with the Tab key */}
@@ -190,7 +190,7 @@ export default function Layout() { // App.jsx puts every page inside it. export 
         </p>{/* end of the line */}
       </footer>{/* end of the footer */}
 
-      <ParkingDialog />{/* 2.7: hidden until "I parked here" or "I'm leaving now". <ParkingDialog> is our own component from ParkingDialog.jsx; the names after it are the values it gets */}
+      <ParkingDialog />{/* 2.7: hidden until "I parked here" or "I'm leaving now". <ParkingDialog> is our own component from ParkingDialog.jsx */}
       <BottomNav user={user} menuOpen={menuOpen} onToggleMenu={() => setMenuOpen((open) => !open)} menuRef={menuButtonRef} />{/* (open) => !open turns true into false and the other way round. <BottomNav> is our own component from BottomNav.jsx; the names after it are the values it gets. ! = not */}
     </> // end of the fragment
   ); // end of return: ) ends what return gives back, the semicolon ends the command

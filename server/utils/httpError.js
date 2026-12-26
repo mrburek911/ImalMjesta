@@ -11,11 +11,13 @@
  * Uses: no other file of the project
  * Used by: server/controllers/adminController.js, server/controllers/alertsController.js,
  *    server/controllers/authController.js, server/controllers/payPointsController.js,
- *    server/controllers/problemReportsController.js, server/controllers/rampSchedulesController.js,
- *    server/controllers/statusReportsController.js, server/controllers/zonesController.js,
- *    server/middleware/auth.js, server/middleware/errorHandler.js, server/utils/validate.js
+ *    server/controllers/problemReportsController.js,
+ *    server/controllers/rampSchedulesController.js,
+ *    server/controllers/statusReportsController.js, server/controllers/usersController.js,
+ *    server/controllers/zonesController.js, server/middleware/auth.js,
+ *    server/middleware/errorHandler.js, server/utils/validate.js
  */
-export class HttpError extends Error { // "extends Error": our class can do everything a normal JavaScript error can, and adds three values. errorHandler.js recognises it with instanceof. export = other files may import it. Used by authController.js, payPointsController.js, rampSchedulesController.js, errorHandler.js
+export class HttpError extends Error { // "extends Error": our class can do everything a normal JavaScript error can, and adds three values. errorHandler.js recognises it with instanceof. export = other files may import it. Used by authController.js, payPointsController.js, rampSchedulesController.js, usersController.js, errorHandler.js
   /**
    * @param {number} status  HTTP status code, e.g. 400
    * @param {string} code    short code the frontend translates, e.g. 'VALIDATION_ERROR'
@@ -33,9 +35,10 @@ export class HttpError extends Error { // "extends Error": our class can do ever
 /**
  * 400: some input fields are invalid.
  * Used by: server/controllers/adminController.js, server/controllers/alertsController.js,
- *    server/controllers/payPointsController.js, server/controllers/rampSchedulesController.js,
- *    server/controllers/statusReportsController.js, server/controllers/zonesController.js,
- *    server/utils/validate.js
+ *    server/controllers/payPointsController.js,
+ *    server/controllers/rampSchedulesController.js,
+ *    server/controllers/statusReportsController.js, server/controllers/usersController.js,
+ *    server/controllers/zonesController.js, server/utils/validate.js
  */
 export const badRequest = (message, details) => // an arrow function in a constant: badRequest('text', {...}) creates the error; the caller throws it. Used by validate.js and several controllers. (x) => y = a short function: it gets x and gives back y. const = a name whose value is set once
   new HttpError(400, 'VALIDATION_ERROR', message, details); // 400 with the fixed code VALIDATION_ERROR; the forms in the frontend show the details next to their fields. new = make a new object of this kind

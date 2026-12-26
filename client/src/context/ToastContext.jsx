@@ -4,11 +4,13 @@
  * Usage: const showToast = useToast(); showToast(t('panel.reportSent'), 'success');
  *
  * Uses: no other file of the project
- * Used by: client/src/components/FavoriteButton.jsx, client/src/components/Layout.jsx,
- *    client/src/components/ParkingDialog.jsx, client/src/components/WatchButton.jsx,
- *    client/src/components/admin/AlertsAdmin.jsx, client/src/components/admin/PayPointsAdmin.jsx,
- *    client/src/components/admin/RampScheduleAdmin.jsx, client/src/context/ParkingContext.jsx,
- *    client/src/context/WatchContext.jsx, client/src/hooks/useZoneActions.js, client/src/main.jsx,
+ * Used by: client/src/components/AccountSettings.jsx, client/src/components/FavoriteButton.jsx,
+ *    client/src/components/Layout.jsx, client/src/components/ParkingDialog.jsx,
+ *    client/src/components/WatchButton.jsx, client/src/components/admin/AlertsAdmin.jsx,
+ *    client/src/components/admin/PayPointsAdmin.jsx,
+ *    client/src/components/admin/RampScheduleAdmin.jsx,
+ *    client/src/context/ParkingContext.jsx, client/src/context/WatchContext.jsx,
+ *    client/src/hooks/useZoneActions.js, client/src/main.jsx,
  *    client/src/pages/AdminPage.jsx, client/src/pages/MapPage.jsx,
  *    client/src/pages/ProfilePage.jsx, client/src/pages/ReportPage.jsx,
  *    client/src/pages/StatsPage.jsx
@@ -65,14 +67,15 @@ export function ToastProvider({ children }) { // it gives a function to everybod
 /**
  * Hook: const showToast = useToast();
  * @returns {Function} showToast(message, type)
- * Used by: client/src/components/FavoriteButton.jsx, client/src/components/Layout.jsx,
- *    client/src/components/ParkingDialog.jsx, client/src/components/WatchButton.jsx,
- *    client/src/components/admin/AlertsAdmin.jsx, client/src/components/admin/PayPointsAdmin.jsx,
- *    client/src/components/admin/RampScheduleAdmin.jsx, client/src/context/ParkingContext.jsx,
- *    client/src/context/WatchContext.jsx, client/src/hooks/useZoneActions.js,
- *    client/src/pages/AdminPage.jsx, client/src/pages/MapPage.jsx,
- *    client/src/pages/ProfilePage.jsx, client/src/pages/ReportPage.jsx,
- *    client/src/pages/StatsPage.jsx
+ * Used by: client/src/components/AccountSettings.jsx, client/src/components/FavoriteButton.jsx,
+ *    client/src/components/Layout.jsx, client/src/components/ParkingDialog.jsx,
+ *    client/src/components/WatchButton.jsx, client/src/components/admin/AlertsAdmin.jsx,
+ *    client/src/components/admin/PayPointsAdmin.jsx,
+ *    client/src/components/admin/RampScheduleAdmin.jsx,
+ *    client/src/context/ParkingContext.jsx, client/src/context/WatchContext.jsx,
+ *    client/src/hooks/useZoneActions.js, client/src/pages/AdminPage.jsx,
+ *    client/src/pages/MapPage.jsx, client/src/pages/ProfilePage.jsx,
+ *    client/src/pages/ReportPage.jsx, client/src/pages/StatsPage.jsx
  */
 export function useToast() { // components write: const showToast = useToast();
   const context = useContext(ToastContext); // reads the value of the provider in main.jsx

@@ -124,7 +124,7 @@
 
 /* ---------- Reset ---------- */
 *, *::before, *::after { box-sizing: border-box; } /* width includes padding and border. ::before / ::after = an extra element that only exists in the CSS. * = every element. box-sizing: border-box = the edge and the inner space are part of the width */
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-height, 4rem) + var(--space-2)); } /* phones must not enlarge text by themselves; 2.4: the sticky header never covers what the page scrolls to. an old rule: phones may not change the letter size by themselves. scroll-padding = keep this much space at the edge when jumping to a part of the page */
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-height, 4rem) + var(--space-2)); } /* phones must not enlarge text by themselves; 2.4: the sticky header never covers what the page scrolls to. -webkit- = an old name that some phone browsers still need. scroll-padding = keep this much space at the edge when jumping to a part of the page */
 body { /* the whole page */
   margin: 0; /* no default margin. margin = space outside the edge; "auto" shares the free space */
   font-family: var(--font); /* the device's font. font-family = the letters; the next name is used if the first is missing. var(--x) = the value of the variable --x, defined at the top of base.css */

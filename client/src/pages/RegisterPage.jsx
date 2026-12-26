@@ -29,7 +29,7 @@ export default function RegisterPage() { // App.jsx shows it at the address /reg
   usePageTitle(t('auth.registerTitle')); // usePageTitle writes it into the tab of the browser. t('name') takes the text from en.js or bs.js
 
   const next = safeNextPath(location.search); // only addresses of our own site are allowed, otherwise "/" (client/src/utils/safeNext.js)
-  if (loading) return <Loading />; // the answer to "who am I?" has not arrived yet. <Loading> is our own component from Loading.jsx; the names after it are the values it gets. return = the result of the function
+  if (loading) return <Loading />; // the answer to "who am I?" has not arrived yet. <Loading> is our own component from Loading.jsx. return = the result of the function
   if (user && !submitting) return <Navigate to={next} replace />; // replace = this page is not kept in the history, so "Back" does not lead into a circle. Navigate = go to another address at once. && = and
 
   async function handleSubmit(event) { // the event "submit": the button was clicked or Enter was pressed. async = a function that may wait with await; it gives back a promise
@@ -88,7 +88,7 @@ export default function RegisterPage() { // App.jsx shows it at the address /reg
           </span>{/* end of the hint */}
           <FieldError name="password" error={error} />{/* the reason under the field, or nothing if the value is right (FormErrors.jsx) */}
         </div>{/* end of the field */}
-        <button type="submit" className="btn btn--block" disabled={submitting}>{/* full-width button. <button> = something to press; type="button" keeps it from sending a form. disabled = grey and not usable while the condition is true */}
+        <button type="submit" className="btn btn--block" disabled={submitting}>{/* full-width button. <button> = something to press; type="submit" sends the form. disabled = grey and not usable while the condition is true */}
           {t('auth.registerButton')}{/* "Create account" */}
         </button>{/* end of the button */}
       </form>{/* end of the form */}

@@ -39,7 +39,7 @@ export default function DisplaySettings() { // Layout.jsx draws it in the header
   }, []); // [] = only once
 
   return ( // everything inside the brackets appears on the screen
-    <details ref={ref} className="display-settings">{/* opens and closes by itself. <details> opens and closes by itself. ref = connects the element with a box made by useRef */}
+    <details ref={ref} className="display-settings">{/* <details> opens and closes by itself, no JavaScript needed. ref = connects the element with a box made by useRef */}
       <summary className="display-settings__toggle">{/* the button. <summary> = the line that is always visible and opens the rest. className = the name(s) under which the CSS files describe the look: .display-settings__toggle is in components.css */}
         <span aria-hidden="true">◐ </span>{/* half-moon symbol (decoration). <span> = a small piece inside a line. aria-hidden = screen readers skip it */}
         {t('nav.display')}{/* "Display". t('name') takes the text from en.js or bs.js. { } inside the tags = here JavaScript begins, and its result is shown */}

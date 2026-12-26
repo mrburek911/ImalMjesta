@@ -13,7 +13,7 @@ const bs = { // the Bosnian dictionary
     name: 'ImalMjesta', // the app's name. Used in Layout.jsx, WatchContext.jsx, usePageTitle.js
     skipToContent: 'Preskoči na glavni sadržaj', // link for keyboard users that jumps over the menu. Used in Layout.jsx
     loading: 'Učitavanje…', // shown while data loads. Used in AdminDashboard.jsx, ArrivalForecast.jsx, Loading.jsx and 3 more
-    footer: 'ImalMjesta v2.8 · studentski projekat · podaci karte © OpenStreetMap saradnici', // footer line. Used in Layout.jsx
+    footer: 'ImalMjesta v2.9 · studentski projekat · podaci karte © OpenStreetMap saradnici', // footer line. Used in Layout.jsx
   }, // } closes the group "app"; the comma separates the groups
   nav: { // navigation menu
     label: 'Glavna navigacija', // name of the menu for screen readers. Used in Layout.jsx
@@ -292,6 +292,19 @@ const bs = { // the Bosnian dictionary
     active: 'aktivna', // report still counts. Used in ProfilePage.jsx
     expired: 'istekla', // report no longer counts. Used in ProfilePage.jsx
   }, // } closes the group "profile"; the comma separates the groups
+  account: { // 2.9: change password and delete the account (AccountSettings.jsx)
+    passwordTitle: 'Promjena lozinke', // heading of the first box. Used in AccountSettings.jsx
+    currentPassword: 'Trenutna lozinka', // label. Used in AccountSettings.jsx
+    newPassword: 'Nova lozinka', // label. Used in AccountSettings.jsx
+    passwordButton: 'Promijeni lozinku', // button. Used in AccountSettings.jsx
+    passwordChanged: 'Lozinka je promijenjena. U drugim preglednicima u kojima ste bili prijavljeni sada ste odjavljeni.', // message after the change. Used in AccountSettings.jsx
+    deleteTitle: 'Izbriši moj račun', // heading of the second box. Used in AccountSettings.jsx
+    deleteText: 'Ovim se brišu vaš račun, vaše prijave stanja, vaše prijave problema i vaše obavijesti "Upravo odlazim". To se ne može poništiti.', // what happens. Used in AccountSettings.jsx
+    deleteLocal: 'Vaši favoriti, vaše parking mjesto i postavke prikaza čuvaju se samo u ovom pregledniku, pa ostaju.', // what stays. Used in AccountSettings.jsx
+    deletePassword: 'Vaša lozinka (za potvrdu)', // label. Used in AccountSettings.jsx
+    deleteButton: 'Trajno izbriši moj račun', // red button. Used in AccountSettings.jsx
+    deleted: 'Vaš račun je izbrisan.', // message after the deletion. Used in AccountSettings.jsx
+  }, // } closes the group "account"; the comma separates the groups
   stats: { // statistics page
     title: 'Statistika', // heading. Used in StatsPage.jsx
     intro: 'Na osnovu prijava iz zadnjih 30 dana. Otvoreni podaci za općinu i sve građane.', // text. Used in StatsPage.jsx
@@ -402,7 +415,7 @@ const bs = { // the Bosnian dictionary
     name: 'Ime', // label. Used in RegisterPage.jsx
     email: 'E-mail', // label. Used in LoginPage.jsx, ProfilePage.jsx, RegisterPage.jsx
     password: 'Lozinka', // label. Used in LoginPage.jsx, RegisterPage.jsx
-    passwordHint: 'Najmanje 8 znakova.', // hint. Used in RegisterPage.jsx
+    passwordHint: 'Najmanje 8 znakova.', // hint. Used in RegisterPage.jsx, AccountSettings.jsx (2.9)
     loginButton: 'Prijavi se', // button. Used in LoginPage.jsx
     registerButton: 'Napravi račun', // button. Used in RegisterPage.jsx
     noAccount: 'Nemate račun?', // text before the register link. Used in LoginPage.jsx
@@ -426,10 +439,10 @@ const bs = { // the Bosnian dictionary
     noAccount1: 'Karta uživo s trenutnim ažuriranjima, upute za vožnju, "Najbolje mjesto sada" i uobičajena zauzetost za svaki sat.', // 2.1: list item. Used in AboutPage.jsx
     noAccount2: 'Favoriti, gdje ste parkirali i parking tajmer s podsjetnikom - čuvaju se samo u vašem pregledniku.', // 2.1: list item. Used in AboutPage.jsx
     noAccount3: 'Tamni način i veći tekst u meniju "Prikaz".', // 2.1: list item. Used in AboutPage.jsx
-    newTitle: 'Novo u verziji 2.7', // 2.7: heading. Used in AboutPage.jsx
-    new1: '"Parkiram ovdje": jedno dugme čuva gdje ste parkirali i pita koliko je puno. Dovoljan je jedan dodir.', // 2.7: list item. Used in AboutPage.jsx
-    new2: '"Upravo odlazim": javlja drugima da se mjesto oslobađa i završava vaše parkiranje i tajmer.', // 2.7: list item. Used in AboutPage.jsx
-    new3: 'Što više vozača koristi ova dva dugmeta, to manje mjesta pokazuje "Nepoznato".', // 2.7: list item. Used in AboutPage.jsx
+    newTitle: 'Novo u verziji 2.9', // 2.9: heading. Used in AboutPage.jsx
+    new1: 'Promijenite lozinku na stranici profila. U drugim preglednicima u kojima ste bili prijavljeni bićete odjavljeni.', // 2.9: list item. Used in AboutPage.jsx
+    new2: 'Izbrišite svoj račun na stranici profila. Vaše prijave se brišu zajedno s njim.', // 2.9: list item. Used in AboutPage.jsx
+    new3: 'Za oboje je potrebna vaša lozinka, pa niko drugi to ne može uraditi na računaru koji ste ostavili otvorenim.', // 2.9: list item. Used in AboutPage.jsx
     sourceTitle: 'Odakle dolaze zone', // 2.4: heading. Used in AboutPage.jsx
     sourceText: 'Zone oko IUS-a unio je projektni tim. Ostale dolaze s OpenStreetMapa (© OpenStreetMap saradnici), a podaci su preuzeti 21. decembra 2026. Projektni tim poznaje mjesta na Pejtonu, Lužanima, oko terminala i u Sokolović-koloniji, ali nije svugdje provjerio cijene i pravila. Ono što ne znamo prikazano je kao "nije poznato" ili "nije uneseno".', // 2.4: text. Used in AboutPage.jsx
     moreTitle: 'Šta još može', // 2.4: heading for the 2.2 features. Used in AboutPage.jsx
@@ -611,6 +624,8 @@ const bs = { // the Bosnian dictionary
     in_the_past: 'Kraj je već prošao.', // 2.1: period already over. Used in FormErrors.jsx
     too_long_period: 'Obavještenje može trajati najviše 90 dana.', // 2.1: period too long. Used in FormErrors.jsx
     too_far: 'Ova pozicija je više od 2 km od zone.', // 2.2: place to pay too far away. Used in FormErrors.jsx
+    wrong_password: 'Lozinka nije tačna.', // 2.9: wrong current password. Used in FormErrors.jsx
+    same_as_old: 'Nova lozinka mora biti drugačija od trenutne.', // 2.9: the same password again. Used in FormErrors.jsx
     errorSummary: 'Molimo ispravite označena polja.', // summary at the top of a form. Used in FormErrors.jsx
   }, // } closes the group "form"; the comma separates the groups
   errors: { // error codes from the API
@@ -627,7 +642,8 @@ const bs = { // the Bosnian dictionary
     WRONG_CREDENTIALS: 'Pogrešan e-mail ili lozinka.', // 401. Used in format.js
     REPORT_COOLDOWN: 'Već ste prijavili ovu zonu. Ponovo možete za 5 minuta.', // 429. Used in format.js
     TOO_MANY_REQUESTS: 'Previše zahtjeva. Sačekajte trenutak.', // 429. Used in format.js
-    TOO_MANY_LOGIN_ATTEMPTS: 'Previše pogrešnih pokušaja za ovaj račun. Pokušajte ponovo za 15 minuta.', // 2.6: 429 on the login page. Used in format.js
+    TOO_MANY_LOGIN_ATTEMPTS: 'Previše pogrešnih pokušaja za ovaj račun. Pokušajte ponovo za 15 minuta.', // 2.6: 429 on the login page (2.9: also for wrong passwords on the profile page). Used in format.js
+    ADMIN_CANNOT_DELETE: 'Administratorski račun se ne može izbrisati ovdje.', // 2.9: 403. Used in AccountSettings.jsx, format.js
     TOO_MANY_LISTENERS: 'Ažuriranja uživo su trenutno zauzeta. Karta se i dalje osvježava svakih 30 sekundi.', // 2.1: 503. Used in format.js
     NO_RAMP: 'Ova zona nema rampu.', // 2.1: 400. Used in format.js
     TOO_MANY_ENTRIES: 'Ova zona već ima najveći broj unosa.', // 2.1: 400 (2.2: also places to pay). Used in format.js

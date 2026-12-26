@@ -82,7 +82,7 @@ export default function AlertsAdmin({ zones }) { // AdminPage.jsx draws it. expo
     setSaving(true); // so it cannot be sent twice
     try { // without a connection, for example; then "catch" below takes over
       await alertsApi.create({ // POST /api/alerts; the server tells all open pages about it
-        message: form.message.trim(), // trim() cuts off spaces at both ends. .trim() cuts off spaces at both ends
+        message: form.message.trim(), // .trim() cuts off spaces at both ends
         zoneId: form.zoneId ? Number(form.zoneId) : null, // the select gives text; '' means "no zone". Number() makes a number out of text
         startsAt: toIso(form.startsAt), // the function above
         endsAt: toIso(form.endsAt), // the function above
@@ -111,7 +111,7 @@ export default function AlertsAdmin({ zones }) { // AdminPage.jsx draws it. expo
   return ( // everything inside the brackets appears on the screen
     <section className="card" aria-labelledby="alerts-admin-title">{/* a box with a border and a shadow. <section> = a part of the page with its own heading. className = the name(s) under which the CSS files describe the look: .card is in base.css */}
       <h2 id="alerts-admin-title">{t('admin.alerts')}</h2>{/* "Announcements". <h2> = a heading one level below <h1>. id = a name that exists only once on the page */}
-      <p className="muted">{t('admin.alertHint')}</p>{/* a sentence that explains this part. <p> = a paragraph. { } inside the tags = here JavaScript begins, and its result is shown */}
+      <p className="muted">{t('admin.alertHint')}</p>{/* "Shown on every page from 7 days before the start until ...". <p> = a paragraph. { } inside the tags = here JavaScript begins, and its result is shown */}
       <form noValidate onSubmit={handleSubmit}>{/* the form. <form> groups fields; its button or the Enter key triggers onSubmit. noValidate = the browser shows no messages of its own; ours are easier to read */}
         <FormErrorSummary error={error} fields={FIELDS} />{/* the box that says what is wrong; nothing if there is no error (FormErrors.jsx). <FormErrorSummary> is our own component from FormErrors.jsx; the names after it are the values it gets */}
         <div className="field">{/* message. <div> = a plain box that groups other elements */}
@@ -151,7 +151,7 @@ export default function AlertsAdmin({ zones }) { // AdminPage.jsx draws it. expo
             <FieldError name="endsAt" error={error} id="alert-end" />{/* the reason under the field, or nothing if the value is right (FormErrors.jsx) */}
           </div>{/* end of the field */}
         </div>{/* end of the row */}
-        <button type="submit" className="btn" disabled={saving}>{/* send. <button> = something to press; type="button" keeps it from sending a form. disabled = grey and not usable while the condition is true */}
+        <button type="submit" className="btn" disabled={saving}>{/* send. <button> = something to press; type="submit" sends the form. disabled = grey and not usable while the condition is true */}
           {t('admin.addAlert')}{/* "Publish announcement" */}
         </button>{/* end of the button */}
       </form>{/* end of the form */}
@@ -168,7 +168,7 @@ export default function AlertsAdmin({ zones }) { // AdminPage.jsx draws it. expo
               <th scope="col">{t('admin.actions')}</th>{/* "Actions" */}
             </tr>{/* end of the header row */}
           </thead>{/* end of the header */}
-          <tbody>{/* the rows with the data. <tbody> = the rows with the data */}
+          <tbody>{/* <tbody> = the rows with the data */}
             {list.length === 0 && ( // no announcements. condition && something = draw it only if the condition is true. === = is exactly the same
               <tr>{/* one row for the whole table */}
                 <td colSpan={5} className="muted">{/* across all columns. <td> = a normal cell. colSpan = the cell is as wide as that many columns */}

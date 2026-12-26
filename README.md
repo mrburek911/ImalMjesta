@@ -10,7 +10,7 @@ it at once. Less circling means less time, fuel and CO₂.
 
 **For drivers**
 - Map of 39 parking zones with live status, in Bosnian and English
-- One-tap status reports and "I parked here" / "I'm leaving now"
+- One-tap status reports, "I parked here" and "I'm leaving now"
 - Parking timer, favourites, "best spot now" and an arrival forecast
 - Notification when a watched zone becomes free (while the app is open)
 - Prices, places to pay, accessible spots and ramp schedules where known
@@ -23,8 +23,7 @@ it at once. Less circling means less time, fuel and CO₂.
 - Dashboard, problem map, statistics and CSV export
 
 **Security**
-- Passwords hashed with bcrypt and login in an httpOnly cookie
-- Server-side sessions, so logging out ends the login
+- Passwords hashed with bcrypt, login in an httpOnly cookie, server-side sessions
 - Limits on requests and on wrong passwords
 - Parameterised SQL queries, input validation and security headers
 
@@ -46,8 +45,8 @@ The commands below are for Linux.
 ```bash
 sudo systemctl start postgresql
 sudo -u postgres psql -c "CREATE ROLE imalmjesta LOGIN PASSWORD 'your_password';"
-sudo -u postgres psql -c "CREATE DATABASE imalmjesta_28 OWNER imalmjesta;"
-sudo -u postgres psql -c "CREATE DATABASE imalmjesta_28_test OWNER imalmjesta;"
+sudo -u postgres psql -c "CREATE DATABASE imalmjesta_29 OWNER imalmjesta;"
+sudo -u postgres psql -c "CREATE DATABASE imalmjesta_29_test OWNER imalmjesta;"
 ```
 
 **2. Add your settings**
@@ -85,7 +84,8 @@ before putting the app on a server.
 ```bash
 npm test
 ```
-59 automated tests. They use only the `imalmjesta_28_test` database.
+62 automated tests cover the rules, the API and the security measures. They use only the
+`imalmjesta_29_test` database.
 
 ## Project structure
 
@@ -93,9 +93,9 @@ npm test
 |---|---|
 | `client/` | React frontend |
 | `server/` | REST API and live updates |
-| `db/` | Database tables and demo data and [zone sources](db/SOURCES.md) |
-| `scripts/` | Database scripts |
-| `tests/` | Automated tests |
+| `db/` | Database tables, demo data and [zone sources](db/SOURCES.md) |
+| `scripts/` | Database reset and account security |
+| `tests/` | Unit, API and security tests |
 | [CODE_GUIDE.md](CODE_GUIDE.md) | Explanation of the code for new readers |
 
 ## Configuration files
@@ -111,12 +111,15 @@ JSON files cannot contain comments, so they are explained here.
 ## Known limitations
 
 - Statuses are reported by users, so they can be wrong or out of date.
-- Prices and rules outside the university area were not checked on site.
-- There is no password change, password reset, account deletion or e-mail verification.
+- Prices and rules outside the university area were not checked on site. For 14 zones it is
+  not yet known whether parking is free or paid.
+- There is no password reset by e-mail and no e-mail verification.
+- Not tested on a real phone or in Safari.
 - Notifications and timer reminders work only while the app is open.
 
 ## About
 
-A university student project, built in collaboration with [Claude Code](https://claude.com/claude-code).
+A university student project, built in collaboration with [Claude Code](https://claude.com/claude-code) between 25 November and 25 December 2026.
+Earlier versions are available as git tags.
 
 Map data © OpenStreetMap contributors.

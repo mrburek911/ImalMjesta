@@ -103,7 +103,7 @@ function DataTable({ headers, rows }) { // used three times below. ({ a, b }) = 
           ))}{/* end of the header cells: ) ends the result of the short function, ) ends headers.map(, } ends the JavaScript part */}
         </tr>{/* end of the header row */}
       </thead>{/* end of the header */}
-      <tbody>{/* the rows with the data. <tbody> = the rows with the data */}
+      <tbody>{/* <tbody> = the rows with the data */}
         {rows.map((cells, rowIndex) => ( // cells = one row, rowIndex = its position
           <tr key={`${rowIndex}-${cells[0]}`}>{/* React needs a different key for every row. `text ${value}` = a text with values put into it */}
             {cells.map((cell, i) => // a list inside a list: rows, and the cells in each row
@@ -133,7 +133,7 @@ function ChartCard({ id, title, description, chart, table }) { // the frame for 
   return ( // the card
     <section className="card" aria-labelledby={`${id}-title`}>{/* named by its heading. <section> = a part of the page with its own heading. aria-labelledby = the id of the text that gives this part its name */}
       <h2 id={`${id}-title`}>{title}</h2>{/* the title. <h2> = a heading one level below <h1>. id = a name that exists only once on the page */}
-      <p className="muted">{description}</p>{/* a sentence that explains this part. <p> = a paragraph */}
+      <p className="muted">{description}</p>{/* the short explanation under the chart title (from the description prop). <p> = a paragraph */}
       <div className="chart-box">{chart}</div>{/* the chart (fixed height). <div> = a plain box that groups other elements */}
       <details className="data-table">{/* opens on click. <details> opens and closes by itself */}
         <summary>{t('stats.tableView')}</summary>{/* "Show as table". t('name') takes the text from en.js or bs.js. <summary> = the line that is always visible and opens the rest */}
@@ -215,12 +215,12 @@ export default function StatsPage() { // App.jsx shows it at the address /stats.
     <div className="container">{/* keeps the page from becoming too wide on big screens. <div> = a plain box that groups other elements */}
       <div className="page-intro">{/* heading + intro */}
         <h1>{t('stats.title')}</h1>{/* "Statistics" */}
-        <p>{t('stats.intro')}</p>{/* a sentence that explains this part. <p> = a paragraph */}
+        <p>{t('stats.intro')}</p>{/* "Based on reports from the last 30 days. Open data for ...". <p> = a paragraph */}
       </div>{/* end of the intro */}
 
       <section className="card" aria-labelledby="impact-title">{/* impact tiles. <section> = a part of the page with its own heading. aria-labelledby = the id of the text that gives this part its name */}
         <h2 id="impact-title">{t('stats.impact')}</h2>{/* "Community impact". <h2> = a heading one level below <h1>. id = a name that exists only once on the page */}
-        <p className="muted">{t('stats.impactDesc')}</p>{/* a sentence that explains this part */}
+        <p className="muted">{t('stats.impactDesc')}</p>{/* "How much circling, fuel and CO₂ the community saved by ..." */}
         <div className="grid grid--4">{/* four columns on wide screens */}
           {tiles.map(([value, label]) => ( // one tile per number. (x) => y = a short function: it gets x and gives back y. [a, b] = takes the first and the second element out of a list
             <div key={label} className="stat-tile">{/* the tile. key = a different value for each element of a list, so React can tell them apart */}
@@ -241,7 +241,7 @@ export default function StatsPage() { // App.jsx shows it at the address /stats.
       <ChartCard // the component from above. <ChartCard> is written further up in this file
         id="hours" // id prefix
         title={t('stats.busiestHours')} // title
-        description={t('stats.busiestHoursDesc')} // a sentence that explains this part
+        description={t('stats.busiestHoursDesc')} // "Number of reports per hour of the day, by status."
         chart={ // the chart
           <Bar // bar chart. Bar (react-chartjs-2) = a chart with bars
             data={charts.hours} // Chart.js draws what stands in here
@@ -264,7 +264,7 @@ export default function StatsPage() { // App.jsx shows it at the address /stats.
         <ChartCard // average price
           id="price" // id prefix
           title={t('stats.avgPrice')} // title
-          description={t('stats.avgPriceDesc')} // a sentence that explains this part
+          description={t('stats.avgPriceDesc')} // "Average price per hour in KM. Free zones are always 0. ..."
           chart={ // the chart
             <Bar // bar chart
               data={charts.prices} // Chart.js draws what stands in here
@@ -283,7 +283,7 @@ export default function StatsPage() { // App.jsx shows it at the address /stats.
         <ChartCard // problem hotspots
           id="hotspots" // id prefix
           title={t('stats.hotspots')} // title
-          description={t('stats.hotspotsDesc')} // a sentence that explains this part
+          description={t('stats.hotspotsDesc')} // "Zones with the most problem reports (all time). The ..."
           chart={ // the chart
             data.hotspots.zones.length === 0 ? ( // a chart without bars would look broken. === = is exactly the same
               <p>{t('stats.noData')}</p> // "No data yet". <p> = a paragraph

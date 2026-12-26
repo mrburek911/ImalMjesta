@@ -8,16 +8,18 @@
  * browser's EventSource, which is not a fetch() call.)
  *
  * Uses: no other file of the project
- * Used by: client/src/components/AlertBanner.jsx, client/src/components/ArrivalForecast.jsx,
- *    client/src/components/ParkingDialog.jsx, client/src/components/TypicalNow.jsx,
- *    client/src/components/admin/AdminDashboard.jsx, client/src/components/admin/AlertsAdmin.jsx,
+ * Used by: client/src/components/AccountSettings.jsx, client/src/components/AlertBanner.jsx,
+ *    client/src/components/ArrivalForecast.jsx, client/src/components/ParkingDialog.jsx,
+ *    client/src/components/TypicalNow.jsx, client/src/components/admin/AdminDashboard.jsx,
+ *    client/src/components/admin/AlertsAdmin.jsx,
  *    client/src/components/admin/PayPointsAdmin.jsx,
  *    client/src/components/admin/ProblemMapAdmin.jsx,
  *    client/src/components/admin/RampScheduleAdmin.jsx, client/src/context/AuthContext.jsx,
  *    client/src/context/ConnectionContext.jsx, client/src/context/WatchContext.jsx,
  *    client/src/hooks/useZoneActions.js, client/src/pages/AdminPage.jsx,
  *    client/src/pages/MapPage.jsx, client/src/pages/ProfilePage.jsx,
- *    client/src/pages/ReportPage.jsx, client/src/pages/StatsPage.jsx, client/src/pages/ZonePage.jsx
+ *    client/src/pages/ReportPage.jsx, client/src/pages/StatsPage.jsx,
+ *    client/src/pages/ZonePage.jsx
  */
 
 const BASE = '/api'; // written once here; if the address ever changes, only this line has to change. const = a name whose value is set once
@@ -188,8 +190,10 @@ export const problemReports = { // server side: server/routes/problemReports.js.
 // ---------------------------------------------------------------------------
 // Users / profile
 // ---------------------------------------------------------------------------
-export const users = { // server side: server/routes/users.js. export = other files may import it. Used by ProfilePage.jsx
+export const users = { // server side: server/routes/users.js. export = other files may import it. Used by ProfilePage.jsx, AccountSettings.jsx
   profile: () => request('GET', '/users/me/profile'), // GET /api/users/me/profile: gives { user, trust, statusReports, problemReports } for ProfilePage.jsx
+  changePassword: (currentPassword, newPassword) => request('PUT', '/users/me/password', { body: { currentPassword, newPassword } }), // 2.9: PUT /api/users/me/password: gives nothing back (204); a wrong password gives 400 with details.currentPassword
+  deleteAccount: (password) => request('DELETE', '/users/me', { body: { password } }), // 2.9: DELETE /api/users/me: the password goes in the body, because an address would end up in logs. Gives nothing back (204)
 }; // end of users: } ends the object, the semicolon ends the command
 
 // ---------------------------------------------------------------------------

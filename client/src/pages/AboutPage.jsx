@@ -2,7 +2,8 @@
  * AboutPage.jsx - about page (/about): why the app exists, how it works,
  * 2.1 what works without an account, trust points, privacy and limits;
  * 2.2 more features, and a button that opens the first-visit guide again;
- * 2.4 the new features and where the zones come from.
+ * 2.4 the new features and where the zones come from; 2.9 the "New in
+ * version 2.9" list (change password, delete the account).
  *
  * Uses: client/src/context/GuideContext.jsx, client/src/hooks/usePageTitle.js,
  *    client/src/i18n/I18nContext.jsx
@@ -45,7 +46,7 @@ export default function AboutPage() { // App.jsx shows it at the address /about.
           ))}{/* end of the items: ) ends the result of the short function, ) ends map(, } ends the JavaScript part */}
         </ul>{/* end of the list */}
 
-        <h2>{t('about.newTitle')}</h2>{/* 2.7: "New in version 2.7" */}
+        <h2>{t('about.newTitle')}</h2>{/* 2.9: "New in version 2.9" */}
         <ul>{/* features */}
           {[1, 2, 3].map((n) => ( // about.new1 to about.new3
             <li key={n}>{t(`about.new${n}`)}</li> // `about.new${n}` puts the number into the name of the text
@@ -63,16 +64,16 @@ export default function AboutPage() { // App.jsx shows it at the address /about.
         </p>{/* end of the paragraph */}
 
         <h2>{t('about.trustTitle')}</h2>{/* "Trust points" */}
-        <p>{t('about.trustText')}</p>{/* a sentence that explains this part */}
+        <p>{t('about.trustText')}</p>{/* "You get a point when another driver later confirms your ..." */}
 
         <h2>{t('about.privacyTitle')}</h2>{/* "Your data" */}
-        <p>{t('about.privacyText')}</p>{/* a sentence that explains this part */}
+        <p>{t('about.privacyText')}</p>{/* "Other users never see your name next to your reports - ..." */}
 
         <h2>{t('about.sourceTitle')}</h2>{/* 2.4: "Where the zones come from" */}
         <p>{t('about.sourceText')}</p>{/* the sources and the date */}
 
         <h2>{t('about.limitsTitle')}</h2>{/* "Limits" */}
-        <p>{t('about.limitsText')}</p>{/* a sentence that explains this part */}
+        <p>{t('about.limitsText')}</p>{/* "The information comes from people, so it can be wrong ..." */}
 
         <p>{/* back link */}
           <Link className="btn" to="/">{/* styled as a button. Link (react-router-dom) = a link that changes the page without loading it again; "to" is the address */}

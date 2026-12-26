@@ -44,7 +44,7 @@ export default function PayPointList({ zone, points, headingLevel = 'h3' }) { //
             <span>{p.note || t('pay.pointDefault', { n: index + 1 })}</span>{/* p.note || ... = the note, or a name with a number if the note is empty; index begins with 0, so + 1 */}
             <span className="muted"> · {t('pay.fromZone', { distance: formatDistance(distanceMeters(zone, p)) })}</span>{/* distanceMeters (client/src/utils/geo.js) calculates the straight line, formatDistance makes "80 m" of it */}
             {' · '}{/* separator */}
-            <a href={walkingDirectionsUrl(p)} target="_blank" rel="noopener noreferrer">{/* target="_blank" = a new tab; noopener = the new page gets no access to ours. <a> = a link; href is the address. rel="noopener noreferrer" = the new page gets no access to ours */}
+            <a href={walkingDirectionsUrl(p)} target="_blank" rel="noopener noreferrer">{/* <a> = a link; href is the address. target="_blank" = a new tab; rel="noopener noreferrer" = the new page gets no access to ours */}
               {t('pay.walkThere')}{/* "Walking directions" */}
               <span className="visually-hidden"> {t('navigate.newTab')}</span>{/* "(opens in a new tab)" */}
             </a>{/* end of the link */}
