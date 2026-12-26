@@ -78,17 +78,21 @@
   left: 0; /* full ... */
   right: 0; /* ... width */
   bottom: 0; /* at the bottom */
-  max-height: 75vh; /* at most three quarters of the screen */
+  max-height: 65vh; /* 2.4: at most two thirds of the screen, so the map stays visible */
   overflow-y: auto; /* scroll inside */
+  overscroll-behavior: contain; /* 2.4: scrolling inside does not move the page */
   background: var(--color-surface); /* card colour */
   color: var(--color-text); /* text colour */
   border-top: 4px solid var(--color-brand); /* petrol bar */
   border-radius: 16px 16px 0 0; /* rounded top corners */
   box-shadow: 0 -6px 24px rgb(0 0 0 / 0.2); /* shadow above */
   padding: var(--space-4); /* inner space */
+  padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom)); /* 2.4: clear of the phone's home bar */
   z-index: 1100; /* above the map and the header */
+  animation: sheet-up 0.2s ease-out; /* 2.4: slides up (not with "less motion") */
 } /* end of zone-panel */
-.zone-panel__close { position: absolute; top: var(--space-2); right: var(--space-2); } /* close button in the corner */
+@keyframes sheet-up { from { transform: translateY(100%); } } /* 2.4: from below the screen */
+.zone-panel__close { position: sticky; float: right; top: 0; z-index: 1; margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0 0; } /* close button in the corner (2.4: stays there while the details scroll) */
 /* React: the panel is only rendered when a zone is selected, and the
    layout gets the class map-layout--with-panel at the same time. */
 .map-region { min-width: 0; } /* the map may shrink in the grid */
@@ -104,7 +108,10 @@
     border-top: 4px solid var(--color-brand); /* petrol bar */
     box-shadow: var(--shadow); /* soft shadow */
     z-index: 1; /* normal stacking */
+    padding-bottom: var(--space-4); /* normal space */
+    animation: none; /* no sliding on wide screens */
   } /* end of the side panel */
+  .zone-panel__close { position: absolute; float: none; margin: 0; top: var(--space-2); right: var(--space-2); } /* wide screens: as before */
 } /* end of the media query */
 
 .zone-details__head { display: flex; align-items: flex-start; gap: var(--space-2); padding-right: 48px; margin-bottom: var(--space-3); } /* 2.1: heading + star (room for the close button) */
@@ -320,7 +327,7 @@ details.data-table summary { cursor: pointer; color: var(--color-brand); font-we
 .toast-region { /* where messages appear */
   position: fixed; /* on top of the page */
   left: 50%; /* centred ... */
-  bottom: var(--space-4); /* ... at the bottom */
+  bottom: calc(var(--space-4) + var(--bottom-nav-height, 0px)); /* ... at the bottom (2.4: above the navigation bar on phones) */
   transform: translateX(-50%); /* exactly centred */
   z-index: 3000; /* above everything */
   display: grid; /* messages stacked */
@@ -534,3 +541,54 @@ kbd { /* a keyboard key */
 .problem-map__filters { align-items: flex-end; } /* the two selects on one line */
 .problem-circle { fill: var(--marker-unknown); fill-opacity: 0.55; stroke: #fff; stroke-width: 2; } /* all resolved: grey */
 .problem-circle--open { fill: var(--marker-full); fill-opacity: 0.6; } /* some not resolved: red */
+
+/* ======================================================================
+   2.4 additions
+   ====================================================================== */
+
+/* ---------- 2.4: Numbered circle for several zones ---------- */
+.cluster-marker { /* dark circle: a different size and colour than a zone */
+  display: grid !important; /* centre the number (Leaflet sets display: block) */
+  place-items: center; /* centred */
+  border-radius: 50%; /* circle */
+  background: #1f2328; /* dark (fixed in both themes, like the zone markers) */
+  color: #fff; /* white number (contrast 15:1) */
+  border: 3px solid #fff; /* white ring */
+  outline: 2px solid #1f2328; /* dark ring around it: looks like a stack */
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.5); /* shadow */
+  font-size: 17px; /* fixed: the circle has a fixed size */
+  font-weight: 800; /* bold */
+  line-height: 1; /* centred */
+  cursor: pointer; /* hand cursor */
+} /* end of cluster-marker */
+.leaflet-marker-icon.cluster-marker:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; box-shadow: 0 0 0 7px #1f2328; } /* keyboard focus on a circle */
+
+/* ---------- 2.4: Statuses that may be old (no connection) ---------- */
+.status--old { border-style: dashed; white-space: normal; } /* dashed edge; the text also says "(may be old)" */
+.zone-marker--old { border-style: dashed; filter: grayscale(0.8); } /* faded colour and a dashed ring */
+.offline-note { margin: 0 0 var(--space-3); font-weight: 600; } /* "Reporting needs an internet connection." */
+.zone-actions .offline-note { margin: 0; } /* the grid already has gaps */
+
+/* ---------- 2.4: Map page on phones ---------- */
+@media (max-width: 899px) { /* the same limit as in useMediaQuery.js */
+  .display-settings__toggle { min-height: 44px; } /* full touch target */
+  .zone-panel .zone-details__head { padding-right: 0; } /* the close button already takes its own space */
+  .alert-banner__item { padding: var(--space-2) 0; } /* a lower banner leaves more room for the map */
+  .alert-banner__message { font-size: 0.875rem; line-height: 1.35; } /* smaller text */
+  .alert-banner__meta { font-size: 0.8rem; } /* smaller text */
+  .alert-banner .icon-button { width: 44px; height: 44px; } /* full touch target */
+  .map-page { padding-top: 0; } /* the map starts right under the header */
+  .map-page .page-intro { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); } /* heading only for screen readers: the space belongs to the map */
+  .map-page .map-layout { margin: 0 calc(-1 * var(--space-4)) var(--space-4); } /* from edge to edge */
+  .map-region .map { /* only the main map, not the small admin maps */
+    height: calc(100vh - var(--top-height, 7rem) - var(--bottom-nav-height) - var(--map-tools-height)); /* older browsers */
+    height: calc(100dvh - var(--top-height, 7rem) - var(--bottom-nav-height) - var(--map-tools-height)); /* the whole free screen (dvh follows the address bar) */
+    min-height: 260px; /* still usable when the phone is turned */
+    border: 0; /* no border at the screen edge */
+    border-radius: 0; /* no rounded corners at the screen edge */
+    box-shadow: none; /* no shadow */
+  } /* end of the map */
+  :root { --map-tools-height: calc(44px + 2 * var(--space-2)); } /* one row of buttons */
+  .map-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); min-height: var(--map-tools-height); padding: var(--space-2) var(--space-4); background: var(--color-surface); border-bottom: 1px solid var(--color-border); } /* the buttons under the map */
+  .map-tools .btn { min-height: 44px; padding: var(--space-1); font-size: 0.8rem; line-height: 1.15; } /* big touch targets, short texts */
+} /* end of the phone styles */

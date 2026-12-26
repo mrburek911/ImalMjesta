@@ -1,11 +1,12 @@
 -- =====================================================================
--- ImalMjesta 2.3 - demo data
+-- ImalMjesta 2.4 - demo data
 --
 -- Run AFTER schema.sql (npm run db:reset does both in the right order).
 --
--- Area: International University of Sarajevo (IUS), Hrasnička cesta 15,
--- Ilidža. The 6 parking zones and their coordinates come from the project
--- team. Users, reports, the ramp schedule entry and the alert are demo data.
+-- Area: Ilidža (Sarajevo). Zones 1..6 around the International University of
+-- Sarajevo (IUS) and their coordinates come from the project team; zones
+-- 7..19 (new in 2.4) come from OpenStreetMap, see db/SOURCES.md.
+-- Users, reports, the ramp schedule entry and the alert are demo data.
 --
 -- Demo accounts (passwords are stored as bcrypt hashes below):
 --   admin@example.com  / Admin123!   (admin / municipality)
@@ -34,20 +35,46 @@ INSERT INTO users (name, email, password_hash, role, trust_points) VALUES -- add
 -- Zones (id 1..6). Time limits and accessible spot counts are left empty
 -- (NULL): the admin fills in the real values on the admin page.
 -- ---------------------------------------------------------------------
-INSERT INTO zones (name, lat, lng, type, price_per_hour, time_limit_minutes, payment_methods, is_accessible, accessible_spots, has_ramp, payment_note) VALUES -- add the 6 zones (2.2: + payment_note)
-  ('IUS Parking A',                                          43.821975, 18.308192, 'paid', 1.00, NULL, ARRAY['cash','card','ticket_machine'], TRUE,  NULL, FALSE, '1 KM za 1 sat, gotovinom ili karticom na automatu. / 1 KM for 1 hour, cash or card at the ticket machine.'), -- id 1: university lot, 1 KM/h, accessible spots (2.2: payment note from the project team)
-  ('IUS Parking B',                                          43.822848, 18.309479, 'paid', 1.00, NULL, ARRAY['cash','card','ticket_machine'], TRUE,  NULL, FALSE, '1 KM za 1 sat, gotovinom ili karticom na automatu. / 1 KM for 1 hour, cash or card at the ticket machine.'), -- id 2: university lot, same rules as A (2.2: payment note from the project team)
-  ('Sportsko rekreativni centar Čarli Emir Bogunić parking', 43.822722, 18.311361, 'free', 0.00, NULL, ARRAY[]::TEXT[],                       FALSE, NULL, FALSE, NULL), -- id 3: free public parking at the sports centre
-  ('Stadion FK Igman parking',                               43.821000, 18.306528, 'free', 0.00, NULL, ARRAY[]::TEXT[],                       FALSE, NULL, TRUE, NULL), -- id 4: free, behind a ramp
-  ('Močvara 1',                                              43.822827, 18.305703, 'free', 0.00, NULL, ARRAY[]::TEXT[],                       FALSE, NULL, FALSE, NULL), -- id 5: free public parking
-  ('Močvara 2',                                              43.823528, 18.304361, 'free', 0.00, NULL, ARRAY[]::TEXT[],                       FALSE, NULL, FALSE, NULL); -- id 6: free public parking
+INSERT INTO zones (name, area, lat, lng, type, price_per_hour, time_limit_minutes, payment_methods, is_accessible, accessible_spots, has_ramp, payment_note) VALUES -- add the 6 zones (2.2: + payment_note, 2.4: + area)
+  ('IUS Parking A',                                          'IUS', 43.821975, 18.308192, 'paid', 1.00, NULL, ARRAY['cash','card','ticket_machine'], TRUE,  NULL, FALSE, '1 KM za 1 sat, gotovinom ili karticom na automatu. / 1 KM for 1 hour, cash or card at the ticket machine.'), -- id 1: university lot, 1 KM/h, accessible spots (2.2: payment note from the project team)
+  ('IUS Parking B',                                          'IUS', 43.822848, 18.309479, 'paid', 1.00, NULL, ARRAY['cash','card','ticket_machine'], TRUE,  NULL, FALSE, '1 KM za 1 sat, gotovinom ili karticom na automatu. / 1 KM for 1 hour, cash or card at the ticket machine.'), -- id 2: university lot, same rules as A (2.2: payment note from the project team)
+  ('Sportsko rekreativni centar Čarli Emir Bogunić parking', 'IUS', 43.822722, 18.311361, 'free', 0.00, NULL, ARRAY[]::TEXT[],                       FALSE, NULL, FALSE, NULL), -- id 3: free public parking at the sports centre
+  ('Stadion FK Igman parking',                               'IUS', 43.821000, 18.306528, 'free', 0.00, NULL, ARRAY[]::TEXT[],                       FALSE, NULL, TRUE, NULL), -- id 4: free, behind a ramp
+  ('Močvara 1',                                              'IUS', 43.822827, 18.305703, 'free', 0.00, NULL, ARRAY[]::TEXT[],                       FALSE, NULL, FALSE, NULL), -- id 5: free public parking
+  ('Močvara 2',                                              'IUS', 43.823528, 18.304361, 'free', 0.00, NULL, ARRAY[]::TEXT[],                       FALSE, NULL, FALSE, NULL); -- id 6: free public parking
+
+-- ---------------------------------------------------------------------
+-- 2.4: real parking zones in the rest of Ilidža (id 7..19).
+-- Source: OpenStreetMap (© OpenStreetMap contributors, ODbL), read on
+-- 21 December 2026. A place is only listed when the sources say that it is
+-- public AND whether it is free or paid. Every source is in db/SOURCES.md.
+-- Names: OpenStreetMap has no names for these car parks, so they are named
+-- after the street or the place next to them.
+-- Anything the sources do not say stays empty: price NULL = "not known",
+-- no payment methods, no accessible spots, no ramp, no time limit.
+-- They get no demo reports, so they start as "unknown".
+-- ---------------------------------------------------------------------
+INSERT INTO zones (name, area, lat, lng, type, price_per_hour, time_limit_minutes, payment_methods, is_accessible, accessible_spots, has_ramp, payment_note) VALUES -- add the 13 zones
+  ('Parking Dr. Mustafe Pintola', 'Pejton', 43.830386, 18.310030, 'paid', NULL, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL), -- id 7: OSM way 27514500
+  ('Parking garaža Butmirska cesta', 'Pejton', 43.831322, 18.309202, 'paid', NULL, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL), -- id 8: OSM way 177408194 (multi-storey)
+  ('Parking uz Terme Ilidža', 'Lužani', 43.828846, 18.309592, 'paid', 1.00, NULL, ARRAY['cash'], FALSE, NULL, FALSE, NULL), -- id 9: OSM way 903825188 (charge 1.00 BAM/hour, cash)
+  ('Parking uz bolnicu Medicana', 'Nedžarići', 43.843663, 18.337660, 'paid', NULL, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL), -- id 10: OSM way 825153716
+  ('Parking Velika aleja', 'Lužani', 43.824673, 18.303360, 'paid', NULL, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL), -- id 11: OSM node 564010991, confirmed by park4night 399255
+  ('Parking Termalna rivijera', 'Pejton', 43.828375, 18.312939, 'paid', NULL, NULL, ARRAY['cash'], FALSE, NULL, FALSE, NULL), -- id 12: OSM way 27537149 (cash), confirmed as paid by park4night 387085
+  ('Parking Vrelo Bosne', 'Vrelo Bosne', 43.820699, 18.267547, 'paid', NULL, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL), -- id 13: OSM way 1263579603, confirmed as public by park4night 51958
+  ('Parking Ibrahima Ljubovića', 'Pejton', 43.831913, 18.303742, 'free', 0.00, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL), -- id 14: OSM way 233635946
+  ('Parking Mehmeda Mehmedbašića', 'Pejton', 43.831459, 18.304012, 'free', 0.00, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL), -- id 15: OSM node 683083603
+  ('Parking Samira Ćatovića Kobre (uz rijeku)', 'Lužani', 43.830309, 18.302895, 'free', 0.00, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL), -- id 16: OSM way 679452958
+  ('Parking Samira Ćatovića Kobre (uz pumpu Proming)', 'Lužani', 43.829989, 18.296516, 'free', 0.00, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL), -- id 17: OSM way 462629814
+  ('Parking Huseina Đoze', 'Sokolović-kolonija', 43.817606, 18.312997, 'free', 0.00, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL), -- id 18: OSM way 1364098428 (along the street)
+  ('Parking Stojčevac', 'Stojčevac', 43.811470, 18.290522, 'free', 0.00, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL); -- id 19: OSM way 176569120
 
 -- ---------------------------------------------------------------------
 -- ACTIVE status reports (created in the last 30 minutes).
 -- Expected status right after seeding (unless the demo ramp schedule
 -- below applies at that moment):
 --   1 IUS A full, 2 IUS B free, 3 Čarli crowded, 4 Stadion closed,
---   5 Močvara 1 free, 6 Močvara 2 unknown
+--   5 Močvara 1 free, 6 Močvara 2 unknown, 7..19 unknown (no reports)
 -- ---------------------------------------------------------------------
 INSERT INTO status_reports (zone_id, user_id, status, created_at, expires_at) VALUES -- add the active reports
   (1, 2, 'full',    now() - INTERVAL '5 minutes',  now() + INTERVAL '25 minutes'), -- Amra: IUS A full
@@ -75,7 +102,7 @@ INSERT INTO status_reports (zone_id, user_id, status, created_at, expires_at) VA
 SELECT setseed(0.42); -- fixed starting point for random()
 
 INSERT INTO status_reports (zone_id, user_id, status, created_at, expires_at) -- add generated history rows
-SELECT g.zone_id, -- random zone 1..6
+SELECT g.zone_id, -- random zone 1..6 (2.4: on purpose only the demo zones; the real zones 7..19 get no invented reports)
        g.user_id, -- random driver 2..5
        CASE -- choose the status from the hour, weekday and random numbers
          WHEN g.zone_id = 4 AND (g.hour < 9 OR g.hour >= 18) AND g.r2 < 0.6 THEN 'closed' -- stadium: ramp often down early/late

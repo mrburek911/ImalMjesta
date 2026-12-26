@@ -4,7 +4,7 @@
  * readers and colour-blind users. 2.1: the chart colours and font size
  * follow the dark mode and the large-text setting.
  */
-import { useEffect, useMemo, useState } from 'react'; // React hooks
+import { useCallback, useEffect, useMemo, useState } from 'react'; // React hooks
 import { Chart as ChartJS, BarElement, CategoryScale, LinearScale, Legend, Tooltip } from 'chart.js'; // chart parts
 import { Bar } from 'react-chartjs-2'; // React bar chart
 import { stats } from '../services/api.js'; // the statistics API
@@ -12,6 +12,7 @@ import { useI18n } from '../i18n/I18nContext.jsx'; // translations
 import { useToast } from '../context/ToastContext.jsx'; // on-page messages
 import { useSettings } from '../context/SettingsContext.jsx'; // 2.1: theme + text size
 import useFormat from '../hooks/useFormat.js'; // formatting
+import { useOnReconnect } from '../context/ConnectionContext.jsx'; // 2.4: load when the connection is back
 import usePageTitle from '../hooks/usePageTitle.js'; // tab title
 
 ChartJS.register(BarElement, CategoryScale, LinearScale, Legend, Tooltip); // register only the Chart.js parts we use (smaller bundle)
@@ -41,6 +42,7 @@ const PALETTES = { // colours per theme
     barBorder: '#182025', // gap between stacked bars = dark card background
   }, // end of dark
 }; // end of PALETTES
+const HOTSPOT_LIMIT = 10; // 2.4: the chart shows the first ten zones, the table shows all
 const STATUSES = ['free', 'crowded', 'full', 'closed']; // statuses in the hours chart
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches; // the user asked for less animation
@@ -149,17 +151,21 @@ export default function StatsPage() { // the route "/stats"
   const colors = PALETTES[effectiveTheme] ?? PALETTES.light; // 2.1: colours for the current theme
   const fontSize = textSize === 'large' ? 15 : 12; // 2.1: chart text size
 
-  useEffect(() => { // load all statistics at once
+  const load = useCallback(() => { // load all statistics at once
     Promise.all([stats.busiestHours(), stats.avgPrice(), stats.problemHotspots(), stats.impact()]) // four requests in parallel
       .then(([hours, prices, hotspots, impact]) => setData({ hours, prices, hotspots, impact })) // store them together
       .catch((err) => showToast(errorMessage(err), 'error')); // explain a failure
-  }, [showToast, errorMessage]); // once (these never change)
+  }, [showToast, errorMessage]); // rebuilt when these change (never in practice)
+  useEffect(() => { // at the start
+    load(); // load them
+  }, [load]); // once
+  useOnReconnect(load); // 2.4: again when the connection is back
 
   const charts = useMemo(() => { // chart data, rebuilt when the data, language or theme changes
     if (!data) return null; // nothing yet
     const hours = data.hours.hours; // reports per hour
     const types = data.prices.types; // prices per zone type
-    const zones = data.hotspots.zones; // problems per zone
+    const zones = data.hotspots.zones.slice(0, HOTSPOT_LIMIT); // problems per zone (2.4: only the first ten in the chart)
     return { // data for the three charts
       hours: { // busiest hours (stacked by status)
         labels: hours.map(hourLabel), // "00h" ... "23h"
@@ -264,8 +270,8 @@ export default function StatsPage() { // the route "/stats"
           } // end of chart
           table={ // the table
             <DataTable // table component
-              headers={[t('stats.type'), t('stats.priceKm'), '#']} // columns
-              rows={data.prices.types.map((x) => [t(`zoneType.${x.type}`), formatNumber(x.avgPrice, 2), x.zoneCount])} // [type, price, zones]
+              headers={[t('stats.type'), t('stats.priceKm'), t('stats.zones'), t('stats.pricedZones')]} // columns (2.4: how many zones, and how many have a known price)
+              rows={data.prices.types.map((x) => [t(`zoneType.${x.type}`), x.avgPrice === null ? '–' : formatNumber(x.avgPrice, 2), x.zoneCount, x.pricedCount])} // [type, price, zones, zones with a price]
             /> // end of the table
           } // end of table
         />{/* end of the card */}

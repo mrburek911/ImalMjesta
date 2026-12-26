@@ -65,8 +65,10 @@ async function request(method, path, { body, query, raw = false } = {}) { // use
   try { // fetch fails only when there is no connection at all
     response = await fetch(`${BASE}${path}${toQueryString(query)}`, options); // send the request
   } catch { // offline, server down, ...
+    connection.report(false); // 2.4: tell the app that the server cannot be reached
     throw new ApiError(0, 'NETWORK', 'Network error'); // status 0 = no connection
   } // end of try/catch
+  connection.report(true); // 2.4: the server answered
 
   if (response.ok && raw) return response; // the caller wants the Response (CSV)
   if (response.status === 204) return null; // 204 No Content has no body
@@ -87,6 +89,24 @@ async function request(method, path, { body, query, raw = false } = {}) { // use
  * @returns {string} the escaped id
  */
 const seg = (id) => encodeURIComponent(id); // e.g. 5 -> "5"; stops "../" tricks
+
+// ---------------------------------------------------------------------------
+// 2.4: connection state (used by ConnectionContext)
+// ---------------------------------------------------------------------------
+const connectionListeners = new Set(); // functions that want to know about the connection
+export const connection = { // tells the app whether the server can be reached
+  /** Call listener(true / false) after every request; returns the unsubscribe function. */
+  subscribe(listener) { // used by ConnectionProvider
+    connectionListeners.add(listener); // remember it
+    return () => { connectionListeners.delete(listener); }; // forget it again
+  }, // end of subscribe
+  /** Tell every listener whether the last request reached the server. */
+  report(reachable) { // called by request() above
+    connectionListeners.forEach((listener) => listener(reachable)); // pass it on
+  }, // end of report
+  /** Ask the server for a small answer, only to see whether it can be reached. */
+  check: () => auth.me().then(() => true, (err) => err.code !== 'NETWORK'), // request() reports the result to the listeners
+}; // end of connection
 
 // ---------------------------------------------------------------------------
 // Auth

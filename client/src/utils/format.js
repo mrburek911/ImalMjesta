@@ -6,7 +6,13 @@
  * them when the language changes. No React code here, so they can be tested.
  */
 
-const LOCALES = { en: 'en-GB', bs: 'bs-BA' }; // our language codes -> browser locale codes
+/**
+ * 2.4: Chrome says it knows Bosnian but has no Bosnian data, and then writes
+ * "2026 M12 21" and "1.00". Test one word; if it is wrong, use the Latin
+ * locale of the same country, whose weekdays, times and numbers are the same.
+ */
+const KNOWS_BOSNIAN = new Intl.DateTimeFormat('bs-BA', { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, 11, 21))) === 'ponedjeljak'; // 21 Dec 2026 is a Monday
+const LOCALES = { en: 'en-GB', bs: KNOWS_BOSNIAN ? 'bs-BA' : 'sr-Latn-BA' }; // our language codes -> browser locale codes
 
 /**
  * Minutes until a date (never negative). Does not depend on the language.
@@ -56,22 +62,23 @@ export function createFormatters(t, lang) { // called by useFormat()
   } // end of timeAgo
 
   /**
-   * Price per hour, or "Free".
-   * @param {number} pricePerHour KM per hour
+   * Price per hour, or "Free" (2.4: or "Price not known").
+   * @param {number|null} pricePerHour KM per hour (null = not known)
    * @returns {string} e.g. "1,00 KM / sat"
    */
   function formatPrice(pricePerHour) { // used everywhere a price is shown
-    if (!pricePerHour) return t('price.free'); // 0 or missing
+    if (pricePerHour === null || pricePerHour === undefined) return t('price.unknown'); // 2.4: never show an unknown price as free
+    if (pricePerHour === 0) return t('price.free'); // no fee
     return t('price.perHour', { price: formatNumber(pricePerHour, 2) }); // with 2 decimals
   } // end of formatPrice
 
   /**
-   * Time limit text, e.g. "2 h" or "45 min" or "No time limit".
+   * Time limit text, e.g. "2 h" or "45 min" (2.4: or "No limit entered").
    * @param {number|null} minutes the limit
    * @returns {string} formatted text
    */
   function formatTimeLimit(minutes) { // used in the zone details
-    if (!minutes) return t('time.noLimit'); // no limit
+    if (!minutes) return t('time.noLimit'); // no limit, or nobody entered it
     if (minutes % 60 === 0) return t('time.limitHours', { n: minutes / 60 }); // whole hours
     return t('time.limitMinutes', { n: minutes }); // otherwise minutes
   } // end of formatTimeLimit
@@ -92,10 +99,11 @@ export function createFormatters(t, lang) { // called by useFormat()
   /**
    * Payment methods as text, e.g. "Cash, Card".
    * @param {string[]} methods method keys
+   * @param {string} zoneType 2.4: 'free' | 'paid' | 'private'
    * @returns {string} formatted text
    */
-  function formatPayment(methods) { // used in the zone details
-    if (!methods?.length) return t('payment.none'); // nothing to pay
+  function formatPayment(methods, zoneType) { // used in the zone details
+    if (!methods?.length) return t(zoneType === 'free' ? 'payment.none' : 'panel.notEntered'); // nothing to pay, or (2.4) nobody entered how to pay
     return methods.map((m) => t(`payment.${m}`)).join(', '); // translate each and join
   } // end of formatPayment
 

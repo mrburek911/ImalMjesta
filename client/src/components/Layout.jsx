@@ -2,6 +2,8 @@
  * Layout.jsx - page frame: skip link, header (brand, navigation, language
  * switch, 2.1 display settings), 2.1 announcement and timer banners,
  * <main> with the current page (<Outlet />), and footer.
+ * 2.4: on phones a navigation bar at the bottom (BottomNav.jsx) replaces the
+ * menu button in the header, and an offline message can appear.
  */
 import { useEffect, useRef, useState } from 'react'; // React hooks
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'; // routing
@@ -12,6 +14,8 @@ import useFormat from '../hooks/useFormat.js'; // error messages
 import DisplaySettings from './DisplaySettings.jsx'; // 2.1: theme + text size
 import AlertBanner from './AlertBanner.jsx'; // 2.1: announcements
 import TimerBanner from './TimerBanner.jsx'; // 2.1: running parking timer
+import OfflineBanner from './OfflineBanner.jsx'; // 2.4: "You are offline"
+import BottomNav from './BottomNav.jsx'; // 2.4: navigation bar on phones
 import { useGuide } from '../context/GuideContext.jsx'; // 2.2: reopen the first-visit guide
 
 /** Menu links. `show` decides visibility for the current user. */
@@ -55,6 +59,10 @@ export default function Layout() { // used as the parent route in App.jsx
   const location = useLocation(); // the current address
   const [menuOpen, setMenuOpen] = useState(false); // is the mobile menu open?
   const mainRef = useRef(null); // the <main> element
+  const headerRef = useRef(null); // 2.4: the header (its height is measured)
+  const bannersRef = useRef(null); // 2.4: the banners under it (their height is measured)
+  const menuRef = useRef(null); // 2.4: the list of all links
+  const menuButtonRef = useRef(null); // 2.4: the Menu button in the bottom bar
   const previousPath = useRef(location.pathname); // the last path, to detect real page changes
 
   // After navigating to another page: close the mobile menu, scroll to the
@@ -68,7 +76,46 @@ export default function Layout() { // used as the parent route in App.jsx
     mainRef.current?.focus(); // focus the content
   }, [location.pathname]); // when the path changes
 
+  // 2.4: tell the CSS how high the header and banners are, so the map can
+  // fill exactly the rest of a phone screen (--top-height in the CSS files).
+  useEffect(() => { // set up once
+    const measure = () => { // store the current heights
+      const root = document.documentElement; // the <html> element
+      const header = headerRef.current.offsetHeight; // height of the header (it stays on top while scrolling)
+      root.style.setProperty('--header-height', `${header}px`); // only the header
+      root.style.setProperty('--top-height', `${header + bannersRef.current.offsetHeight}px`); // header + banners
+    }; // end of measure
+    measure(); // now
+    if (typeof ResizeObserver === 'undefined') return undefined; // very old browsers: only once
+    const observer = new ResizeObserver(measure); // and whenever the size changes (e.g. a banner appears)
+    observer.observe(headerRef.current); // watch the header
+    observer.observe(bannersRef.current); // watch the banners
+    return () => observer.disconnect(); // stop watching on unmount
+  }, []); // only once
+
+  // 2.4: the open phone menu: focus its first link, close it with Escape or a tap outside.
+  useEffect(() => { // when the menu opens or closes
+    if (!menuOpen) return undefined; // closed: nothing to do
+    menuRef.current?.querySelector('a, button')?.focus(); // move the keyboard / screen reader into the menu
+    const onKey = (event) => { // a key was pressed
+      if (event.key !== 'Escape') return; // only Escape
+      event.stopPropagation(); // do not close anything else as well
+      setMenuOpen(false); // close the menu
+      menuButtonRef.current?.focus(); // back to the button
+    }; // end of onKey
+    const onPointer = (event) => { // the screen was touched
+      if (!menuRef.current?.contains(event.target) && !menuButtonRef.current?.contains(event.target)) setMenuOpen(false); // outside: close
+    }; // end of onPointer
+    document.addEventListener('keydown', onKey, true); // listen (first, before the pages)
+    document.addEventListener('pointerdown', onPointer); // listen
+    return () => { // clean up when it closes
+      document.removeEventListener('keydown', onKey, true); // stop listening
+      document.removeEventListener('pointerdown', onPointer); // stop listening
+    }; // end of cleanup
+  }, [menuOpen]); // when the menu opens or closes
+
   async function handleLogout() { // the "Log out" button
+    setMenuOpen(false); // 2.4: close the phone menu
     try { // the request may fail
       await logout(); // log out on the server
       navigate('/'); // back to the map
@@ -84,7 +131,7 @@ export default function Layout() { // used as the parent route in App.jsx
       <a className="skip-link" href="#main">{/* visible only when focused with the keyboard */}
         {t('app.skipToContent')}{/* "Skip to main content" */}
       </a>{/* end of the skip link */}
-      <header className="site-header">{/* the top bar */}
+      <header ref={headerRef} className="site-header">{/* the top bar */}
         <div className="header__inner">{/* centred content */}
           <Link to="/" className="brand">{/* logo + name, links to the map */}
             <span className="brand__mark" aria-hidden="true">{/* the "P" square (decoration) */}
@@ -93,20 +140,10 @@ export default function Layout() { // used as the parent route in App.jsx
             {t('app.name')}{/* "ImalMjesta" */}
           </Link>{/* end of the brand */}
           <nav className="nav" aria-label={t('nav.label')}>{/* "Main navigation" */}
-            <button // the mobile menu button
-              type="button" // not a form submit
-              className="nav-toggle" // hidden on wide screens
-              aria-expanded={menuOpen} // open/closed for screen readers
-              aria-controls="main-menu" // which element it opens
-              onClick={() => setMenuOpen((open) => !open)} // toggle
-            >{/* end of the opening tag */}
-              <span className="nav-toggle__bars" aria-hidden="true" />{/* the ☰ icon drawn by CSS */}
-              {t('nav.menu')}{/* "Menu" */}
-            </button>{/* end of the button */}
-            <ul id="main-menu" className={`nav__list${menuOpen ? ' is-open' : ''}`}>{/* the links */}
+            <ul id="main-menu" ref={menuRef} className={`nav__list${menuOpen ? ' is-open' : ''}`}>{/* the links (2.4: on phones a box above the bottom bar) */}
               {items.map((item) => ( // one item per link
                 <li key={item.to}>{/* list item */}
-                  <NavLink to={item.to} end={item.end}>{/* NavLink sets aria-current="page" on the active link */}
+                  <NavLink to={item.to} end={item.end} onClick={() => setMenuOpen(false)}>{/* NavLink sets aria-current="page" on the active link */}
                     {t(item.label)}{/* the link text */}
                   </NavLink>{/* end of the link */}
                 </li> // end of the item
@@ -127,8 +164,11 @@ export default function Layout() { // used as the parent route in App.jsx
         </div>{/* end of the inner header */}
       </header>{/* end of the header */}
 
-      <AlertBanner />{/* 2.1: announcements (renders nothing when there are none) */}
-      <TimerBanner />{/* 2.1: running timer (renders nothing without a timer) */}
+      <div ref={bannersRef}>{/* 2.4: all banners together (measured for the map height) */}
+        <OfflineBanner />{/* 2.4: "You are offline" (empty while online) */}
+        <AlertBanner />{/* 2.1: announcements (renders nothing when there are none) */}
+        <TimerBanner />{/* 2.1: running timer (renders nothing without a timer) */}
+      </div>{/* end of the banners */}
 
       <main id="main" ref={mainRef} tabIndex={-1}>{/* the skip link target; focusable by code */}
         <Outlet />{/* the current page */}
@@ -140,6 +180,8 @@ export default function Layout() { // used as the parent route in App.jsx
           <button type="button" className="link-button" onClick={openGuide}>{t('guide.reopen')}</button>{/* "How ImalMjesta works (short guide)" */}
         </p>{/* end of the line */}
       </footer>{/* end of the footer */}
+
+      <BottomNav user={user} menuOpen={menuOpen} onToggleMenu={() => setMenuOpen((open) => !open)} menuRef={menuButtonRef} />{/* 2.4: only visible on phones */}
     </> // end of the fragment
   ); // end of return
 } // end of Layout

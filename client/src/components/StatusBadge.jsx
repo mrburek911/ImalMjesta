@@ -4,6 +4,7 @@
  * screen readers. Also the small zone-type, "accessible" and problem tags.
  */
 import { useI18n } from '../i18n/I18nContext.jsx'; // translations
+import { useOnline } from '../context/ConnectionContext.jsx'; // 2.4: is there a connection?
 
 export const STATUS_SYMBOLS = { // one symbol per status (also used on map markers)
   free: '✓', // a tick
@@ -15,17 +16,20 @@ export const STATUS_SYMBOLS = { // one symbol per status (also used on map marke
 
 /**
  * The coloured status badge.
- * @param {{status: string}} props the status key
+ * @param {{status: string, current?: boolean}} props the status key; 2.4: `current` = this is the status "now", so it is marked as possibly old without a connection
  */
-export function StatusBadge({ status }) { // used in lists, panels and tables
+export function StatusBadge({ status, current = false }) { // used in lists, panels and tables
   const { t } = useI18n(); // translate function
+  const online = useOnline(); // 2.4: is the server reachable?
   const safe = STATUS_SYMBOLS[status] ? status : 'unknown'; // unknown values become "unknown"
+  const old = current && !online && safe !== 'unknown'; // 2.4: the last known status, not a live one
   return ( // what this component draws
-    <span className={`status status--${safe}`}>{/* the coloured pill */}
+    <span className={`status status--${safe}${old ? ' status--old' : ''}`}>{/* the coloured pill (2.4: dashed when possibly old) */}
       <span className="status__icon" aria-hidden="true">{/* the symbol is decoration for screen readers */}
         {STATUS_SYMBOLS[safe]}{/* e.g. ✓ */}
       </span>{/* end of the symbol */}
       {t(`status.${safe}`)}{/* the text, e.g. "Free" */}
+      {old && <span>{t('offline.old')}</span>}{/* 2.4: "(may be old)" */}
     </span> // end of the pill
   ); // end of return
 } // end of StatusBadge

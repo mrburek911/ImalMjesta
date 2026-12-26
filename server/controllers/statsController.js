@@ -37,14 +37,19 @@ export async function busiestHours(_req, res) { // public
   res.json({ days: STATS_WINDOW_DAYS, hours: rows }); // send the result
 } // end of busiestHours
 
-/** GET /api/stats/avg-price - average price per hour for each zone type. */
+/**
+ * GET /api/stats/avg-price - average price per hour for each zone type.
+ * 2.4: zones without a known price do not count in the average (SQL ignores
+ * NULL), so the answer also says how many zones have a price.
+ */
 export async function avgPrice(_req, res) { // public
   const { rows } = await query( // aggregate the prices
     `SELECT type, -- zone type
             ROUND(AVG(price_per_hour), 2)::FLOAT8 AS avg_price, -- average, 2 decimals
             MIN(price_per_hour)::FLOAT8           AS min_price, -- cheapest
             MAX(price_per_hour)::FLOAT8           AS max_price, -- most expensive
-            COUNT(*)::INT                         AS zone_count -- number of zones
+            COUNT(*)::INT                         AS zone_count, -- number of zones
+            COUNT(price_per_hour)::INT            AS priced_count -- 2.4: zones with a known price
      FROM zones -- all zones
      GROUP BY type -- one row per type
      ORDER BY array_position(ARRAY['free', 'paid', 'private'], type::TEXT)`, // fixed order: free, paid, private
@@ -52,15 +57,19 @@ export async function avgPrice(_req, res) { // public
   res.json({ // send the result
     types: rows.map((r) => ({ // API shape
       type: r.type, // type
-      avgPrice: r.avg_price, // average
+      avgPrice: r.avg_price, // average (2.4: null when no price is known)
       minPrice: r.min_price, // minimum
       maxPrice: r.max_price, // maximum
       zoneCount: r.zone_count, // count
+      pricedCount: r.priced_count, // 2.4: how many of them have a known price
     })), // end of map
   }); // end of res.json
 } // end of avgPrice
 
-/** GET /api/stats/problem-hotspots - zones with the most problem reports. */
+/**
+ * GET /api/stats/problem-hotspots - problem reports per zone, most first.
+ * 2.4: every zone with problems (the page draws the first 10 and lists all).
+ */
 export async function problemHotspots(_req, res) { // public
   const { rows } = await query( // count problems per zone
     `SELECT z.id, z.name, -- zone
@@ -71,8 +80,7 @@ export async function problemHotspots(_req, res) { // public
      FROM zones z -- zones ...
      JOIN problem_reports p ON p.zone_id = z.id -- ... that have problems
      GROUP BY z.id, z.name -- one row per zone
-     ORDER BY total DESC, z.name -- most problems first
-     LIMIT 10`, // top 10
+     ORDER BY total DESC, z.name`, // most problems first (2.4: no limit)
   ); // end of query
   res.json({ // send the result
     zones: rows.map((r) => ({ // API shape

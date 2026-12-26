@@ -72,7 +72,7 @@ const ZONE_STATUS_SQL = ` -- the query text starts here
 
 /**
  * Build the zone query with optional filters.
- * @param {{id?: number, types?: string[], accessible?: boolean, maxPrice?: number|null}} filters
+ * @param {{id?: number, types?: string[], accessible?: boolean, maxPrice?: number|null, area?: string|null}} filters
  * @returns {{text: string, params: Array}} SQL text and its parameter values
  */
 export function buildZoneQuery(filters = {}) { // used by the list and the detail routes
@@ -92,8 +92,12 @@ export function buildZoneQuery(filters = {}) { // used by the list and the detai
   } // end of the accessible filter
   if (filters.maxPrice !== null && filters.maxPrice !== undefined) { // a price limit was given (0 is valid!)
     params.push(filters.maxPrice); // the limit
-    where.push(`z.price_per_hour <= $${params.length}`); // cheaper or equal
+    where.push(`z.price_per_hour <= $${params.length}`); // cheaper or equal (2.4: leaves out zones whose price is not known)
   } // end of the price filter
+  if (filters.area) { // 2.4: only one part of Ilidža
+    params.push(filters.area); // the area name
+    where.push(`z.area = $${params.length}`); // exactly this area
+  } // end of the area filter
 
   const text = `${ZONE_STATUS_SQL} -- the shared query
     ${where.length ? `WHERE ${where.join(' AND ')}` : ''} -- the filters (if any)
@@ -110,10 +114,11 @@ export function toZone(row) { // used everywhere a zone is returned
   return { // build the object field by field
     id: row.id, // zone number
     name: row.name, // zone name
+    area: row.area ?? null, // 2.4: part of Ilidža, or null when not entered
     lat: row.lat, // latitude
     lng: row.lng, // longitude
     type: row.type, // 'free' | 'paid' | 'private'
-    pricePerHour: row.price_per_hour, // KM per hour
+    pricePerHour: row.price_per_hour ?? null, // KM per hour (2.4: null = price not known)
     timeLimitMinutes: row.time_limit_minutes, // maximum stay, or null
     paymentMethods: row.payment_methods, // e.g. ['cash', 'card']
     paymentNote: row.payment_note ?? null, // 2.2: how to pay, in the admin's words (or null)

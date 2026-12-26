@@ -9,11 +9,12 @@ it at once. Less circling means less time, fuel and CO₂.
 ## Features
 
 **For drivers**
-- Map of 6 parking zones with live status, in Bosnian and English
+- Map of 19 parking zones with live status, in Bosnian and English
 - One-tap status reports and "I'm leaving now" notices
 - Parking timer, favourites, "best spot now" and an arrival forecast
 - Notification when a watched zone becomes free (while the app is open)
 - Prices, places to pay, accessible spots and ramp schedules where known
+- Installable on phones, with a clear offline state
 - Dark mode, large text and keyboard shortcuts
 
 **For the municipality**
@@ -44,8 +45,8 @@ The commands below are for Linux.
 ```bash
 sudo systemctl start postgresql
 sudo -u postgres psql -c "CREATE ROLE imalmjesta LOGIN PASSWORD 'your_password';"
-sudo -u postgres psql -c "CREATE DATABASE imalmjesta_23 OWNER imalmjesta;"
-sudo -u postgres psql -c "CREATE DATABASE imalmjesta_23_test OWNER imalmjesta;"
+sudo -u postgres psql -c "CREATE DATABASE imalmjesta_24 OWNER imalmjesta;"
+sudo -u postgres psql -c "CREATE DATABASE imalmjesta_24_test OWNER imalmjesta;"
 ```
 
 **2. Add your settings**
@@ -82,7 +83,7 @@ These passwords are public and meant for local use only.
 ```bash
 npm test
 ```
-29 automated tests. They use only the `imalmjesta_23_test` database.
+42 automated tests. They use only the `imalmjesta_24_test` database.
 
 ## Project structure
 
@@ -90,7 +91,7 @@ npm test
 |---|---|
 | `client/` | React frontend |
 | `server/` | REST API and live updates |
-| `db/` | Database tables and demo data |
+| `db/` | Database tables and demo data and [zone sources](db/SOURCES.md) |
 | `scripts/` | Database scripts |
 | `tests/` | Automated tests |
 
@@ -102,10 +103,12 @@ JSON files cannot contain comments, so they are explained here.
 |---|---|
 | `package.json` | Project name and version, the `npm` commands (`scripts`), the Node.js version needed, packages the app uses (`dependencies`) and packages used only while developing (`devDependencies`). `type: "module"` enables `import`, and `private: true` prevents publishing to npm. |
 | `package-lock.json` | Written by npm. Records the exact version of every installed package. |
+| `client/public/manifest.webmanifest` | Tells a phone how to show the installed app: its name, icons, colours, language, start page and full-screen mode. |
 
 ## Known limitations
 
 - Statuses are reported by users, so they can be wrong or out of date.
+- Prices and rules outside the university area were not checked on site.
 - There is no password change, password reset, account deletion or e-mail verification.
 - Notifications and timer reminders work only while the app is open.
 

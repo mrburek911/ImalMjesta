@@ -17,20 +17,29 @@ import { forecastStatus } from '../utils/forecast.js'; // 2.2: arrival forecast 
 export const ZONE_TYPES = ['free', 'paid', 'private']; // allowed zone types
 export const PAYMENT_METHODS = ['cash', 'card', 'sms', 'ticket_machine', 'mobile_app']; // allowed payment methods
 
-/** GET /api/zones?type=free,paid&accessible=true&maxPrice=2 - all zones with their status. */
+/**
+ * GET /api/zones?type=free,paid&accessible=true&maxPrice=2&area=Pejton - all
+ * zones with their status. 2.4: + the area filter, and `areas`: every area
+ * that has a zone (not filtered), for the area select on the map page.
+ */
 export async function listZones(req, res) { // public
   const filters = validate(req.query, { // check the query string
     type: { type: 'enumList', values: ZONE_TYPES }, // e.g. "free,paid"
     accessible: { type: 'bool', default: false }, // "true" = only accessible zones
     maxPrice: { type: 'number', min: 0, max: 1000 }, // highest price per hour
+    area: { type: 'string', max: 80 }, // 2.4: one part of Ilidža
   }); // end of validate
   const { text, params } = buildZoneQuery({ // build the SQL
     types: filters.type, // zone types (or null = all)
     accessible: filters.accessible, // accessible only?
     maxPrice: filters.maxPrice, // price limit (or null)
+    area: filters.area, // 2.4: area (or null = all)
   }); // end of buildZoneQuery
-  const { rows } = await query(text, params); // run it
-  res.json({ zones: rows.map(toZone) }); // send the zones as JSON
+  const [zones, areas] = await Promise.all([ // 2.4: two independent queries
+    query(text, params), // the zones
+    query('SELECT DISTINCT area FROM zones WHERE area IS NOT NULL ORDER BY area'), // 2.4: all area names
+  ]); // end of Promise.all
+  res.json({ zones: zones.rows.map(toZone), areas: areas.rows.map((r) => r.area) }); // send both as JSON
 } // end of listZones
 
 /**
@@ -198,10 +207,11 @@ export async function forecast(req, res) { // public
 function validateZoneInput(body) { // used by createZone and updateZone
   const data = validate(body, { // check every field
     name: { type: 'string', required: true, min: 2, max: 120 }, // zone name
+    area: { type: 'string', min: 2, max: 80 }, // 2.4: part of Ilidža (optional)
     lat: { type: 'number', required: true, min: -90, max: 90 }, // latitude
     lng: { type: 'number', required: true, min: -180, max: 180 }, // longitude
     type: { type: 'enum', required: true, values: ZONE_TYPES }, // zone type
-    pricePerHour: { type: 'number', min: 0, max: 1000, default: 0 }, // price (0 if empty)
+    pricePerHour: { type: 'number', min: 0, max: 1000 }, // price (2.4: null if empty = not known)
     timeLimitMinutes: { type: 'int', min: 1, max: 10080 }, // up to one week; empty = no limit
     paymentMethods: { type: 'enumList', values: PAYMENT_METHODS, default: [] }, // list of methods
     isAccessible: { type: 'bool', default: false }, // has accessible spots?
@@ -212,6 +222,7 @@ function validateZoneInput(body) { // used by createZone and updateZone
   if (data.type === 'free' && data.pricePerHour > 0) { // mirrors the database rule with a clear field error
     throw badRequest('A free zone cannot have a price.', { pricePerHour: 'free_zone_has_price' }); // 400
   } // end of the price rule
+  if (data.type === 'free') data.pricePerHour = 0; // 2.4: a free zone always costs 0, also when no price was sent
   if (!data.isAccessible) data.accessibleSpots = null; // 2.1: no accessible spots -> no number (mirrors the database rule)
   return data; // the clean data
 } // end of validateZoneInput
@@ -219,19 +230,19 @@ function validateZoneInput(body) { // used by createZone and updateZone
 /**
  * The values for the INSERT/UPDATE placeholders, in a fixed order.
  * @param {object} d clean zone data
- * @returns {Array} values $1 ... $11
+ * @returns {Array} values $1 ... $12
  */
 function zoneParams(d) { // keeps the two SQL statements in sync
-  return [d.name, d.lat, d.lng, d.type, d.pricePerHour, d.timeLimitMinutes, d.paymentMethods, d.isAccessible, d.accessibleSpots, d.hasRamp, d.paymentNote]; // 11 values (2.2: + payment note)
+  return [d.name, d.lat, d.lng, d.type, d.pricePerHour, d.timeLimitMinutes, d.paymentMethods, d.isAccessible, d.accessibleSpots, d.hasRamp, d.paymentNote, d.area]; // 12 values (2.2: + payment note, 2.4: + area)
 } // end of zoneParams
 
 /** POST /api/zones (admin) - create a zone. */
 export async function createZone(req, res) { // admin only (see routes/zones.js)
   const data = validateZoneInput(req.body); // check the input
   const { rows } = await query( // insert the new zone
-    `INSERT INTO zones (name, lat, lng, type, price_per_hour, time_limit_minutes, payment_methods, is_accessible, accessible_spots, has_ramp, payment_note) -- columns
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`, // values; give back the new id
-    zoneParams(data), // the 11 values
+    `INSERT INTO zones (name, lat, lng, type, price_per_hour, time_limit_minutes, payment_methods, is_accessible, accessible_spots, has_ramp, payment_note, area) -- columns
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id`, // values; give back the new id
+    zoneParams(data), // the 12 values
   ); // end of query
   broadcast('zones', { zoneId: rows[0].id }); // 2.1: open maps show the new zone at once
   res.status(201).json({ zone: await findZoneOr404(rows[0].id) }); // 201 Created + the full zone
@@ -244,9 +255,9 @@ export async function updateZone(req, res) { // admin only
   const { rowCount } = await query( // update the row
     `UPDATE zones SET name = $1, lat = $2, lng = $3, type = $4, price_per_hour = $5, -- first five columns
             time_limit_minutes = $6, payment_methods = $7, is_accessible = $8, accessible_spots = $9, has_ramp = $10, -- more columns
-            payment_note = $11 -- 2.2: the payment note
-     WHERE id = $12`, // only this zone
-    [...zoneParams(data), id], // 11 values + the id
+            payment_note = $11, area = $12 -- 2.2: the payment note, 2.4: the area
+     WHERE id = $13`, // only this zone
+    [...zoneParams(data), id], // 12 values + the id
   ); // end of query
   if (rowCount === 0) throw notFound('Zone not found.'); // nothing was updated: no such zone
   broadcast('zones', { zoneId: id }); // 2.1: open maps update at once

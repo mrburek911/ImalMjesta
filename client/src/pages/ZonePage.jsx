@@ -12,6 +12,8 @@ import { useAuth } from '../context/AuthContext.jsx'; // the user
 import { useLiveEvent } from '../context/LiveUpdatesContext.jsx'; // 2.1: live updates
 import useFormat from '../hooks/useFormat.js'; // formatting
 import usePageTitle from '../hooks/usePageTitle.js'; // tab title
+import { useOnline, useOnReconnect } from '../context/ConnectionContext.jsx'; // 2.4: online / offline
+import { withoutExpiredStatus } from '../utils/offline.js'; // 2.4: old reports do not count
 import usePolling from '../hooks/usePolling.js'; // fallback refresh
 import useZoneActions from '../hooks/useZoneActions.js'; // report / leaving actions
 import ZoneDetails from '../components/ZoneDetails.jsx'; // zone information
@@ -123,7 +125,10 @@ export default function ZonePage() { // the route "/zones/:id"
   const { user } = useAuth(); // the user
   const { timeAgo, errorMessage } = useFormat(); // formatting
   const { report, leave, busy } = useZoneActions(); // report actions
-  const [zone, setZone] = useState(null); // the zone from the API
+  const [loadedZone, setZone] = useState(null); // the zone from the API
+  const [loadedAt, setLoadedAt] = useState(null); // 2.4: when it was loaded
+  const online = useOnline(); // 2.4: is the server reachable?
+  const zone = loadedZone && withoutExpiredStatus(loadedZone, online, loadedAt); // 2.4: "unknown" when offline for more than 30 minutes
   const [error, setError] = useState(null); // a load error
   const headingRef = useRef(null); // the heading (focus after actions)
   usePageTitle(zone?.name ?? t('zone.title')); // tab title
@@ -137,6 +142,7 @@ export default function ZonePage() { // the route "/zones/:id"
     } // end of the id check
     try { // the request may fail
       setZone((await zonesApi.get(zoneId)).zone); // show it
+      setLoadedAt(new Date()); // 2.4: remember when
       setError(null); // clear an old error
     } catch (err) { // failed
       setError(err); // show the error
@@ -148,6 +154,7 @@ export default function ZonePage() { // the route "/zones/:id"
     load(); // load the new one
   }, [load]); // when load changes
   usePolling(load, POLL_INTERVAL_MS); // fallback: every 30 seconds
+  useOnReconnect(load); // 2.4: at once when the connection is back
   useLiveEvent('zones', (data) => { // 2.1: the server says a zone changed
     if (!data.zoneId || data.zoneId === zoneId) load(); // reload if it is this zone (or unknown which)
   }); // end of useLiveEvent

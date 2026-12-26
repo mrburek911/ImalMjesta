@@ -12,7 +12,7 @@ import { closeAllLiveClients } from './utils/liveEvents.js'; // closes the open 
 const PORT = Number(process.env.PORT) || 3000; // the port from .env, or 3000
 
 const server = app.listen(PORT, () => { // start listening for requests
-  console.log(`ImalMjesta 2.3 running on http://localhost:${PORT}`); // tell the developer where to open it
+  console.log(`ImalMjesta 2.4 running on http://localhost:${PORT}`); // tell the developer where to open it
 }); // end of app.listen
 
 /**

@@ -124,7 +124,7 @@
 
 /* ---------- Reset ---------- */
 *, *::before, *::after { box-sizing: border-box; } /* width includes padding and border */
-html { -webkit-text-size-adjust: 100%; } /* phones must not enlarge text by themselves */
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-height, 4rem) + var(--space-2)); } /* phones must not enlarge text by themselves; 2.4: the sticky header never covers what the page scrolls to */
 body { /* the whole page */
   margin: 0; /* no default margin */
   font-family: var(--font); /* the device's font */
@@ -227,6 +227,7 @@ main:focus, [tabindex="-1"]:focus { outline: none; box-shadow: none; } /* elemen
   max-width: 1200px; /* same width as the page */
   margin: 0 auto; /* centred */
   padding: var(--space-2) var(--space-4); /* inner space */
+  padding: calc(var(--space-2) + env(safe-area-inset-top)) max(var(--space-4), env(safe-area-inset-right)) var(--space-2) max(var(--space-4), env(safe-area-inset-left)); /* 2.4: the same, but clear of the notch */
   display: flex; /* items in a row ... */
   flex-wrap: wrap; /* ... that may wrap on phones */
   align-items: center; /* vertically centred */
@@ -254,34 +255,11 @@ main:focus, [tabindex="-1"]:focus { outline: none; box-shadow: none; } /* elemen
   font-weight: 800; /* extra bold */
 } /* end of brand__mark */
 
-.nav { order: 3; width: 100%; } /* phones: the menu goes below, full width */
-.nav-toggle { /* the "Menu" button on phones */
-  display: inline-flex; /* icon + text */
-  align-items: center; /* centred */
-  gap: var(--space-2); /* space between icon and text */
-  background: transparent; /* no fill */
-  color: #fff; /* white */
-  border: 1px solid rgb(255 255 255 / 0.6); /* light border */
-  border-radius: var(--radius); /* rounded */
-  padding: var(--space-1) var(--space-3); /* inner space */
-  font: inherit; /* same font as the page */
-  cursor: pointer; /* hand cursor */
-  min-height: 44px; /* touch target */
-} /* end of nav-toggle */
-.nav-toggle__bars, .nav-toggle__bars::before, .nav-toggle__bars::after { /* the three bars of the ☰ icon */
-  display: block; /* boxes */
-  width: 18px; /* bar width */
-  height: 2px; /* bar thickness */
-  background: currentColor; /* same colour as the text */
-  position: relative; /* for the ::before/::after bars */
-} /* end of the bars */
-.nav-toggle__bars::before, .nav-toggle__bars::after { content: ''; position: absolute; left: 0; } /* top and bottom bars */
-.nav-toggle__bars::before { top: -6px; } /* top bar above */
-.nav-toggle__bars::after { top: 6px; } /* bottom bar below */
+.nav { order: 3; } /* 2.4: phones: takes no space (the list is a box above the bottom bar) */
 
 .nav__list { /* the links */
   list-style: none; /* no bullets */
-  margin: var(--space-2) 0 0; /* space above */
+  margin: 0; /* no extra space */
   padding: 0; /* no indent */
   display: none; /* hidden on phones until the menu opens */
   flex-direction: column; /* one link per line */
@@ -314,7 +292,6 @@ main:focus, [tabindex="-1"]:focus { outline: none; box-shadow: none; } /* elemen
 
 @media (min-width: 900px) { /* wide screens */
   .nav { order: 2; width: auto; } /* menu in the same row */
-  .nav-toggle { display: none; } /* no "Menu" button */
   .nav__list { display: flex; flex-direction: row; margin: 0; gap: var(--space-1); } /* links side by side */
   .nav__list a, .nav__list .link-button { padding: var(--space-2) var(--space-3); min-height: 0; } /* smaller links */
   .header__tools { order: 3; } /* tools at the end */
@@ -422,3 +399,78 @@ legend { font-weight: 600; margin-bottom: var(--space-2); padding: 0; } /* like 
   color: var(--color-text); /* symbol colour */
 } /* end of icon-button */
 .button-row { display: flex; flex-wrap: wrap; gap: var(--space-2); } /* buttons side by side */
+
+/* ======================================================================
+   2.4 additions: phones (the same limit, 899 px, as in useMediaQuery.js)
+   ====================================================================== */
+
+/* ---------- 2.4: Offline message ---------- */
+.offline-banner { /* strip under the header */
+  margin: 0; /* no space around it */
+  padding: var(--space-2) var(--space-4); /* inner space */
+  text-align: center; /* centred */
+  font-weight: 700; /* bold */
+  background: var(--toast-bg); /* dark strip (light in dark mode) */
+  color: var(--toast-text); /* contrasting text */
+} /* end of offline-banner */
+
+/* ---------- 2.4: Bottom navigation bar ---------- */
+.bottom-nav { display: none; } /* wide screens: the header has all links */
+@media (max-width: 899px) { /* phones and small tablets */
+  :root { --bottom-nav-height: calc(3.75rem + env(safe-area-inset-bottom)); } /* bar + the phone's home bar */
+  html { scroll-padding-bottom: calc(var(--bottom-nav-height) + var(--space-2)); } /* the bar never covers the focused element */
+  body { padding-bottom: var(--bottom-nav-height); } /* the footer ends above the bar */
+  .bottom-nav { /* the bar */
+    display: block; /* visible */
+    position: fixed; /* always on the screen */
+    left: 0; /* full ... */
+    right: 0; /* ... width */
+    bottom: 0; /* at the bottom */
+    height: var(--bottom-nav-height); /* bar + home bar */
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); /* clear of the notch and the home bar */
+    background: var(--color-surface); /* card colour */
+    border-top: 1px solid var(--color-border); /* thin line above */
+    z-index: 1050; /* above the page, below the bottom sheet */
+  } /* end of the bar */
+  .bottom-nav__list { list-style: none; margin: 0; padding: 0; height: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); } /* five equal columns */
+  .bottom-nav__item { /* a link or the Menu button */
+    display: flex; /* icon and text ... */
+    flex-direction: column; /* ... below each other */
+    align-items: center; /* centred */
+    justify-content: center; /* centred */
+    gap: 2px; /* small gap */
+    width: 100%; /* the whole column */
+    height: 100%; /* the whole bar: a big touch target */
+    padding: 0; /* no extra space */
+    border: 0; /* no button border */
+    background: none; /* no button fill */
+    font: inherit; /* page font */
+    color: var(--color-text); /* text colour */
+    text-decoration: none; /* no underline */
+    cursor: pointer; /* hand cursor */
+  } /* end of an item */
+  .bottom-nav__item:hover { color: var(--color-brand); } /* brand colour on hover */
+  .bottom-nav__item:focus-visible { outline-offset: -4px; box-shadow: none; } /* the focus ring stays inside the bar */
+  .bottom-nav__item[aria-current="page"], .bottom-nav__item[aria-expanded="true"] { color: var(--color-brand); font-weight: 700; box-shadow: inset 0 4px 0 var(--color-brand); } /* current page / open menu: a bar on top and bold text (not only colour) */
+  .bottom-nav__icon { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } /* line icons */
+  .bottom-nav__text { font-size: 0.7rem; line-height: 1.2; max-width: 100%; white-space: nowrap; } /* short text on one line */
+
+  /* the header fits on one line, which leaves more room for the map */
+  .header__inner { column-gap: var(--space-3); } /* smaller gaps */
+  .lang-switch label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); } /* "Language" only for screen readers */
+  .lang-switch__select { min-height: 44px; } /* full touch target */
+
+  /* the full menu opens as a box above the bar */
+  .nav__list { /* the links */
+    position: fixed; /* on top of the page */
+    left: 0; /* full ... */
+    right: 0; /* ... width */
+    bottom: var(--bottom-nav-height); /* right above the bar */
+    max-height: calc(100vh - var(--bottom-nav-height) - var(--header-height, 4rem)); /* never higher than the free space */
+    overflow-y: auto; /* scroll inside if needed */
+    padding: var(--space-3) max(var(--space-4), env(safe-area-inset-right)) var(--space-3) max(var(--space-4), env(safe-area-inset-left)); /* inner space */
+    background: var(--color-header-bg); /* petrol like the header */
+    border-radius: 16px 16px 0 0; /* rounded top corners */
+    box-shadow: 0 -6px 24px rgb(0 0 0 / 0.3); /* shadow above */
+  } /* end of the menu box */
+} /* end of the phone styles */

@@ -1,7 +1,8 @@
 /**
  * AboutPage.jsx - about page (/about): why the app exists, how it works,
  * 2.1 what works without an account, trust points, privacy and limits;
- * 2.2 the new features, and a button that opens the first-visit guide again.
+ * 2.2 more features, and a button that opens the first-visit guide again;
+ * 2.4 the new features and where the zones come from.
  */
 import { Link } from 'react-router-dom'; // links inside the app
 import { useI18n } from '../i18n/I18nContext.jsx'; // translations
@@ -40,10 +41,17 @@ export default function AboutPage() { // the route "/about"
           ))}{/* end of the items */}
         </ul>{/* end of the list */}
 
-        <h2>{t('about.newTitle')}</h2>{/* 2.2: "New in version 2.2" */}
+        <h2>{t('about.newTitle')}</h2>{/* 2.4: "New in version 2.4" */}
+        <ul>{/* features */}
+          {[1, 2, 3, 4].map((n) => ( // four items
+            <li key={n}>{t(`about.new${n}`)}</li> // one item
+          ))}{/* end of the items */}
+        </ul>{/* end of the list */}
+
+        <h2>{t('about.moreTitle')}</h2>{/* 2.4: "What else it can do" (the 2.2 features) */}
         <ul>{/* features */}
           {[1, 2, 3, 4, 5, 6].map((n) => ( // six items
-            <li key={n}>{t(`about.new${n}`)}</li> // one item
+            <li key={n}>{t(`about.more${n}`)}</li> // one item
           ))}{/* end of the items */}
         </ul>{/* end of the list */}
         <p>{/* 2.2: reopen the guide */}
@@ -55,6 +63,9 @@ export default function AboutPage() { // the route "/about"
 
         <h2>{t('about.privacyTitle')}</h2>{/* "Your data" */}
         <p>{t('about.privacyText')}</p>{/* explanation */}
+
+        <h2>{t('about.sourceTitle')}</h2>{/* 2.4: "Where the zones come from" */}
+        <p>{t('about.sourceText')}</p>{/* the sources and the date */}
 
         <h2>{t('about.limitsTitle')}</h2>{/* "Limits" */}
         <p>{t('about.limitsText')}</p>{/* explanation */}

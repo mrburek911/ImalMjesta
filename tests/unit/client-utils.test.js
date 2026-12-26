@@ -9,8 +9,11 @@ import { findBestSpot } from '../../client/src/utils/bestSpot.js'; // best spot 
 import { createTimer, durationOptions, defaultDuration, formatCountdown, timerPhase, isValidTimer } from '../../client/src/utils/timerMath.js'; // timer maths
 import { safeNextPath } from '../../client/src/utils/safeNext.js'; // login redirect check
 import { createFormatters } from '../../client/src/utils/format.js'; // formatters
-import { walkingMinutes, IUS_ENTRANCE, DETOUR_FACTOR, WALK_METERS_PER_MINUTE } from '../../client/src/utils/walking.js'; // 2.2: walking time
+import { walkingMinutes, walkToIus, MAX_WALK_MINUTES, IUS_ENTRANCE, DETOUR_FACTOR, WALK_METERS_PER_MINUTE } from '../../client/src/utils/walking.js'; // 2.2: walking time
 import { normalizeText, matchesSearch } from '../../client/src/utils/search.js'; // 2.2: zone search
+import { clusterZones, zoomToSeparate, toPixels, CLUSTER_RADIUS_PX, CLUSTER_MAX_ZOOM } from '../../client/src/utils/cluster.js'; // 2.4: grouping of markers
+import { withoutExpiredStatus, REPORT_LIFETIME_MS } from '../../client/src/utils/offline.js'; // 2.4: statuses without a connection
+import { whenStill } from '../../client/src/utils/whenStill.js'; // 2.4: wait for a running zoom animation
 
 const IUS = { lat: 43.82155, lng: 18.3091 }; // the university (same point as the map centre)
 
@@ -85,3 +88,90 @@ test('2.2 search ignores case and Bosnian diacritics', () => { // one test case
   assert.ok(!matchesSearch('IUS Parking A', 'ius c')); // every word must match
   assert.ok(matchesSearch('Anything', '   ')); // empty search matches everything
 }); // end of test
+
+test('2.4 walkToIus: only for zones near the university', () => { // one test case
+  assert.equal(walkToIus(IUS_ENTRANCE), 1); // at the entrance
+  assert.equal(walkToIus({ lat: 43.820699, lng: 18.267547 }), null); // Vrelo Bosne is too far to walk
+  const metersAtLimit = (MAX_WALK_MINUTES * WALK_METERS_PER_MINUTE) / DETOUR_FACTOR; // straight-line distance of exactly 15 minutes
+  const north = (meters) => ({ lat: IUS_ENTRANCE.lat + meters / 111195, lng: IUS_ENTRANCE.lng }); // a point north of the entrance
+  assert.equal(walkToIus(north(metersAtLimit - 5)), MAX_WALK_MINUTES); // just inside the limit
+  assert.equal(walkToIus(north(metersAtLimit + 5)), null); // just outside
+}); // end of test
+
+test('2.4 clusterZones: groups zones that are too close and loses none', () => { // one test case
+  const zones = [ // a pair 100 m apart, and one far away
+    { id: 1, lat: 43.8300, lng: 18.3000 }, // first of the pair
+    { id: 2, lat: 43.8309, lng: 18.3000 }, // second of the pair
+    { id: 3, lat: 43.8500, lng: 18.3500 }, // far away
+  ]; // end of zones
+  const far = clusterZones(zones, 13); // zoomed out
+  assert.deepEqual(far.map((g) => g.zones.map((z) => z.id)), [[1, 2], [3]]); // the pair is one group
+  assert.equal(far[0].key, '1-2'); // a stable key
+  assert.ok(Math.abs(far[0].lat - 43.83045) < 1e-9); // in the middle of the pair
+  assert.equal(clusterZones(zones, 17).length, 3); // zoomed in: everyone alone
+  assert.deepEqual(clusterZones([], 13), []); // no zones, no groups
+  const same = [{ id: 1, lat: 43.83, lng: 18.3 }, { id: 2, lat: 43.83, lng: 18.3 }]; // two zones in the same place
+  assert.equal(clusterZones(same, CLUSTER_MAX_ZOOM - 1).length, 1); // grouped ...
+  assert.equal(clusterZones(same, CLUSTER_MAX_ZOOM).length, 2); // ... but never at the highest levels
+  const many = Array.from({ length: 60 }, (_, i) => ({ id: i + 1, lat: 43.81 + (i % 8) * 0.004, lng: 18.27 + Math.floor(i / 8) * 0.006 })); // sixty zones in a grid
+  for (let zoom = 10; zoom <= 19; zoom += 1) { // every zoom level
+    const groups = clusterZones(many, zoom); // group them
+    assert.equal(groups.flatMap((g) => g.zones).length, 60); // every zone exactly once
+    if (zoom >= CLUSTER_MAX_ZOOM) continue; // not grouped there
+    groups.forEach((a, i) => groups.slice(i + 1).forEach((b) => { // every pair of groups
+      const [p, q] = [toPixels(a, zoom), toPixels(b, zoom)]; // their positions
+      assert.ok(Math.hypot(p.x - q.x, p.y - q.y) > CLUSTER_RADIUS_PX - 1); // never covering each other (1 px tolerance for rounding)
+    })); // end of the pairs
+  } // end of the loop
+}); // end of test
+
+test('2.4 zoomToSeparate: zooms in only as far as needed', () => { // one test case
+  const zones = [{ id: 1, lat: 43.83, lng: 18.3 }, { id: 2, lat: 43.8309, lng: 18.3 }, { id: 3, lat: 43.85, lng: 18.35 }]; // the same three places
+  assert.equal(zoomToSeparate(zones, 3, 13), 13); // already alone: stay
+  const zoom = zoomToSeparate(zones, 1, 13); // in a group at 13
+  assert.ok(zoom > 13 && zoom <= CLUSTER_MAX_ZOOM); // closer
+  assert.ok(clusterZones(zones, zoom).some((g) => g.key === '1')); // alone there
+  assert.ok(!clusterZones(zones, zoom - 1).some((g) => g.key === '1')); // but not one step before
+  assert.equal(zoomToSeparate(zones, 1, 19), 19); // never zooms out
+}); // end of test
+
+test('2.4 withoutExpiredStatus: 30 minutes without a connection means unknown', () => { // one test case
+  const zone = { id: 1, status: 'free', activeReports: 2, leavingCount: 1, scheduledClosure: null }; // the last known data
+  const loadedAt = new Date(1_000_000); // when it was loaded
+  const soon = 1_000_000 + REPORT_LIFETIME_MS - 1; // a moment before the reports expire
+  const later = 1_000_000 + REPORT_LIFETIME_MS; // when all have expired
+  assert.equal(withoutExpiredStatus(zone, false, loadedAt, soon), zone); // still the last known status
+  assert.equal(withoutExpiredStatus(zone, false, loadedAt, later).status, 'unknown'); // nothing counts any more
+  assert.equal(withoutExpiredStatus(zone, true, loadedAt, later), zone); // online: the server decides
+}); // end of test
+
+test('2.4 formatters: an unknown price is never shown as free', () => { // one test case
+  const f = createFormatters((key) => key, 'en'); // a translate function that returns the key
+  assert.equal(f.formatPrice(null), 'price.unknown'); // not known
+  assert.equal(f.formatPrice(undefined), 'price.unknown'); // missing
+  assert.equal(f.formatPrice(0), 'price.free'); // free
+  assert.equal(f.formatPrice(1), 'price.perHour'); // a real price
+  assert.equal(f.formatPayment([], 'paid'), 'panel.notEntered'); // paid, but nobody entered how
+  assert.equal(f.formatPayment([], 'free'), 'payment.none'); // nothing to pay
+}); // end of test
+
+test('2.4 whenStill: moves now, or after the zoom animation; only the last move counts', () => { // a tap during the first zoom must not get lost
+  const handlers = new Set(); // functions waiting for "zoomend"
+  const map = { _animatingZoom: false, on: (_, f) => handlers.add(f), off: (_, f) => handlers.delete(f) }; // a stand-in for the Leaflet map
+  const done = []; // which moves were done
+  whenStill(map, () => done.push('a')); // no animation is running
+  assert.deepEqual(done, ['a']); // done at once
+  map._animatingZoom = true; // an animation starts
+  whenStill(map, () => done.push('b')); // has to wait
+  whenStill(map, () => done.push('c')); // replaces "b"
+  assert.deepEqual(done, ['a']); // nothing happened yet
+  map._animatingZoom = false; // the animation has ended
+  [...handlers].forEach((f) => f()); // Leaflet announces it
+  assert.deepEqual(done, ['a', 'c']); // only the last one
+  assert.equal(handlers.size, 0); // nothing is left behind
+  map._animatingZoom = true; // another animation
+  const cancel = whenStill(map, () => done.push('d')); // waits again
+  cancel(); // e.g. the panel was closed
+  assert.equal(handlers.size, 0); // it no longer waits
+  assert.deepEqual(done, ['a', 'c']); // and was never done
+}); // end of the test

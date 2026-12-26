@@ -1,7 +1,7 @@
 -- =====================================================================
--- ImalMjesta 2.3 - database schema (PostgreSQL 13 or newer)
+-- ImalMjesta 2.4 - database schema (PostgreSQL 13 or newer)
 --
--- How to run it:  npm run db:reset   (or: psql -d imalmjesta_23 -f db/schema.sql)
+-- How to run it:  npm run db:reset   (or: psql -d imalmjesta_24 -f db/schema.sql)
 -- WARNING: this file deletes and recreates all tables (for development).
 --
 -- Design notes:
@@ -16,6 +16,8 @@
 --  * 2.3: no photos and no reports about other people. problem_reports has
 --    no photo columns any more, and the categories 'accessible_misuse' and
 --    'overcharging' were removed: reports are about places, not people.
+--  * New in 2.4: zones.area (part of Ilidža), and zones.price_per_hour may be
+--    NULL = "price not known". A wrong price is worse than no price.
 -- =====================================================================
 
 -- Delete the old tables first (CASCADE also removes indexes and foreign keys).
@@ -51,15 +53,16 @@ CREATE TABLE zones ( -- one row per parking zone
     lat                 NUMERIC(9,6)  NOT NULL CHECK (lat BETWEEN -90 AND 90), -- latitude, 6 decimals (about 10 cm)
     lng                 NUMERIC(9,6)  NOT NULL CHECK (lng BETWEEN -180 AND 180), -- longitude, 6 decimals
     type                VARCHAR(10)   NOT NULL CHECK (type IN ('free', 'paid', 'private')), -- kind of parking
-    price_per_hour      NUMERIC(6,2)  NOT NULL DEFAULT 0 CHECK (price_per_hour >= 0), -- price in KM per hour
-    time_limit_minutes  INTEGER       CHECK (time_limit_minutes IS NULL OR time_limit_minutes > 0), -- maximum stay; NULL = no limit
+    area                VARCHAR(80)   CHECK (area IS NULL OR char_length(btrim(area)) >= 2), -- 2.4: part of Ilidža, e.g. 'Pejton' (NULL = not entered)
+    price_per_hour      NUMERIC(6,2)  CHECK (price_per_hour >= 0), -- price in KM per hour (2.4: NULL = price not known)
+    time_limit_minutes  INTEGER       CHECK (time_limit_minutes IS NULL OR time_limit_minutes > 0), -- maximum stay; NULL = no limit entered
     payment_methods     TEXT[]        NOT NULL DEFAULT '{}' -- list of accepted payment methods
                         CHECK (payment_methods <@ ARRAY['cash', 'card', 'sms', 'ticket_machine', 'mobile_app']::TEXT[]), -- only known methods
     payment_note        VARCHAR(300), -- 2.2: how to pay, in the admin's words (NULL = not entered)
     is_accessible       BOOLEAN       NOT NULL DEFAULT FALSE, -- TRUE if the zone has spots for people with disabilities
     accessible_spots    INTEGER, -- 2.1: how many accessible spots (NULL = not entered yet)
     has_ramp            BOOLEAN       NOT NULL DEFAULT FALSE, -- TRUE if a ramp can close the lot (status 'closed' allowed)
-    CONSTRAINT zones_free_has_no_price CHECK (type <> 'free' OR price_per_hour = 0), -- a free zone must cost 0
+    CONSTRAINT zones_free_has_no_price CHECK (type <> 'free' OR (price_per_hour IS NOT NULL AND price_per_hour = 0)), -- a free zone must cost 0 (2.4: and may not be "not known")
     CONSTRAINT zones_accessible_spots_valid CHECK ( -- 2.1: rule for accessible_spots
         accessible_spots IS NULL -- either the number is not known
         OR (is_accessible AND accessible_spots BETWEEN 1 AND 500) -- or the zone is accessible and the number is sensible
@@ -67,6 +70,7 @@ CREATE TABLE zones ( -- one row per parking zone
 ); -- end of zones
 
 CREATE INDEX idx_zones_type       ON zones (type); -- speeds up the "zone type" filter
+CREATE INDEX idx_zones_area       ON zones (area); -- 2.4: speeds up the "area" filter
 CREATE INDEX idx_zones_accessible ON zones (is_accessible) WHERE is_accessible; -- speeds up "accessible only"
 
 -- ---------------------------------------------------------------------

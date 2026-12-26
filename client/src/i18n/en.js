@@ -8,14 +8,15 @@
 const en = { // the English dictionary
   app: { // general texts
     name: 'ImalMjesta', // the app's name
-    tagline: 'Find parking around IUS - shared by drivers, in real time', // short slogan
     skipToContent: 'Skip to main content', // link for keyboard users that jumps over the menu
     loading: 'Loading…', // shown while data loads
-    footer: 'ImalMjesta v2.3 · student project · map data © OpenStreetMap contributors', // footer line
+    footer: 'ImalMjesta v2.4 · student project · map data © OpenStreetMap contributors', // footer line
   }, // end of app
   nav: { // navigation menu
     label: 'Main navigation', // name of the menu for screen readers
     menu: 'Menu', // mobile menu button
+    quick: 'Quick navigation', // 2.4: name of the bottom bar on phones
+    reportShort: 'Report', // 2.4: short text in the bottom bar
     map: 'Map', // link to the map
     report: 'Report a problem', // link to the problem form
     stats: 'Statistics', // link to statistics
@@ -66,7 +67,7 @@ const en = { // the English dictionary
     hoursAgo: '{n} h ago', // e.g. "2 h ago"
     dayAgo: '1 day ago', // exactly one day
     daysAgo: '{n} days ago', // several days
-    noLimit: 'No time limit', // zone without a limit
+    noLimit: 'No limit entered', // zone without a limit (2.4: we do not know whether there is one)
     limitMinutes: '{n} min', // e.g. "45 min"
     limitHours: '{n} h', // e.g. "2 h"
     never: 'no reports yet', // no report at all
@@ -74,6 +75,7 @@ const en = { // the English dictionary
   price: { // prices
     perHour: '{price} KM / hour', // e.g. "1.00 KM / hour"
     free: 'Free', // no fee
+    unknown: 'Price not known', // 2.4: a paid zone whose price nobody has entered
   }, // end of price
   distance: { // 2.1: distances
     meters: '{n} m', // e.g. "350 m"
@@ -86,7 +88,7 @@ const en = { // the English dictionary
   }, // end of trust
   map: { // map page
     title: 'Parking map', // page heading
-    intro: 'Live parking situation around the International University of Sarajevo. Reports from drivers expire after 30 minutes.', // text under the heading
+    intro: 'Live parking situation in Ilidža. Reports from drivers expire after 30 minutes.', // text under the heading
     mapLabel: 'Map of parking zones', // name of the map region for screen readers
     filters: 'Filters', // hidden heading of the filter box
     filterType: 'Zone type', // label of the type checkboxes
@@ -94,13 +96,13 @@ const en = { // the English dictionary
     filterFavorites: 'Only my favourites', // 2.1: favourites filter
     filterMaxPrice: 'Maximum price per hour', // price filter
     anyPrice: 'Any price', // no price limit
-    applyFilters: 'Apply filters', // (kept for compatibility)
+    priceUnknownHidden: 'Zones whose price is not known are hidden.', // 2.4: hint while a maximum price is chosen
     resetFilters: 'Reset', // reset button
     legend: 'Legend', // legend title
     zoneList: 'All zones', // heading of the zone list
     zoneListHint: 'Select a zone to see details. Your favourites (★) are listed first.', // hint under the heading
     accessibleList: 'Accessible parking spots', // heading of the accessible list
-    accessibleHint: 'Zones with spots reserved for people with disabilities.', // hint
+    accessibleHint: 'Zones known to have spots reserved for people with disabilities. Other zones may have some that are not entered yet.', // hint (2.4: we do not know it for every zone)
     noZones: 'No zones match these filters.', // empty list
     noAccessible: 'No accessible zones match these filters.', // empty accessible list
     results: '{n} zones shown', // number of zones shown
@@ -115,6 +117,7 @@ const en = { // the English dictionary
   live: { // 2.1: live update indicator
     on: 'Live updates on', // connected to the live stream
     off: 'Refreshes every 30 seconds', // not connected: normal refresh
+    offline: 'No connection', // 2.4: the server cannot be reached
   }, // end of live
   bestSpot: { // 2.1: "best spot now"
     title: 'Best spot now', // heading of the box
@@ -220,7 +223,6 @@ const en = { // the English dictionary
     noReports: 'No active reports. The status is unknown.', // empty list
     reportedBy: 'Reporter trust level: {level}', // per report
     expiresIn: 'expires in {n} min', // per report
-    info: 'Information', // heading
     howStatus: 'The status is calculated from active reports. Reports from users with higher trust count more, and newer reports count more than older ones; if there is a tie, the newest report wins. A planned ramp closure always shows as "Closed".', // explanation
   }, // end of zone
   report: { // problem report form
@@ -236,7 +238,6 @@ const en = { // the English dictionary
     descriptionHint: 'What happened, and when? 5 to 1000 characters. Please do not include personal data.', // hint
     submit: 'Send report', // button
     success: 'Thank you! Your report was sent to the municipality.', // confirmation
-    loginRequired: 'You need to log in to report a problem.', // for guests
     another: 'Send another report', // button after success
   }, // end of report
   category: { // problem categories
@@ -253,7 +254,6 @@ const en = { // the English dictionary
   }, // end of problemStatus
   profile: { // profile page
     title: 'My profile', // heading
-    loginRequired: 'Log in to see your profile.', // for guests
     memberSince: 'Member since {date}', // registration date
     trust: 'Trust', // heading
     trustPoints: '{n} trust points', // points
@@ -276,9 +276,9 @@ const en = { // the English dictionary
     busiestHours: 'Busiest hours', // chart title
     busiestHoursDesc: 'Number of reports per hour of the day, by status.', // chart description
     avgPrice: 'Average price by zone type', // chart title
-    avgPriceDesc: 'Average price per hour in KM. Free zones are always 0.', // chart description
+    avgPriceDesc: 'Average price per hour in KM. Free zones are always 0. Zones whose price is not known are left out.', // chart description (2.4: unknown prices)
     hotspots: 'Most reported problem locations', // chart title
-    hotspotsDesc: 'Zones with the most problem reports (all time).', // chart description
+    hotspotsDesc: 'Zones with the most problem reports (all time). The chart shows the first 10, the table shows all.', // chart description (2.4: top 10 + full table)
     impact: 'Estimated impact', // heading
     impactDesc: 'How much circling, fuel and CO₂ the community saved by sharing free spots.', // description
     freeReports: '"Free" reports', // tile label
@@ -294,6 +294,8 @@ const en = { // the English dictionary
     tableView: 'Show data as a table', // expandable table
     zone: 'Zone', // table column
     type: 'Type', // table column
+    zones: 'Zones', // 2.4: table column
+    pricedZones: 'With a known price', // 2.4: table column
   }, // end of stats
   admin: { // admin panel
     title: 'Admin panel', // heading
@@ -306,7 +308,8 @@ const en = { // the English dictionary
     lng: 'Longitude', // label
     type: 'Type', // label
     pricePerHour: 'Price per hour (KM)', // label
-    timeLimit: 'Time limit (minutes, empty = none)', // label
+    priceHint: 'Leave it empty if you do not know the price. Never guess.', // 2.4: hint
+    timeLimit: 'Time limit (minutes, empty = not entered)', // label (2.4: we may not know it)
     paymentMethods: 'Payment methods', // label
     isAccessible: 'Has accessible spots', // checkbox
     accessibleSpots: 'Number of accessible spots (empty = not known)', // 2.1: label
@@ -386,10 +389,10 @@ const en = { // the English dictionary
   }, // end of auth
   about: { // about page
     title: 'About ImalMjesta', // heading
-    lead: 'ImalMjesta ("Is there a spot?") helps drivers find parking around the International University of Sarajevo, using information shared by other drivers.', // intro
+    lead: 'ImalMjesta ("Is there a spot?") helps drivers find parking in Ilidža, using information shared by other drivers.', // intro
     whyTitle: 'Why it matters', // heading
     why1: 'Less circling: when you know where there is a free spot, you drive straight there.', // reason
-    why2: 'Less fuel and CO₂: every minute of searching burns fuel and pollutes the air around the campus and in the neighbourhood.', // reason
+    why2: 'Less fuel and CO₂: every minute of searching burns fuel and pollutes the air in the neighbourhood.', // reason
     why3: 'Fairer prices: prices, time limits and payment methods are visible before you park, and anyone can report unclear prices or missing signs.', // reason
     why4: 'Better accessibility: spots for people with disabilities are shown separately, and a blocked accessible spot can be reported to the municipality.', // reason
     howTitle: 'How it works', // heading
@@ -401,13 +404,20 @@ const en = { // the English dictionary
     noAccount1: 'Live map with instant updates, directions, "Best spot now" and the typical occupancy for every hour.', // 2.1: list item
     noAccount2: 'Favourites and a parking timer with a reminder - saved only in your browser.', // 2.1: list item
     noAccount3: 'Dark mode and larger text in the "Display" menu.', // 2.1: list item
-    newTitle: 'New in version 2.2', // 2.2: heading
-    new1: '"Notify me when free": a message as soon as a watched zone is reported free (while ImalMjesta is open in a tab).', // 2.2: list item
-    new2: 'Arrival forecast: what a zone will probably be like in 10 to 60 minutes, and why.', // 2.2: list item
-    new3: 'Walking time to IUS, how and where to pay, and ticket machines on the map.', // 2.2: list item
-    new4: 'Report from the map in one tap, and confirm "Still free?" with one more.', // 2.2: list item
-    new5: 'Search zones by name and keyboard shortcuts on the map (they can be turned off in "Display").', // 2.2: list item
-    new6: 'For the municipality: a dashboard for today and a problem map.', // 2.2: list item (2.3: no photos)
+    newTitle: 'New in version 2.4', // 2.4: heading
+    new1: 'Real parking zones in the whole of Ilidža, not only around IUS, and a filter by area.', // 2.4: list item
+    new2: 'ImalMjesta can be added to the home screen of a phone and opens like an app.', // 2.4: list item
+    new3: 'On phones: a map that fills the screen, zone details that open from below and a navigation bar near your thumb.', // 2.4: list item
+    new4: 'A clear message when there is no connection, so old statuses never look live.', // 2.4: list item
+    sourceTitle: 'Where the zones come from', // 2.4: heading
+    sourceText: 'The zones around IUS come from the project team. The others come from OpenStreetMap (© OpenStreetMap contributors) and were read on 21 December 2026. They were not checked on site. What the sources do not say is shown as "not known" or "not entered".', // 2.4: text
+    moreTitle: 'What else it can do', // 2.4: heading for the 2.2 features
+    more1: '"Notify me when free": a message as soon as a watched zone is reported free (while ImalMjesta is open in a tab).', // 2.2: list item
+    more2: 'Arrival forecast: what a zone will probably be like in 10 to 60 minutes, and why.', // 2.2: list item
+    more3: 'Walking time to IUS, how and where to pay, and ticket machines on the map.', // 2.2: list item
+    more4: 'Report from the map in one tap, and confirm "Still free?" with one more.', // 2.2: list item
+    more5: 'Search zones by name or area and keyboard shortcuts on the map (they can be turned off in "Display").', // 2.2: list item
+    more6: 'For the municipality: a dashboard for today and a problem map.', // 2.2: list item (2.3: no photos)
     trustTitle: 'Trust points', // heading
     trustText: 'You get a point when another driver later confirms your report, and lose one when they report the opposite. This keeps information honest without anyone checking manually.', // text
     privacyTitle: 'Your data', // heading
@@ -416,10 +426,25 @@ const en = { // the English dictionary
     limitsText: 'The information comes from people, so it can be wrong or out of date. Always follow the signs on the street.', // text
   }, // end of about
   search: { // 2.2: search zones by name
-    label: 'Search zones by name', // label of the search field
-    placeholder: 'e.g. IUS', // example inside the empty field
+    label: 'Search zones by name or area', // label of the search field (2.4: + area)
+    placeholder: 'e.g. IUS or Pejton', // example inside the empty field
     hint: 'Accents are optional: "cengic" finds "Čengić".', // how the search works
   }, // end of search
+  area: { // 2.4: parts of Ilidža
+    label: 'Area', // label of the filter, the details and the table column
+    all: 'All of Ilidža', // no area filter
+    formLabel: 'Area of Ilidža (empty = not entered)', // label in the zone form
+    formHint: 'Drivers can filter by it. Use the same name for zones in the same area.', // hint in the zone form
+  }, // end of area
+  cluster: { // 2.4: numbered circle on the map
+    label: '{n} zones here ({list}). Zoom in', // accessible name, e.g. "3 zones here (Free: 1, Unknown: 2). Zoom in"
+  }, // end of cluster
+  offline: { // 2.4: no connection
+    banner: 'You are offline. The statuses may be out of date.', // message under the header
+    old: '(may be old)', // after a status
+    reporting: 'Reporting needs an internet connection.', // next to the report buttons
+    noData: 'The zones could not be loaded. They will appear when the connection is back.', // the app was opened offline
+  }, // end of offline
   walk: { // 2.2: walking time to the university
     label: 'Walk to IUS', // label in the zone details
     minutes: 'about {n} min', // e.g. "about 4 min"
@@ -486,7 +511,7 @@ const en = { // the English dictionary
     button: 'Keyboard shortcuts', // button that opens the list
     title: 'Keyboard shortcuts', // dialog heading
     intro: 'They work on the map page when you are not typing in a field. You can turn them off in the "Display" menu.', // when they work
-    search: 'Search zones by name', // "/"
+    search: 'Search zones by name or area', // "/"
     best: 'Find the best spot now', // "b"
     favorites: 'Only my favourites on / off', // "f"
     nearMe: 'Notices near me on / off', // "n"
@@ -499,7 +524,7 @@ const en = { // the English dictionary
     step1Title: 'Find a free spot', // screen 1 heading
     step1Text: 'The map shows how full each zone is, reported by drivers in the last 30 minutes. Select a marker to see the zone and, when logged in, report what you see with one tap.', // screen 1 text
     step2Title: 'Plan your arrival', // screen 2 heading
-    step2Text: 'In the zone details you see how long the walk to IUS takes, how and where to pay, and what the zone will probably be like when you arrive. "Notify me when free" tells you when a full zone frees up.', // screen 2 text
+    step2Text: 'In the zone details you see how and where to pay, how long the walk to IUS takes (for zones near it), and what the zone will probably be like when you arrive. "Notify me when free" tells you when a full zone frees up.', // screen 2 text
     step3Title: 'Useful without an account', // screen 3 heading
     step3Text: 'Favourites, the parking timer, dark mode and larger text work without an account and stay in this browser. Create an account to report the situation and problems.', // screen 3 text
     skip: 'Skip', // close the guide
@@ -526,6 +551,7 @@ const en = { // the English dictionary
     avoid: 'Full or closed right now', // heading
     noneAvoid: 'None at the moment.', // empty list
     toProblems: 'Go to the problem reports', // link
+    showRest: 'Show {n} more', // 2.4: folded part of a long list
   }, // end of dashboard
   problemMap: { // 2.2: problem map (admin)
     title: 'Problem map', // heading

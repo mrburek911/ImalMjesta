@@ -7,6 +7,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'; // React building blocks
 import { auth } from '../services/api.js'; // the auth API calls
+import { useOnReconnect } from './ConnectionContext.jsx'; // 2.4: ask again when the connection is back
 
 const AuthContext = createContext(null); // the context object
 
@@ -21,8 +22,8 @@ export function AuthProvider({ children }) { // wraps the app (see main.jsx)
   const refresh = useCallback(async () => { // ask the server who is logged in
     try { // the server may be unreachable
       setUser((await auth.me()).user); // the user or null
-    } catch { // no answer
-      setUser(null); // behave as a guest
+    } catch (err) { // no answer
+      if (err.code !== 'NETWORK') setUser(null); // behave as a guest (2.4: without a connection, keep what we know)
     } finally { // in both cases
       setLoading(false); // we know now
     } // end of try/catch/finally
@@ -31,6 +32,7 @@ export function AuthProvider({ children }) { // wraps the app (see main.jsx)
   useEffect(() => { // when the app starts ...
     refresh(); // ... find out who is logged in
   }, [refresh]); // only once (refresh never changes)
+  useOnReconnect(refresh); // 2.4: the app may have been opened offline: find out who is logged in now
 
   // These throw an ApiError on failure, so forms can show the field errors.
   const login = useCallback(async (email, password) => { // log in

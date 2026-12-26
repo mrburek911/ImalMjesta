@@ -8,14 +8,15 @@
 const bs = { // the Bosnian dictionary
   app: { // general texts
     name: 'ImalMjesta', // the app's name
-    tagline: 'Pronađi parking oko IUS-a - podaci od vozača, u stvarnom vremenu', // short slogan
     skipToContent: 'Preskoči na glavni sadržaj', // link for keyboard users that jumps over the menu
     loading: 'Učitavanje…', // shown while data loads
-    footer: 'ImalMjesta v2.3 · studentski projekat · podaci karte © OpenStreetMap saradnici', // footer line
+    footer: 'ImalMjesta v2.4 · studentski projekat · podaci karte © OpenStreetMap saradnici', // footer line
   }, // end of app
   nav: { // navigation menu
     label: 'Glavna navigacija', // name of the menu for screen readers
     menu: 'Meni', // mobile menu button
+    quick: 'Brza navigacija', // 2.4: name of the bottom bar on phones
+    reportShort: 'Problem', // 2.4: short text in the bottom bar
     map: 'Karta', // link to the map
     report: 'Prijavi problem', // link to the problem form
     stats: 'Statistika', // link to statistics
@@ -66,7 +67,7 @@ const bs = { // the Bosnian dictionary
     hoursAgo: 'prije {n} h', // e.g. "prije 2 h"
     dayAgo: 'prije 1 dan', // exactly one day
     daysAgo: 'prije {n} dana', // several days
-    noLimit: 'Bez vremenskog ograničenja', // zone without a limit
+    noLimit: 'Ograničenje nije uneseno', // zone without a limit (2.4: we do not know whether there is one)
     limitMinutes: '{n} min', // e.g. "45 min"
     limitHours: '{n} h', // e.g. "2 h"
     never: 'još nema prijava', // no report at all
@@ -74,6 +75,7 @@ const bs = { // the Bosnian dictionary
   price: { // prices
     perHour: '{price} KM / sat', // e.g. "1,00 KM / sat"
     free: 'Besplatno', // no fee
+    unknown: 'Cijena nije poznata', // 2.4: a paid zone whose price nobody has entered
   }, // end of price
   distance: { // 2.1: distances
     meters: '{n} m', // e.g. "350 m"
@@ -86,7 +88,7 @@ const bs = { // the Bosnian dictionary
   }, // end of trust
   map: { // map page
     title: 'Karta parkinga', // page heading
-    intro: 'Trenutno stanje parkinga oko Internacionalnog univerziteta u Sarajevu. Prijave vozača ističu nakon 30 minuta.', // text under the heading
+    intro: 'Trenutno stanje parkinga na Ilidži. Prijave vozača ističu nakon 30 minuta.', // text under the heading
     mapLabel: 'Karta parking zona', // name of the map region for screen readers
     filters: 'Filteri', // hidden heading of the filter box
     filterType: 'Vrsta zone', // label of the type checkboxes
@@ -94,13 +96,13 @@ const bs = { // the Bosnian dictionary
     filterFavorites: 'Samo moji favoriti', // 2.1: favourites filter
     filterMaxPrice: 'Najviša cijena po satu', // price filter
     anyPrice: 'Bilo koja cijena', // no price limit
-    applyFilters: 'Primijeni filtere', // (kept for compatibility)
+    priceUnknownHidden: 'Zone čija cijena nije poznata su sakrivene.', // 2.4: hint while a maximum price is chosen
     resetFilters: 'Poništi', // reset button
     legend: 'Legenda', // legend title
     zoneList: 'Sve zone', // heading of the zone list
     zoneListHint: 'Odaberite zonu da vidite detalje. Vaši favoriti (★) su prvi na listi.', // hint under the heading
     accessibleList: 'Parking mjesta za osobe s invaliditetom', // heading of the accessible list
-    accessibleHint: 'Zone s mjestima rezervisanim za osobe s invaliditetom.', // hint
+    accessibleHint: 'Zone za koje znamo da imaju mjesta rezervisana za osobe s invaliditetom. I druge zone ih možda imaju, ali još nisu unesena.', // hint (2.4: we do not know it for every zone)
     noZones: 'Nijedna zona ne odgovara filterima.', // empty list
     noAccessible: 'Nijedna pristupačna zona ne odgovara filterima.', // empty accessible list
     results: 'Prikazano zona: {n}', // number of zones shown
@@ -115,6 +117,7 @@ const bs = { // the Bosnian dictionary
   live: { // 2.1: live update indicator
     on: 'Ažuriranja uživo uključena', // connected to the live stream
     off: 'Osvježava se svakih 30 sekundi', // not connected: normal refresh
+    offline: 'Nema veze', // 2.4: the server cannot be reached
   }, // end of live
   bestSpot: { // 2.1: "best spot now"
     title: 'Najbolje mjesto sada', // heading of the box
@@ -220,7 +223,6 @@ const bs = { // the Bosnian dictionary
     noReports: 'Nema aktivnih prijava. Stanje je nepoznato.', // empty list
     reportedBy: 'Nivo povjerenja prijavitelja: {level}', // per report
     expiresIn: 'ističe za {n} min', // per report
-    info: 'Informacije', // heading
     howStatus: 'Stanje se računa iz aktivnih prijava. Prijave korisnika s većim povjerenjem vrijede više, a novije prijave vrijede više od starijih; kod izjednačenja odlučuje najnovija prijava. Planirano zatvaranje rampe uvijek se prikazuje kao "Zatvoreno".', // explanation
   }, // end of zone
   report: { // problem report form
@@ -236,7 +238,6 @@ const bs = { // the Bosnian dictionary
     descriptionHint: 'Šta se desilo i kada? Od 5 do 1000 znakova. Molimo ne unosite lične podatke.', // hint
     submit: 'Pošalji prijavu', // button
     success: 'Hvala! Vaša prijava je poslana općini.', // confirmation
-    loginRequired: 'Morate se prijaviti da biste prijavili problem.', // for guests
     another: 'Pošalji još jednu prijavu', // button after success
   }, // end of report
   category: { // problem categories
@@ -253,7 +254,6 @@ const bs = { // the Bosnian dictionary
   }, // end of problemStatus
   profile: { // profile page
     title: 'Moj profil', // heading
-    loginRequired: 'Prijavite se da vidite svoj profil.', // for guests
     memberSince: 'Član od {date}', // registration date
     trust: 'Povjerenje', // heading
     trustPoints: 'Bodova povjerenja: {n}', // points
@@ -276,9 +276,9 @@ const bs = { // the Bosnian dictionary
     busiestHours: 'Najprometniji sati', // chart title
     busiestHoursDesc: 'Broj prijava po satu u danu, prema stanju.', // chart description
     avgPrice: 'Prosječna cijena po vrsti zone', // chart title
-    avgPriceDesc: 'Prosječna cijena po satu u KM. Besplatne zone su uvijek 0.', // chart description
+    avgPriceDesc: 'Prosječna cijena po satu u KM. Besplatne zone su uvijek 0. Zone čija cijena nije poznata nisu uračunate.', // chart description (2.4: unknown prices)
     hotspots: 'Lokacije s najviše prijavljenih problema', // chart title
-    hotspotsDesc: 'Zone s najviše prijava problema (ukupno).', // chart description
+    hotspotsDesc: 'Zone s najviše prijava problema (ukupno). Grafikon prikazuje prvih 10, a tabela sve.', // chart description (2.4: top 10 + full table)
     impact: 'Procijenjeni učinak', // heading
     impactDesc: 'Koliko je kruženja, goriva i CO₂ zajednica uštedjela dijeleći slobodna mjesta.', // description
     freeReports: 'Prijave "slobodno"', // tile label
@@ -294,6 +294,8 @@ const bs = { // the Bosnian dictionary
     tableView: 'Prikaži podatke u tabeli', // expandable table
     zone: 'Zona', // table column
     type: 'Vrsta', // table column
+    zones: 'Zone', // 2.4: table column
+    pricedZones: 'S poznatom cijenom', // 2.4: table column
   }, // end of stats
   admin: { // admin panel
     title: 'Administracija', // heading
@@ -306,7 +308,8 @@ const bs = { // the Bosnian dictionary
     lng: 'Geografska dužina', // label
     type: 'Vrsta', // label
     pricePerHour: 'Cijena po satu (KM)', // label
-    timeLimit: 'Vremensko ograničenje (minute, prazno = bez)', // label
+    priceHint: 'Ostavite prazno ako ne znate cijenu. Nikada ne nagađajte.', // 2.4: hint
+    timeLimit: 'Vremensko ograničenje (minute, prazno = nije uneseno)', // label (2.4: we may not know it)
     paymentMethods: 'Načini plaćanja', // label
     isAccessible: 'Ima mjesta za osobe s invaliditetom', // checkbox
     accessibleSpots: 'Broj mjesta za osobe s invaliditetom (prazno = nepoznato)', // 2.1: label
@@ -386,10 +389,10 @@ const bs = { // the Bosnian dictionary
   }, // end of auth
   about: { // about page
     title: 'O aplikaciji ImalMjesta', // heading
-    lead: 'ImalMjesta pomaže vozačima da pronađu parking oko Internacionalnog univerziteta u Sarajevu, koristeći informacije koje dijele drugi vozači.', // intro
+    lead: 'ImalMjesta pomaže vozačima da pronađu parking na Ilidži, koristeći informacije koje dijele drugi vozači.', // intro
     whyTitle: 'Zašto je to važno', // heading
     why1: 'Manje kruženja: kada znate gdje ima slobodno mjesto, vozite pravo tamo.', // reason
-    why2: 'Manje goriva i CO₂: svaka minuta traženja troši gorivo i zagađuje zrak oko kampusa i u naselju.', // reason
+    why2: 'Manje goriva i CO₂: svaka minuta traženja troši gorivo i zagađuje zrak u naselju.', // reason
     why3: 'Pravednije cijene: cijene, vremenska ograničenja i načini plaćanja vidljivi su prije parkiranja, a svako može prijaviti nejasne cijene ili znakove koji nedostaju.', // reason
     why4: 'Bolja pristupačnost: mjesta za osobe s invaliditetom prikazana su posebno, a blokirano mjesto za osobe s invaliditetom može se prijaviti općini.', // reason
     howTitle: 'Kako radi', // heading
@@ -401,13 +404,20 @@ const bs = { // the Bosnian dictionary
     noAccount1: 'Karta uživo s trenutnim ažuriranjima, upute za vožnju, "Najbolje mjesto sada" i uobičajena zauzetost za svaki sat.', // 2.1: list item
     noAccount2: 'Favoriti i parking tajmer s podsjetnikom - čuvaju se samo u vašem pregledniku.', // 2.1: list item
     noAccount3: 'Tamni način i veći tekst u meniju "Prikaz".', // 2.1: list item
-    newTitle: 'Novo u verziji 2.2', // 2.2: heading
-    new1: '"Obavijesti me kad bude slobodno": poruka čim praćena zona bude prijavljena kao slobodna (dok je ImalMjesta otvorena u kartici).', // 2.2: list item
-    new2: 'Prognoza dolaska: kakvo će stanje vjerovatno biti za 10 do 60 minuta, i zašto.', // 2.2: list item
-    new3: 'Vrijeme hoda do IUS-a, kako i gdje platiti, i automati na karti.', // 2.2: list item
-    new4: 'Prijava s karte jednim dodirom, i potvrda "I dalje slobodno?" još jednim.', // 2.2: list item
-    new5: 'Pretraga zona po nazivu i prečice na tastaturi na karti (mogu se isključiti u meniju "Prikaz").', // 2.2: list item
-    new6: 'Za općinu: današnji pregled i karta problema.', // 2.2: list item (2.3: no photos)
+    newTitle: 'Novo u verziji 2.4', // 2.4: heading
+    new1: 'Stvarne parking zone na cijeloj Ilidži, ne samo oko IUS-a, i filter po području.', // 2.4: list item
+    new2: 'ImalMjesta se može dodati na početni ekran telefona i otvara se kao aplikacija.', // 2.4: list item
+    new3: 'Na telefonu: karta preko cijelog ekrana, detalji zone koji se otvaraju odozdo i navigacija blizu palca.', // 2.4: list item
+    new4: 'Jasna poruka kada nema veze, tako da staro stanje nikada ne izgleda kao trenutno.', // 2.4: list item
+    sourceTitle: 'Odakle dolaze zone', // 2.4: heading
+    sourceText: 'Zone oko IUS-a unio je projektni tim. Ostale dolaze s OpenStreetMapa (© OpenStreetMap saradnici), a podaci su preuzeti 21. decembra 2026. Nisu provjerene na terenu. Ono što izvori ne navode prikazano je kao "nije poznato" ili "nije uneseno".', // 2.4: text
+    moreTitle: 'Šta još može', // 2.4: heading for the 2.2 features
+    more1: '"Obavijesti me kad bude slobodno": poruka čim praćena zona bude prijavljena kao slobodna (dok je ImalMjesta otvorena u kartici).', // 2.2: list item
+    more2: 'Prognoza dolaska: kakvo će stanje vjerovatno biti za 10 do 60 minuta, i zašto.', // 2.2: list item
+    more3: 'Vrijeme hoda do IUS-a, kako i gdje platiti, i automati na karti.', // 2.2: list item
+    more4: 'Prijava s karte jednim dodirom, i potvrda "I dalje slobodno?" još jednim.', // 2.2: list item
+    more5: 'Pretraga zona po nazivu ili području i prečice na tastaturi na karti (mogu se isključiti u meniju "Prikaz").', // 2.2: list item
+    more6: 'Za općinu: današnji pregled i karta problema.', // 2.2: list item (2.3: no photos)
     trustTitle: 'Bodovi povjerenja', // heading
     trustText: 'Dobijate bod kada drugi vozač kasnije potvrdi vašu prijavu, a gubite ga kada prijavi suprotno. Tako informacije ostaju poštene bez ručne provjere.', // text
     privacyTitle: 'Vaši podaci', // heading
@@ -416,10 +426,25 @@ const bs = { // the Bosnian dictionary
     limitsText: 'Informacije dolaze od ljudi, pa mogu biti netačne ili zastarjele. Uvijek poštujte saobraćajne znakove.', // text
   }, // end of about
   search: { // 2.2: search zones by name
-    label: 'Pretraži zone po nazivu', // label of the search field
-    placeholder: 'npr. IUS', // example inside the empty field
+    label: 'Pretraži zone po nazivu ili području', // label of the search field (2.4: + area)
+    placeholder: 'npr. IUS ili Pejton', // example inside the empty field
     hint: 'Kvačice nisu obavezne: "cengic" pronalazi "Čengić".', // how the search works
   }, // end of search
+  area: { // 2.4: parts of Ilidža
+    label: 'Područje', // label of the filter, the details and the table column
+    all: 'Cijela Ilidža', // no area filter
+    formLabel: 'Područje Ilidže (prazno = nije uneseno)', // label in the zone form
+    formHint: 'Vozači mogu filtrirati po njemu. Koristite isti naziv za zone u istom području.', // hint in the zone form
+  }, // end of area
+  cluster: { // 2.4: numbered circle on the map
+    label: 'Broj zona ovdje: {n} ({list}). Uvećaj', // accessible name, e.g. "Broj zona ovdje: 3 (Slobodno: 1, Nepoznato: 2). Uvećaj"
+  }, // end of cluster
+  offline: { // 2.4: no connection
+    banner: 'Niste povezani s internetom. Prikazano stanje može biti zastarjelo.', // message under the header
+    old: '(možda zastarjelo)', // after a status
+    reporting: 'Za prijavljivanje je potrebna internetska veza.', // next to the report buttons
+    noData: 'Zone se ne mogu učitati. Prikazat će se kada se veza vrati.', // the app was opened offline
+  }, // end of offline
   walk: { // 2.2: walking time to the university
     label: 'Pješice do IUS-a', // label in the zone details
     minutes: 'oko {n} min', // e.g. "about 4 min"
@@ -486,7 +511,7 @@ const bs = { // the Bosnian dictionary
     button: 'Prečice na tastaturi', // button that opens the list
     title: 'Prečice na tastaturi', // dialog heading
     intro: 'Rade na stranici s kartom kada ne pišete u neko polje. Možete ih isključiti u meniju "Prikaz".', // when they work
-    search: 'Pretraži zone po nazivu', // "/"
+    search: 'Pretraži zone po nazivu ili području', // "/"
     best: 'Pronađi najbolje mjesto sada', // "b"
     favorites: 'Samo moji favoriti uključeno / isključeno', // "f"
     nearMe: 'Obavještenja u blizini uključeno / isključeno', // "n"
@@ -499,7 +524,7 @@ const bs = { // the Bosnian dictionary
     step1Title: 'Pronađite slobodno mjesto', // screen 1 heading
     step1Text: 'Karta pokazuje koliko je svaka zona puna, prema prijavama vozača u posljednjih 30 minuta. Odaberite oznaku da vidite zonu i, kada ste prijavljeni, jednim dodirom prijavite šta vidite.', // screen 1 text
     step2Title: 'Isplanirajte dolazak', // screen 2 heading
-    step2Text: 'U detaljima zone vidite koliko traje hod do IUS-a, kako i gdje se plaća i kakvo će stanje vjerovatno biti kada stignete. "Obavijesti me kad bude slobodno" javlja kada se puna zona oslobodi.', // screen 2 text
+    step2Text: 'U detaljima zone vidite kako i gdje se plaća, koliko traje hod do IUS-a (za zone u blizini) i kakvo će stanje vjerovatno biti kada stignete. "Obavijesti me kad bude slobodno" javlja kada se puna zona oslobodi.', // screen 2 text
     step3Title: 'Korisno i bez računa', // screen 3 heading
     step3Text: 'Favoriti, parking tajmer, tamni način i veći tekst rade bez računa i ostaju u ovom pregledniku. Napravite račun da biste prijavljivali stanje i probleme.', // screen 3 text
     skip: 'Preskoči', // close the guide
@@ -526,6 +551,7 @@ const bs = { // the Bosnian dictionary
     avoid: 'Trenutno pune ili zatvorene', // heading
     noneAvoid: 'Trenutno nijedna.', // empty list
     toProblems: 'Idi na prijave problema', // link
+    showRest: 'Prikaži još {n}', // 2.4: folded part of a long list
   }, // end of dashboard
   problemMap: { // 2.2: problem map (admin)
     title: 'Karta problema', // heading

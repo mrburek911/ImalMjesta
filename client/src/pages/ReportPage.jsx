@@ -5,13 +5,15 @@
  * category from ?category=... Only reachable when logged in (wrapped in
  * <RequireAuth> in App.jsx).
  */
-import { useEffect, useRef, useState } from 'react'; // React hooks
+import { useCallback, useEffect, useRef, useState } from 'react'; // React hooks
 import { useSearchParams } from 'react-router-dom'; // the ?query of the address
 import { zones as zonesApi, problemReports } from '../services/api.js'; // the API
 import { useI18n } from '../i18n/I18nContext.jsx'; // translations
 import { useToast } from '../context/ToastContext.jsx'; // on-page messages
 import useFormat from '../hooks/useFormat.js'; // error messages
 import usePageTitle from '../hooks/usePageTitle.js'; // tab title
+import { useOnline, useOnReconnect } from '../context/ConnectionContext.jsx'; // 2.4: online / offline
+import { OfflineNote } from '../components/OfflineBanner.jsx'; // 2.4: "Reporting needs an internet connection."
 import { FieldError, FormErrorSummary, fieldProps } from '../components/FormErrors.jsx'; // accessible errors
 
 const FIELDS = ['zoneId', 'category', 'description']; // the fields of this form (API names)
@@ -48,14 +50,19 @@ export default function ReportPage() { // the route "/report"
   const [sent, setSent] = useState(false); // the report was sent
   const successRef = useRef(null); // the success box
   const zoneSelectRef = useRef(null); // the zone select
+  const online = useOnline(); // 2.4: is the server reachable?
   usePageTitle(t('report.title')); // tab title
 
-  useEffect(() => { // load the zones for the select
+  const loadZones = useCallback(() => { // load the zones for the select
     zonesApi // the API
       .list() // all zones
       .then((result) => setZoneOptions(result.zones)) // fill the select
       .catch((err) => showToast(errorMessage(err), 'error')); // explain a failure
-  }, [showToast, errorMessage]); // once (these never change)
+  }, [showToast, errorMessage]); // rebuilt when these change (never in practice)
+  useEffect(() => { // at the start
+    loadZones(); // fill the select
+  }, [loadZones]); // once
+  useOnReconnect(loadZones); // 2.4: again when the connection is back (the page may have been opened offline)
 
   useEffect(() => { // after sending ...
     if (sent) successRef.current?.focus(); // ... focus the success message
@@ -146,7 +153,8 @@ export default function ReportPage() { // the route "/report"
             <FieldError name="description" error={error} />{/* its error */}
           </div>{/* end of the field */}
 
-          <button type="submit" className="btn btn--block" disabled={submitting}>{/* send */}
+          <OfflineNote />{/* 2.4: why the button is switched off (nothing while online) */}
+          <button type="submit" className="btn btn--block" disabled={submitting || !online}>{/* send */}
             {t('report.submit')}{/* "Send report" */}
           </button>{/* end of the button */}
         </form> // end of the form

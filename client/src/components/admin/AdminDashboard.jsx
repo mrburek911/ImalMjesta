@@ -15,6 +15,7 @@ import { StatusBadge } from '../StatusBadge.jsx'; // status pill
 
 const POLL_INTERVAL_MS = 60_000; // fallback refresh every 60 seconds
 const LIVE_DEBOUNCE_MS = 1000; // several live events in a row cause only one reload
+const AVOID_LIMIT = 10; // 2.4: a longer list is folded after this many zones
 const STATUS_ORDER = ['free', 'crowded', 'full', 'closed', 'unknown']; // order of the status counts
 
 export default function AdminDashboard() { // used first on the admin page
@@ -44,6 +45,17 @@ export default function AdminDashboard() { // used first on the admin page
     liveTimer.current = setTimeout(load, LIVE_DEBOUNCE_MS); // reload a moment later
   }); // end of useLiveEvent
   useEffect(() => () => clearTimeout(liveTimer.current), []); // cancel a pending reload on unmount
+
+  /**
+   * One zone in the "Full or closed right now" list.
+   * @param {object} z zoneId, zoneName, status
+   */
+  const avoidItem = (z) => ( // 2.4: used by the visible and the folded part
+    <li key={z.zoneId}>{/* the zone */}
+      <StatusBadge status={z.status} current />{' '}{/* "Full" / "Closed" and a space */}
+      <Link to={`/zones/${z.zoneId}`}>{z.zoneName}</Link>{/* link to the zone */}
+    </li> // end of the zone
+  ); // end of avoidItem
 
   const tiles = data ? [ // [value, label] of each number tile
     [formatNumber(data.reportsToday), t('dashboard.reportsToday')], // status reports since midnight
@@ -101,13 +113,14 @@ export default function AdminDashboard() { // used first on the admin page
               <h3>{t('dashboard.avoid')}</h3>{/* "Full or closed right now" */}
               <ul className="plain-list">{/* the zones */}
                 {data.fullOrClosed.length === 0 && <li className="muted">{t('dashboard.noneAvoid')}</li>}{/* "None - good news." */}
-                {data.fullOrClosed.map((z) => ( // each zone
-                  <li key={z.zoneId}>{/* the zone */}
-                    <StatusBadge status={z.status} />{' '}{/* "Full" / "Closed" and a space */}
-                    <Link to={`/zones/${z.zoneId}`}>{z.zoneName}</Link>{/* link to the zone */}
-                  </li> // end of the zone
-                ))}{/* end of the zones */}
+                {data.fullOrClosed.slice(0, AVOID_LIMIT).map(avoidItem)}{/* 2.4: the first ten */}
               </ul>{/* end of the list */}
+              {data.fullOrClosed.length > AVOID_LIMIT && ( // 2.4: the rest is folded
+                <details className="data-table">{/* opens on click */}
+                  <summary>{t('dashboard.showRest', { n: data.fullOrClosed.length - AVOID_LIMIT })}</summary>{/* "Show 5 more" */}
+                  <ul className="plain-list">{data.fullOrClosed.slice(AVOID_LIMIT).map(avoidItem)}</ul>{/* the other zones */}
+                </details> // end of the folded part
+              )}{/* end of the length check */}
               <p>{/* shortcut to the problem table */}
                 <a href="#problems-title">{t('dashboard.toProblems')}</a>{/* "Go to the problem reports" */}
               </p>{/* end of the line */}

@@ -30,7 +30,9 @@ import TypicalNow from './TypicalNow.jsx'; // 2.1: usual status at this hour
 import ArrivalForecast from './ArrivalForecast.jsx'; // 2.2: forecast for the arrival time
 import PayPointList from './PayPointList.jsx'; // 2.2: places to pay
 import WatchButton from './WatchButton.jsx'; // 2.2: notify me when free
-import { walkingMinutes } from '../utils/walking.js'; // 2.2: walking time to the university
+import { walkToIus } from '../utils/walking.js'; // 2.2: walking time to the university (2.4: only near it)
+import { OfflineNote } from './OfflineBanner.jsx'; // 2.4: "Reporting needs an internet connection."
+import { useOnline } from '../context/ConnectionContext.jsx'; // 2.4: is there a connection?
 
 const BASE_STATUSES = ['free', 'crowded', 'full']; // statuses every zone can get
 const CONFIRMABLE = ['free', 'crowded', 'full', 'closed']; // 2.2: statuses that can be confirmed with one tap
@@ -43,13 +45,14 @@ const CONFIRMABLE = ['free', 'crowded', 'full', 'closed']; // 2.2: statuses that
  */
 export function ConfirmStatusButton({ zone, onReport, busy, className = '' }) { // used below and by the map popup
   const { t } = useI18n(); // translate function
+  const online = useOnline(); // 2.4: is the server reachable?
   if (!CONFIRMABLE.includes(zone.status)) return null; // "unknown" cannot be confirmed
   if (zone.status === 'closed' && !zone.hasRamp) return null; // only ramp zones can be reported closed
   return ( // the button
     <button // the confirm button
       type="button" // not a form submit
       className={`btn btn--small btn--confirm ${className}`.trim()} // outlined button
-      disabled={busy} // no double reports
+      disabled={busy || !online} // no double reports (2.4: and not without a connection)
       onClick={() => onReport(zone, zone.status)} // report the same status again
     >{/* end of the opening tag */}
       <span aria-hidden="true">{STATUS_SYMBOLS[zone.status]} </span>{/* the status symbol */}
@@ -65,7 +68,9 @@ export function ConfirmStatusButton({ zone, onReport, busy, className = '' }) { 
 function ReportActions({ zone, user, onReport, onLeaving, busy }) { // used below
   const { t } = useI18n(); // translate function
   const location = useLocation(); // the current address
+  const online = useOnline(); // 2.4: is the server reachable?
 
+  if (!user && !online) return <OfflineNote />; // 2.4: logging in needs a connection too
   if (!user) { // guests cannot report
     const next = encodeURIComponent(location.pathname + location.search); // come back here after login
     return ( // a hint with a login link
@@ -79,6 +84,7 @@ function ReportActions({ zone, user, onReport, onLeaving, busy }) { // used belo
 
   return ( // the buttons
     <div className="zone-actions">{/* group of actions */}
+      <OfflineNote />{/* 2.4: why the buttons are switched off (nothing while online) */}
       <ConfirmStatusButton zone={zone} onReport={onReport} busy={busy} />{/* 2.2: "Still free? Confirm" */}
       <fieldset className="status-buttons">{/* related buttons with a common legend */}
         <legend>{t('panel.reportStatus')}</legend>{/* "How is parking here right now?" */}
@@ -88,7 +94,7 @@ function ReportActions({ zone, user, onReport, onLeaving, busy }) { // used belo
               key={status} // React needs a unique key
               type="button" // not a form submit
               className={`btn btn--status btn--${status}`} // coloured by status
-              disabled={busy} // no double reports
+              disabled={busy || !online} // no double reports (2.4: and not without a connection)
               onClick={() => onReport(zone, status)} // send the report
             >{/* end of the opening tag */}
               <span aria-hidden="true">{STATUS_SYMBOLS[status]} </span>{/* the symbol */}
@@ -97,7 +103,7 @@ function ReportActions({ zone, user, onReport, onLeaving, busy }) { // used belo
           ))}{/* end of the buttons */}
         </div>{/* end of the row */}
       </fieldset>{/* end of the group */}
-      <button type="button" className="btn btn--secondary" disabled={busy} onClick={() => onLeaving(zone)}>{/* "I'm leaving now" */}
+      <button type="button" className="btn btn--secondary" disabled={busy || !online} onClick={() => onLeaving(zone)}>{/* "I'm leaving now" */}
         <span aria-hidden="true">🚗 </span>{/* car symbol */}
         {t('leaving.button')}{/* the text */}
       </button>{/* end of the button */}
@@ -123,7 +129,7 @@ export default function ZoneDetails({ // the main component
   const Heading = headingLevel; // a component name must start with a capital letter
   const SubHeading = headingLevel === 'h1' ? 'h2' : 'h3'; // 2.2: one level below the zone heading
   const points = payPoints ?? zone.payPoints ?? []; // 2.2: the places to pay we know about
-  const walkMin = walkingMinutes(zone); // 2.2: estimated walk to the university
+  const walkMin = walkToIus(zone); // 2.2: estimated walk to the university (2.4: null when it is far away)
 
   return ( // what this component draws
     <div className="zone-details">{/* the whole block */}
@@ -164,25 +170,35 @@ export default function ZoneDetails({ // the main component
       <dl className="info-list">{/* label/value pairs */}
         <dt>{t('panel.status')}</dt>{/* "Current status" */}
         <dd>{/* value */}
-          <StatusBadge status={zone.status} />{/* e.g. "Free" */}
+          <StatusBadge status={zone.status} current />{/* e.g. "Free" (2.4: marked as old while offline) */}
         </dd>{/* end of the value */}
+        {zone.area && ( // 2.4: the part of Ilidža
+          <>{/* two elements without a wrapper */}
+            <dt>{t('area.label')}</dt>{/* "Area" */}
+            <dd>{zone.area}</dd>{/* e.g. "Pejton" */}
+          </> // end of the pair
+        )}{/* end of the area check */}
         <dt>{t('panel.price')}</dt>{/* "Price" */}
         <dd>{formatPrice(zone.pricePerHour)}</dd>{/* "1,00 KM / h" */}
         <dt>{t('panel.timeLimit')}</dt>{/* "Time limit" */}
-        <dd>{formatTimeLimit(zone.timeLimitMinutes)}</dd>{/* "2 h" or "No time limit" */}
+        <dd>{formatTimeLimit(zone.timeLimitMinutes)}</dd>{/* "2 h" or "No limit entered" */}
         <dt>{t('panel.payment')}</dt>{/* "Payment" */}
-        <dd>{formatPayment(zone.paymentMethods)}</dd>{/* "Cash, Card" */}
+        <dd>{formatPayment(zone.paymentMethods, zone.type)}</dd>{/* "Cash, Card" (2.4: or "Not entered yet") */}
         {zone.paymentNote && ( // 2.2: the admin explained how to pay
           <>{/* two elements without a wrapper */}
             <dt>{t('pay.howTitle')}</dt>{/* "How to pay" */}
             <dd className="pay-note">{zone.paymentNote}</dd>{/* the admin's text (React escapes it) */}
           </> // end of the pair
         )}{/* end of the note check */}
-        <dt>{t('walk.label')}</dt>{/* 2.2: "Walk to IUS" */}
-        <dd>{/* the estimate */}
-          {t('walk.minutes', { n: walkMin })}{/* "about 4 min" */}
-          <span className="visually-hidden"> {t('walk.estimate')}</span>{/* "(estimate)" for screen readers; the hint below explains it */}
-        </dd>{/* end of the value */}
+        {walkMin !== null && ( // 2.4: only for zones near IUS
+          <>{/* two elements without a wrapper */}
+            <dt>{t('walk.label')}</dt>{/* 2.2: "Walk to IUS" */}
+            <dd>{/* the estimate */}
+              {t('walk.minutes', { n: walkMin })}{/* "about 4 min" */}
+              <span className="visually-hidden"> {t('walk.estimate')}</span>{/* "(estimate)" for screen readers; the hint below explains it */}
+            </dd>{/* end of the value */}
+          </> // end of the pair
+        )}{/* end of the distance check */}
         {zone.isAccessible && ( // 2.1: only for zones with accessible spots
           <>{/* two elements without a wrapper (a <dl> may only contain dt/dd) */}
             <dt>{t('panel.accessibleSpots')}</dt>{/* "Accessible spots" */}
@@ -200,7 +216,7 @@ export default function ZoneDetails({ // the main component
           </> // end of the pair
         )}{/* end of the problems check */}
       </dl>{/* end of the list */}
-      <p className="hint">{t('walk.hint')}</p>{/* 2.2: how the walking time is estimated */}
+      {walkMin !== null && <p className="hint">{t('walk.hint')}</p>}{/* 2.2: how the walking time is estimated */}
 
       <PayPointList zone={zone} points={points} headingLevel={SubHeading} />{/* 2.2: where to pay (nothing if none entered) */}
 

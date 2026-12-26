@@ -12,7 +12,7 @@ import L from 'leaflet'; // Leaflet itself (for bounds)
 import { admin } from '../../services/api.js'; // the admin API
 import { useI18n } from '../../i18n/I18nContext.jsx'; // translations
 import useFormat from '../../hooks/useFormat.js'; // formatting
-import { IUS_CENTER, TILE_URL, TILE_ATTRIBUTION } from '../mapConfig.js'; // map settings
+import { ILIDZA_CENTER, ILIDZA_ZOOM, TILE_URL, TILE_ATTRIBUTION } from '../mapConfig.js'; // map settings
 
 export const PROBLEM_GROUPS = ['accessible', 'pricing', 'all']; // the category groups (same as the server)
 export const PROBLEM_DAYS = [30, 90, 365]; // the time windows (same as the server)
@@ -92,7 +92,7 @@ export default function ProblemMapAdmin() { // used by AdminPage
       </div>{/* end of the filters */}
       {error && <p className="form-error" role="alert">{errorMessage(error)}</p>}{/* load error */}
       <div role="region" aria-label={t('problemMap.mapLabel')}>{/* named map region */}
-        <MapContainer center={IUS_CENTER} zoom={15} className="map map--small">{/* the map */}
+        <MapContainer center={ILIDZA_CENTER} zoom={ILIDZA_ZOOM} className="map map--small">{/* the map (2.4: all of Ilidža) */}
           <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} maxZoom={19} />{/* OpenStreetMap images */}
           <FitToData zones={zones} />{/* zoom to the circles */}
           {zones.map((z) => ( // one circle per zone

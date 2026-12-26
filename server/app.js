@@ -109,12 +109,15 @@ const CLIENT_INDEX = path.join(CLIENT_DIST, 'index.html'); // the single HTML pa
 
 // Files in /assets have a content hash in their name, so browsers may cache
 // them forever; index.html must always be checked again to pick up new builds.
+// 2.4: the same is true for sw.js (the service worker) and the app manifest.
 app.use( // serve the built files
   express.static(CLIENT_DIST, { // from client/dist
     index: false, // index.html is handled below
     setHeaders: (res, filePath) => { // runs for every file sent
       if (filePath.includes(`${path.sep}assets${path.sep}`)) { // a hashed asset
         res.setHeader('Cache-Control', 'public, max-age=31536000, immutable'); // cache for one year
+      } else { // 2.4: sw.js, manifest.webmanifest, icons
+        res.setHeader('Cache-Control', 'no-cache'); // always ask the server whether the file changed
       } // end of the asset check
     }, // end of setHeaders
   }), // end of express.static

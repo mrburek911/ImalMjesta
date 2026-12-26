@@ -24,7 +24,7 @@ import useFormat from '../hooks/useFormat.js'; // formatting
 import usePageTitle from '../hooks/usePageTitle.js'; // tab title
 import { StatusBadge, TypeTag } from '../components/StatusBadge.jsx'; // badges
 import { FieldError, FormErrorSummary, fieldProps } from '../components/FormErrors.jsx'; // accessible errors
-import { IUS_CENTER, TILE_URL, TILE_ATTRIBUTION, PICK_ICON } from '../components/mapConfig.js'; // map settings
+import { ILIDZA_CENTER, ILIDZA_ZOOM, TILE_URL, TILE_ATTRIBUTION, PICK_ICON } from '../components/mapConfig.js'; // map settings
 import RampScheduleAdmin from '../components/admin/RampScheduleAdmin.jsx'; // 2.1: ramp schedule section
 import AlertsAdmin from '../components/admin/AlertsAdmin.jsx'; // 2.1: announcements section
 import AdminDashboard from '../components/admin/AdminDashboard.jsx'; // 2.2: today at a glance
@@ -34,11 +34,12 @@ import ProblemMapAdmin from '../components/admin/ProblemMapAdmin.jsx'; // 2.2: w
 const ZONE_TYPES = ['free', 'paid', 'private']; // zone types
 const PAYMENT_METHODS = ['cash', 'card', 'ticket_machine', 'sms', 'mobile_app']; // payment methods
 const PROBLEM_STATUSES = ['open', 'in_progress', 'resolved']; // problem handling states
-const ZONE_FIELDS = ['name', 'lat', 'lng', 'type', 'pricePerHour', 'timeLimitMinutes', 'paymentMethods', 'paymentNote', 'isAccessible', 'accessibleSpots', 'hasRamp']; // the zone form's fields (API names; 2.2: + paymentNote)
+const ZONE_FIELDS = ['name', 'area', 'lat', 'lng', 'type', 'pricePerHour', 'timeLimitMinutes', 'paymentMethods', 'paymentNote', 'isAccessible', 'accessibleSpots', 'hasRamp']; // the zone form's fields (API names; 2.2: + paymentNote, 2.4: + area)
 
 const EMPTY_ZONE = { // a fresh zone form
   id: null, // null = new zone
   name: '', // name
+  area: '', // 2.4: part of Ilidža (empty = not entered)
   lat: '', // latitude (text while typing)
   lng: '', // longitude (text while typing)
   type: 'free', // type
@@ -86,9 +87,9 @@ function FlyTo({ target }) { // renders nothing
 
 /**
  * The add / edit zone form.
- * @param {object} props form, setForm, error, saving, onSubmit, onCancel, titleRef
+ * @param {object} props areas (2.4: area names already in use), form, setForm, error, saving, onSubmit, onCancel, titleRef
  */
-function ZoneForm({ form, setForm, error, saving, onSubmit, onCancel, titleRef }) { // used by the page
+function ZoneForm({ areas, form, setForm, error, saving, onSubmit, onCancel, titleRef }) { // used by the page
   const { t } = useI18n(); // translate function
   const isFree = form.type === 'free'; // free zones have no price
 
@@ -97,6 +98,7 @@ function ZoneForm({ form, setForm, error, saving, onSubmit, onCancel, titleRef }
     setForm((f) => { // new form values
       const next = { ...f, [name]: type === 'checkbox' ? checked : value }; // checkboxes give true/false
       if (name === 'type' && value === 'free') next.pricePerHour = '0'; // free zones cannot have a price: lock it to 0
+      if (name === 'type' && value !== 'free' && f.type === 'free') next.pricePerHour = ''; // 2.4: no longer free: the price is not known until someone enters it
       return next; // the new values
     }); // end of setForm
   }; // end of update
@@ -120,6 +122,16 @@ function ZoneForm({ form, setForm, error, saving, onSubmit, onCancel, titleRef }
         <label htmlFor="zone-name">{t('admin.name')}</label>{/* "Name" */}
         <input {...fieldProps('name', error, undefined, 'zone-name')} type="text" maxLength={120} required value={form.name} onChange={update} />{/* the input */}
         <FieldError name="name" error={error} id="zone-name" />{/* its error */}
+      </div>{/* end of the field */}
+
+      <div className="field">{/* 2.4: area */}
+        <label htmlFor="zone-area">{t('area.formLabel')}</label>{/* "Area of Ilidža (empty = not entered)" */}
+        <input {...fieldProps('area', error, 'zone-area-hint', 'zone-area')} type="text" maxLength={80} list="zone-areas" autoComplete="off" value={form.area} onChange={update} />{/* the input, with suggestions */}
+        <datalist id="zone-areas">{/* the areas already in use, so names stay the same */}
+          {areas.map((area) => <option key={area} value={area} />)}{/* one suggestion per area */}
+        </datalist>{/* end of the suggestions */}
+        <span id="zone-area-hint" className="hint">{t('area.formHint')}</span>{/* "Drivers can filter by it ..." */}
+        <FieldError name="area" error={error} id="zone-area" />{/* its error */}
       </div>{/* end of the field */}
 
       <div className="grid grid--2">{/* coordinates side by side */}
@@ -150,7 +162,7 @@ function ZoneForm({ form, setForm, error, saving, onSubmit, onCancel, titleRef }
         <div className="field">{/* price */}
           <label htmlFor="zone-price">{t('admin.pricePerHour')}</label>{/* "Price per hour (KM)" */}
           <input // the input
-            {...fieldProps('pricePerHour', error, undefined, 'zone-price')} // id, name, aria attributes
+            {...fieldProps('pricePerHour', error, 'zone-price-hint', 'zone-price')} // id, name, aria attributes (2.4: + hint)
             type="number" // a number
             step="0.05" // 5 fening steps
             min="0" // not negative
@@ -158,12 +170,13 @@ function ZoneForm({ form, setForm, error, saving, onSubmit, onCancel, titleRef }
             value={isFree ? '0' : form.pricePerHour} // 0 for free zones
             onChange={update} // store typing
           />{/* end of the input */}
+          <span id="zone-price-hint" className="hint">{t('admin.priceHint')}</span>{/* 2.4: "Leave it empty if you do not know the price." */}
           <FieldError name="pricePerHour" error={error} id="zone-price" />{/* its error */}
         </div>{/* end of the field */}
       </div>{/* end of the row */}
 
       <div className="field">{/* time limit */}
-        <label htmlFor="zone-limit">{t('admin.timeLimit')}</label>{/* "Time limit (minutes, empty = none)" */}
+        <label htmlFor="zone-limit">{t('admin.timeLimit')}</label>{/* "Time limit (minutes, empty = not entered)" */}
         <input {...fieldProps('timeLimitMinutes', error, undefined, 'zone-limit')} type="number" step="1" min="1" value={form.timeLimitMinutes} onChange={update} />{/* the input */}
         <FieldError name="timeLimitMinutes" error={error} id="zone-limit" />{/* its error */}
       </div>{/* end of the field */}
@@ -245,6 +258,7 @@ export default function AdminPage() { // the route "/admin"
   usePageTitle(t('admin.title')); // tab title
 
   const [zones, setZones] = useState([]); // all zones
+  const [areas, setAreas] = useState([]); // 2.4: area names already in use
   const [problems, setProblems] = useState([]); // problem reports
   const [problemFilter, setProblemFilter] = useState(''); // '' = all statuses
   const [form, setForm] = useState(EMPTY_ZONE); // the zone form
@@ -260,7 +274,9 @@ export default function AdminPage() { // the route "/admin"
   const isAdmin = user?.role === 'admin'; // only admins may use the page
 
   const loadZones = useCallback(async () => { // load all zones
-    setZones((await zonesApi.list()).zones); // store them
+    const result = await zonesApi.list(); // ask the server
+    setZones(result.zones); // store them
+    setAreas(result.areas); // 2.4: suggestions for the area field
   }, []); // never changes
 
   const loadProblems = useCallback(async () => { // load problem reports
@@ -295,10 +311,11 @@ export default function AdminPage() { // the route "/admin"
     setForm({ // fill the form with the zone's values (as text for the inputs)
       id: zone.id, // which zone
       name: zone.name, // name
+      area: zone.area ?? '', // 2.4: area or empty
       lat: String(zone.lat), // latitude
       lng: String(zone.lng), // longitude
       type: zone.type, // type
-      pricePerHour: String(zone.pricePerHour), // price
+      pricePerHour: zone.pricePerHour === null ? '' : String(zone.pricePerHour), // price (2.4: empty = not known)
       timeLimitMinutes: zone.timeLimitMinutes ? String(zone.timeLimitMinutes) : '', // limit or empty
       paymentMethods: zone.paymentMethods, // methods
       paymentNote: zone.paymentNote ?? '', // 2.2: how to pay, or empty
@@ -318,10 +335,11 @@ export default function AdminPage() { // the route "/admin"
   function zonePayload() { // used when saving
     return { // the data
       name: form.name, // name
+      area: form.area.trim() || null, // 2.4: area, or null when empty
       lat: form.lat, // latitude (the API converts text to a number)
       lng: form.lng, // longitude
       type: form.type, // type
-      pricePerHour: form.type === 'free' ? 0 : form.pricePerHour, // 0 for free zones
+      pricePerHour: form.type === 'free' ? 0 : form.pricePerHour === '' ? null : form.pricePerHour, // 0 for free zones (2.4: null = not known)
       timeLimitMinutes: form.timeLimitMinutes || null, // empty = no limit
       paymentMethods: form.paymentMethods, // methods
       paymentNote: form.paymentNote.trim() || null, // 2.2: how to pay, or null when empty
@@ -414,6 +432,7 @@ export default function AdminPage() { // the route "/admin"
         <h2 id="zones-title">{t('admin.zones')}</h2>{/* "Zones" */}
         <div className="grid grid--2">{/* form and map side by side */}
           <ZoneForm // the form
+            areas={areas} // 2.4: suggestions
             form={form} // values
             setForm={setForm} // setter
             error={formError} // error
@@ -425,7 +444,7 @@ export default function AdminPage() { // the route "/admin"
           <div>{/* map column */}
             <p className="hint">{t('admin.pickOnMap')}</p>{/* "Tip: click on the map ..." */}
             <div role="region" aria-label={t('map.mapLabel')}>{/* named map region */}
-              <MapContainer center={IUS_CENTER} zoom={16} className="map map--small">{/* the map */}
+              <MapContainer center={ILIDZA_CENTER} zoom={ILIDZA_ZOOM} className="map map--small">{/* the map (2.4: all of Ilidža) */}
                 <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} maxZoom={19} />{/* OpenStreetMap images */}
                 <PickOnClick onPick={pickPosition} />{/* click to pick */}
                 <FlyTo target={flyTarget} />{/* follow the edited zone */}
@@ -446,6 +465,7 @@ export default function AdminPage() { // the route "/admin"
             <thead>{/* header */}
               <tr>{/* header row */}
                 <th scope="col">{t('admin.name')}</th>{/* "Name" */}
+                <th scope="col">{t('area.label')}</th>{/* 2.4: "Area" */}
                 <th scope="col">{t('admin.type')}</th>{/* "Type" */}
                 <th scope="col" className="num">{/* right-aligned */}
                   {t('panel.price')}{/* "Price" */}
@@ -462,12 +482,13 @@ export default function AdminPage() { // the route "/admin"
                     {z.hasRamp && <span aria-hidden="true">⊘ </span>}{/* ramp symbol */}
                     {z.name}{/* the name */}
                   </th>{/* end of the header cell */}
+                  <td>{z.area ?? t('panel.notEntered')}</td>{/* 2.4: area or "Not entered yet" */}
                   <td>{/* type */}
                     <TypeTag type={z.type} />{/* "Paid" ... */}
                   </td>{/* end of the cell */}
                   <td className="num">{formatPrice(z.pricePerHour)}</td>{/* price */}
                   <td>{/* status */}
-                    <StatusBadge status={z.status} />{/* "Free" ... */}
+                    <StatusBadge status={z.status} current />{/* "Free" ... */}
                   </td>{/* end of the cell */}
                   <td>{/* actions */}
                     <div className="cell-actions">{/* buttons side by side */}

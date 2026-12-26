@@ -2,9 +2,12 @@
 <html lang="bs"><!-- the page language (Bosnian by default; the app updates it when the language changes) -->
   <head><!-- information about the page (not shown) -->
     <meta charset="utf-8" /><!-- text encoding: UTF-8 shows č, ć, ž, š, đ correctly -->
-    <meta name="viewport" content="width=device-width, initial-scale=1" /><!-- phones use the real screen width (no zoomed-out desktop view) -->
-    <meta name="description" content="ImalMjesta - live parking availability around the International University of Sarajevo, Ilidža." /><!-- short description for search engines -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" /><!-- phones use the real screen width (no zoomed-out desktop view); 2.4: viewport-fit=cover lets the app use the whole screen (the CSS keeps clear of the notch) -->
+    <meta name="description" content="ImalMjesta - live parking availability in Ilidža, Sarajevo." /><!-- short description for search engines -->
     <meta name="color-scheme" content="light dark" /><!-- 2.1: the page supports light and dark mode -->
+    <meta name="theme-color" content="#0b5c6b" /><!-- 2.4: colour of the phone's status bar (the same as the header) -->
+    <link rel="manifest" href="/manifest.webmanifest" /><!-- 2.4: name, icons and colours of the installed app (explained in the README) -->
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" /><!-- 2.4: home screen icon on iPhone and iPad -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" /><!-- the tab icon (client/public/favicon.svg) -->
     <title>ImalMjesta</title><!-- tab title until React sets the page title -->
   </head><!-- end of head -->
