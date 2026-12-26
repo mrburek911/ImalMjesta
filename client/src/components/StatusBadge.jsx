@@ -35,13 +35,29 @@ export function StatusBadge({ status, current = false }) { // used in lists, pan
 } // end of StatusBadge
 
 /**
- * The zone type tag ("Free", "Paid", "Private").
+ * The zone type tag ("Free", "Paid", "Private", 2.5: "Free or paid: not known").
  * @param {{type: string}} props the type key
  */
 export function TypeTag({ type }) { // used in the zone details
   const { t } = useI18n(); // translate function
   return <span className={`tag tag--${type}`}>{t(`zoneType.${type}`)}</span>; // a small grey tag
 } // end of TypeTag
+
+/**
+ * 2.5: who may park there, if not everybody ("Customers only"). Draws
+ * nothing for public zones.
+ * @param {{access: string}} props 'public', 'customers' or 'residents'
+ */
+export function AccessTag({ access }) { // used in the lists, the popup, the details and the admin table
+  const { t } = useI18n(); // translate function
+  if (!access || access === 'public') return null; // everybody may park: nothing to say
+  return ( // what this component draws
+    <span className="tag tag--limited">{/* an amber tag */}
+      <span aria-hidden="true">⚠ </span>{/* warning sign (decoration) */}
+      {t(`access.${access}`)}{/* the text */}
+    </span> // end of the tag
+  ); // end of return
+} // end of AccessTag
 
 /**
  * The "Has accessible spots" tag.

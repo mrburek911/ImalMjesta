@@ -164,7 +164,7 @@ export default function StatsPage() { // the route "/stats"
   const charts = useMemo(() => { // chart data, rebuilt when the data, language or theme changes
     if (!data) return null; // nothing yet
     const hours = data.hours.hours; // reports per hour
-    const types = data.prices.types; // prices per zone type
+    const types = data.prices.types.filter((x) => x.avgPrice !== null); // prices per zone type (2.5: without types that have no known price)
     const zones = data.hotspots.zones.slice(0, HOTSPOT_LIMIT); // problems per zone (2.4: only the first ten in the chart)
     return { // data for the three charts
       hours: { // busiest hours (stacked by status)

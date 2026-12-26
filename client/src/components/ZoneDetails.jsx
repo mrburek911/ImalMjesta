@@ -22,7 +22,7 @@
 import { Link, useLocation } from 'react-router-dom'; // links + current address
 import { useI18n } from '../i18n/I18nContext.jsx'; // translations
 import useFormat from '../hooks/useFormat.js'; // formatting
-import { StatusBadge, TypeTag, AccessibleTag, STATUS_SYMBOLS } from './StatusBadge.jsx'; // badges
+import { StatusBadge, TypeTag, AccessibleTag, STATUS_SYMBOLS, AccessTag } from './StatusBadge.jsx'; // badges
 import FavoriteButton from './FavoriteButton.jsx'; // 2.1: star
 import NavigateLinks from './NavigateLinks.jsx'; // 2.1: directions
 import TimerControls from './TimerControls.jsx'; // 2.1: parking timer
@@ -142,6 +142,7 @@ export default function ZoneDetails({ // the main component
 
       <p className="tags">{/* type and accessibility tags */}
         <TypeTag type={zone.type} />{/* "Paid" ... */}
+        <AccessTag access={zone.access} />{/* 2.5: "Customers only" (nothing for public zones) */}
         {zone.isAccessible && <AccessibleTag />}{/* "Has accessible spots" */}
       </p>{/* end of the tags */}
 

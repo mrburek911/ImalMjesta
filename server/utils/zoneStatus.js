@@ -117,7 +117,8 @@ export function toZone(row) { // used everywhere a zone is returned
     area: row.area ?? null, // 2.4: part of Ilidža, or null when not entered
     lat: row.lat, // latitude
     lng: row.lng, // longitude
-    type: row.type, // 'free' | 'paid' | 'private'
+    type: row.type, // 'free' | 'paid' | 'private' | 'unknown' (2.5)
+    access: row.access, // 2.5: 'public' | 'customers' | 'residents'
     pricePerHour: row.price_per_hour ?? null, // KM per hour (2.4: null = price not known)
     timeLimitMinutes: row.time_limit_minutes, // maximum stay, or null
     paymentMethods: row.payment_methods, // e.g. ['cash', 'card']

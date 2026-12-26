@@ -10,7 +10,7 @@ const en = { // the English dictionary
     name: 'ImalMjesta', // the app's name
     skipToContent: 'Skip to main content', // link for keyboard users that jumps over the menu
     loading: 'Loading…', // shown while data loads
-    footer: 'ImalMjesta v2.4 · student project · map data © OpenStreetMap contributors', // footer line
+    footer: 'ImalMjesta v2.5 · student project · map data © OpenStreetMap contributors', // footer line
   }, // end of app
   nav: { // navigation menu
     label: 'Main navigation', // name of the menu for screen readers
@@ -52,7 +52,14 @@ const en = { // the English dictionary
     free: 'Free parking', // no fee
     paid: 'Paid parking', // fee per hour
     private: 'Private parking', // privately run
+    unknown: 'Free or paid: not known', // 2.5: nobody told us yet
   }, // end of zoneType
+  access: { // 2.5: who may park there
+    label: 'Who may park', // label in the zone form
+    public: 'Everybody', // no limits
+    customers: 'Customers only', // e.g. guests of a hotel or a shop
+    residents: 'Residents only', // people who live there
+  }, // end of access
   payment: { // payment methods
     cash: 'Cash', // coins and notes
     card: 'Card', // bank card
@@ -126,7 +133,7 @@ const en = { // the English dictionary
     result: 'Best spot: {zone} - {status}, {distance} from you.', // result with the user's location
     resultFromIus: 'Best spot: {zone} - {status}, {distance} from the university (your location is not available).', // result without location
     none: 'No zone shown on the map is reported free or crowded right now. Try again soon or check zones marked "Unknown".', // nothing found
-    rule: 'Free zones come first, then crowded ones; among them the nearest wins. Your location stays in your browser.', // how it decides
+    rule: 'Free zones come first, then crowded ones; among them the nearest wins. Places only for customers or residents are left out. Your location stays in your browser.', // how it decides
   }, // end of bestSpot
   favorites: { // 2.1: favourite zones
     add: 'Add {name} to favourites', // star button (not a favourite yet)
@@ -404,13 +411,12 @@ const en = { // the English dictionary
     noAccount1: 'Live map with instant updates, directions, "Best spot now" and the typical occupancy for every hour.', // 2.1: list item
     noAccount2: 'Favourites and a parking timer with a reminder - saved only in your browser.', // 2.1: list item
     noAccount3: 'Dark mode and larger text in the "Display" menu.', // 2.1: list item
-    newTitle: 'New in version 2.4', // 2.4: heading
-    new1: 'Real parking zones in the whole of Ilidža, not only around IUS, and a filter by area.', // 2.4: list item
-    new2: 'ImalMjesta can be added to the home screen of a phone and opens like an app.', // 2.4: list item
-    new3: 'On phones: a map that fills the screen, zone details that open from below and a navigation bar near your thumb.', // 2.4: list item
-    new4: 'A clear message when there is no connection, so old statuses never look live.', // 2.4: list item
+    newTitle: 'New in version 2.5', // 2.5: heading
+    new1: '20 more parking places: Pejton, Lužani, around the tram and bus terminal, and Sokolović-kolonija. ImalMjesta now shows 39 zones.', // 2.5: list item
+    new2: 'If nobody has told us yet whether a place is free or paid, it says so. You can also filter by it.', // 2.5: list item
+    new3: 'Places only for customers or residents are marked, and "Best spot now" never suggests them.', // 2.5: list item
     sourceTitle: 'Where the zones come from', // 2.4: heading
-    sourceText: 'The zones around IUS come from the project team. The others come from OpenStreetMap (© OpenStreetMap contributors) and were read on 21 December 2026. They were not checked on site. What the sources do not say is shown as "not known" or "not entered".', // 2.4: text
+    sourceText: 'The zones around IUS come from the project team. The others come from OpenStreetMap (© OpenStreetMap contributors) and were read on 21 December 2026. The project team knows the places in Pejton, Lužani, around the terminal and in Sokolović-kolonija, but has not checked prices and rules everywhere. What we do not know is shown as "not known" or "not entered".', // 2.4: text
     moreTitle: 'What else it can do', // 2.4: heading for the 2.2 features
     more1: '"Notify me when free": a message as soon as a watched zone is reported free (while ImalMjesta is open in a tab).', // 2.2: list item
     more2: 'Arrival forecast: what a zone will probably be like in 10 to 60 minutes, and why.', // 2.2: list item
@@ -582,6 +588,7 @@ const en = { // the English dictionary
     invalid_choice: 'Please choose a valid option.', // not in the list
     invalid: 'This value is not valid.', // generic
     free_zone_has_price: 'A free zone cannot have a price.', // price on a free zone
+    unknown_zone_has_price: 'If you know the price, choose "Paid parking" as the type.', // 2.5: price on a zone with an unknown type
     closed_not_allowed: 'Only parkings with a ramp can be reported as closed.', // closed without a ramp
     invalid_time: 'Please enter a time like 14:00.', // 2.1: bad time
     invalid_date: 'Please enter a valid date and time.', // 2.1: bad date

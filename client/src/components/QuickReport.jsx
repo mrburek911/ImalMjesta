@@ -12,7 +12,7 @@ import { useEffect, useRef } from 'react'; // React hooks
 import { Link, useLocation } from 'react-router-dom'; // links + current address
 import { useI18n } from '../i18n/I18nContext.jsx'; // translations
 import useFormat from '../hooks/useFormat.js'; // formatting
-import { StatusBadge, STATUS_SYMBOLS } from './StatusBadge.jsx'; // status pill + symbols
+import { StatusBadge, STATUS_SYMBOLS, AccessTag } from './StatusBadge.jsx'; // status pill + symbols
 import { ConfirmStatusButton } from './ZoneDetails.jsx'; // "Still free? Confirm"
 import { OfflineNote } from './OfflineBanner.jsx'; // 2.4: "Reporting needs an internet connection."
 import { useOnline } from '../context/ConnectionContext.jsx'; // 2.4: is there a connection?
@@ -58,6 +58,8 @@ export default function QuickReport({ zone, user, busy, onReport, onDetails, onC
       <p className="quick-report__status">{/* status line */}
         <StatusBadge status={zone.status} current />{' '}{/* e.g. "Free" and a space (2.4: marked as old while offline) */}
         <span className="muted">{formatPrice(zone.pricePerHour)} · {timeAgo(zone.lastUpdated)}</span>{/* price and last report */}
+        {zone.access !== 'public' && ' '}{/* 2.5: a space before the tag */}
+        <AccessTag access={zone.access} />{/* 2.5: "Customers only" (nothing for public zones) */}
       </p>{/* end of the status line */}
       <OfflineNote />{/* 2.4: why the buttons are switched off (nothing while online) */}
       {user ? ( // logged in: the report buttons

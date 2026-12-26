@@ -10,7 +10,7 @@ const bs = { // the Bosnian dictionary
     name: 'ImalMjesta', // the app's name
     skipToContent: 'Preskoči na glavni sadržaj', // link for keyboard users that jumps over the menu
     loading: 'Učitavanje…', // shown while data loads
-    footer: 'ImalMjesta v2.4 · studentski projekat · podaci karte © OpenStreetMap saradnici', // footer line
+    footer: 'ImalMjesta v2.5 · studentski projekat · podaci karte © OpenStreetMap saradnici', // footer line
   }, // end of app
   nav: { // navigation menu
     label: 'Glavna navigacija', // name of the menu for screen readers
@@ -52,7 +52,14 @@ const bs = { // the Bosnian dictionary
     free: 'Besplatan parking', // no fee
     paid: 'Naplatni parking', // fee per hour
     private: 'Privatni parking', // privately run
+    unknown: 'Nije poznato da li se plaća', // 2.5: nobody told us yet
   }, // end of zoneType
+  access: { // 2.5: who may park there
+    label: 'Ko smije parkirati', // label in the zone form
+    public: 'Svi', // no limits
+    customers: 'Samo za goste i kupce', // e.g. guests of a hotel or a shop
+    residents: 'Samo za stanare', // people who live there
+  }, // end of access
   payment: { // payment methods
     cash: 'Gotovina', // coins and notes
     card: 'Kartica', // bank card
@@ -126,7 +133,7 @@ const bs = { // the Bosnian dictionary
     result: 'Najbolje mjesto: {zone} - {status}, {distance} od vas.', // result with the user's location
     resultFromIus: 'Najbolje mjesto: {zone} - {status}, {distance} od univerziteta (vaša lokacija nije dostupna).', // result without location
     none: 'Nijedna zona na karti trenutno nije prijavljena kao slobodna ili s gužvom. Pokušajte uskoro ponovo ili pogledajte zone označene kao "Nepoznato".', // nothing found
-    rule: 'Prvo slobodne zone, zatim zone s gužvom; među njima pobjeđuje najbliža. Vaša lokacija ostaje u vašem pregledniku.', // how it decides
+    rule: 'Prvo slobodne zone, zatim zone s gužvom; među njima pobjeđuje najbliža. Mjesta samo za goste, kupce ili stanare se ne predlažu. Vaša lokacija ostaje u vašem pregledniku.', // how it decides
   }, // end of bestSpot
   favorites: { // 2.1: favourite zones
     add: 'Dodaj {name} u favorite', // star button (not a favourite yet)
@@ -404,13 +411,12 @@ const bs = { // the Bosnian dictionary
     noAccount1: 'Karta uživo s trenutnim ažuriranjima, upute za vožnju, "Najbolje mjesto sada" i uobičajena zauzetost za svaki sat.', // 2.1: list item
     noAccount2: 'Favoriti i parking tajmer s podsjetnikom - čuvaju se samo u vašem pregledniku.', // 2.1: list item
     noAccount3: 'Tamni način i veći tekst u meniju "Prikaz".', // 2.1: list item
-    newTitle: 'Novo u verziji 2.4', // 2.4: heading
-    new1: 'Stvarne parking zone na cijeloj Ilidži, ne samo oko IUS-a, i filter po području.', // 2.4: list item
-    new2: 'ImalMjesta se može dodati na početni ekran telefona i otvara se kao aplikacija.', // 2.4: list item
-    new3: 'Na telefonu: karta preko cijelog ekrana, detalji zone koji se otvaraju odozdo i navigacija blizu palca.', // 2.4: list item
-    new4: 'Jasna poruka kada nema veze, tako da staro stanje nikada ne izgleda kao trenutno.', // 2.4: list item
+    newTitle: 'Novo u verziji 2.5', // 2.5: heading
+    new1: 'Još 20 parkinga: Pejton, Lužani, oko tramvajskog i autobuskog terminala i Sokolović-kolonija. ImalMjesta sada prikazuje 39 zona.', // 2.5: list item
+    new2: 'Ako nam još niko nije rekao da li se parking plaća, to jasno piše. Po tome se može i filtrirati.', // 2.5: list item
+    new3: 'Parkinzi samo za goste, kupce ili stanare su označeni, a "Najbolje mjesto sada" ih nikad ne predlaže.', // 2.5: list item
     sourceTitle: 'Odakle dolaze zone', // 2.4: heading
-    sourceText: 'Zone oko IUS-a unio je projektni tim. Ostale dolaze s OpenStreetMapa (© OpenStreetMap saradnici), a podaci su preuzeti 21. decembra 2026. Nisu provjerene na terenu. Ono što izvori ne navode prikazano je kao "nije poznato" ili "nije uneseno".', // 2.4: text
+    sourceText: 'Zone oko IUS-a unio je projektni tim. Ostale dolaze s OpenStreetMapa (© OpenStreetMap saradnici), a podaci su preuzeti 21. decembra 2026. Projektni tim poznaje mjesta na Pejtonu, Lužanima, oko terminala i u Sokolović-koloniji, ali nije svugdje provjerio cijene i pravila. Ono što ne znamo prikazano je kao "nije poznato" ili "nije uneseno".', // 2.4: text
     moreTitle: 'Šta još može', // 2.4: heading for the 2.2 features
     more1: '"Obavijesti me kad bude slobodno": poruka čim praćena zona bude prijavljena kao slobodna (dok je ImalMjesta otvorena u kartici).', // 2.2: list item
     more2: 'Prognoza dolaska: kakvo će stanje vjerovatno biti za 10 do 60 minuta, i zašto.', // 2.2: list item
@@ -582,6 +588,7 @@ const bs = { // the Bosnian dictionary
     invalid_choice: 'Odaberite ispravnu opciju.', // not in the list
     invalid: 'Vrijednost nije ispravna.', // generic
     free_zone_has_price: 'Besplatna zona ne može imati cijenu.', // price on a free zone
+    unknown_zone_has_price: 'Ako znate cijenu, odaberite vrstu "Naplatni parking".', // 2.5: price on a zone with an unknown type
     closed_not_allowed: 'Samo parkinzi s rampom mogu biti prijavljeni kao zatvoreni.', // closed without a ramp
     invalid_time: 'Unesite vrijeme u obliku 14:00.', // 2.1: bad time
     invalid_date: 'Unesite ispravan datum i vrijeme.', // 2.1: bad date

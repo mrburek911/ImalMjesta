@@ -58,7 +58,7 @@ async function problemsCsv(year, month) { // the "problems" export
  */
 async function zonesCsv(year, month) { // the "zones" export
   const { rows } = await query( // sub-queries per zone keep the two counts independent (no join blow-up)
-    `SELECT z.id, z.name, z.area, z.type, z.price_per_hour, z.time_limit_minutes, -- zone fields (2.4: + area)
+    `SELECT z.id, z.name, z.area, z.type, z.access, z.price_per_hour, z.time_limit_minutes, -- zone fields (2.4: + area, 2.5: + access)
             array_to_string(z.payment_methods, ' ') AS payment_methods, z.is_accessible, z.accessible_spots, z.has_ramp, -- more zone fields
             sr.total, sr.free, sr.crowded, sr.full, sr.closed, -- status report counts
             pr.problems, pr.unresolved -- problem counts
@@ -87,6 +87,7 @@ async function zonesCsv(year, month) { // the "zones" export
     { header: 'zone_name', value: (r) => r.name }, // zone name
     { header: 'area', value: (r) => r.area ?? '' }, // 2.4: part of Ilidža or empty
     { header: 'type', value: (r) => r.type }, // type
+    { header: 'access', value: (r) => r.access }, // 2.5: who may park there
     { header: 'price_per_hour_km', value: (r) => r.price_per_hour?.toFixed(2) ?? '' }, // price with 2 decimals (2.4: empty = not known)
     { header: 'time_limit_minutes', value: (r) => r.time_limit_minutes ?? '' }, // limit or empty
     { header: 'payment_methods', value: (r) => r.payment_methods }, // methods separated by spaces

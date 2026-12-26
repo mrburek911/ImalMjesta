@@ -38,6 +38,7 @@
 .tag--paid { background: var(--tag-paid-bg); color: var(--tag-paid-text); } /* purple-ish */
 .tag--private { background: var(--tag-private-bg); color: var(--tag-private-text); } /* pink-ish */
 .tag--free { background: var(--free-bg); color: var(--free-text); } /* green */
+.tag--limited { background: var(--crowded-bg); color: var(--crowded-text); } /* 2.5: customers or residents only (amber) */
 .tag--accessible { background: var(--accessible-bg); color: var(--accessible); } /* blue */
 .tag--problem-open { background: var(--full-bg); color: var(--full-text); } /* problem status (text label always included) */
 .tag--problem-in_progress { background: var(--crowded-bg); color: var(--crowded-text); } /* in progress */

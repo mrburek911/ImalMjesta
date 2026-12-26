@@ -32,7 +32,7 @@ import { useOnline, useOnReconnect } from '../context/ConnectionContext.jsx'; //
 import useZoneActions from '../hooks/useZoneActions.js'; // report / leaving actions
 import ZoneDetails from '../components/ZoneDetails.jsx'; // the panel content
 import FavoriteButton from '../components/FavoriteButton.jsx'; // 2.1: star button
-import { StatusBadge } from '../components/StatusBadge.jsx'; // status pill
+import { StatusBadge, AccessTag } from '../components/StatusBadge.jsx'; // status pill
 import ZoneLayer from '../components/ZoneLayer.jsx'; // 2.4: markers, groups and places to pay
 import ShortcutHelp from '../components/ShortcutHelp.jsx'; // 2.2: list of keyboard shortcuts
 import { ILIDZA_CENTER, ILIDZA_ZOOM, IUS_CENTER, TILE_URL, TILE_ATTRIBUTION } from '../components/mapConfig.js'; // map settings (2.4: + the start position)
@@ -45,7 +45,7 @@ import { withoutExpiredStatus } from '../utils/offline.js'; // 2.4: old reports 
 
 const POLL_INTERVAL_MS = 30_000; // fallback refresh every 30 seconds
 const LIVE_DEBOUNCE_MS = 400; // 2.1: several live events in a row cause only one reload
-const ALL_TYPES = ['free', 'paid', 'private']; // the zone types
+const ALL_TYPES = ['free', 'paid', 'private', 'unknown']; // the zone types (2.5: + free or paid not known)
 const DEFAULT_FILTERS = { types: ALL_TYPES, accessible: false, maxPrice: '', area: '', favorites: false, search: '' }; // no filtering (2.1: + favourites, 2.2: + search, 2.4: + area)
 const PRICE_OPTIONS = [ // choices of the price filter
   { value: '0', label: '0 KM' }, // free only
@@ -147,6 +147,7 @@ function ZoneListItem({ zone, onOpen }) { // used by the lists below
         <span className="zone-list__meta">{/* details line */}
           <StatusBadge status={zone.status} current />{/* status (2.4: marked as old while offline) */}
           <span>{formatPrice(zone.pricePerHour)}</span>{/* price */}
+          <AccessTag access={zone.access} />{/* 2.5: "Customers only" (nothing for public zones) */}
           <span className="muted">{timeAgo(zone.lastUpdated)}</span>{/* last report */}
           {zone.area && ( // 2.4: the part of Ilidža
             <span className="muted">{/* area */}

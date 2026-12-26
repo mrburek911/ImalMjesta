@@ -99,7 +99,7 @@ export function createFormatters(t, lang) { // called by useFormat()
   /**
    * Payment methods as text, e.g. "Cash, Card".
    * @param {string[]} methods method keys
-   * @param {string} zoneType 2.4: 'free' | 'paid' | 'private'
+   * @param {string} zoneType 2.4: 'free' | 'paid' | 'private' (2.5: | 'unknown')
    * @returns {string} formatted text
    */
   function formatPayment(methods, zoneType) { // used in the zone details

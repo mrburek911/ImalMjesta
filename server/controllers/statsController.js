@@ -52,7 +52,7 @@ export async function avgPrice(_req, res) { // public
             COUNT(price_per_hour)::INT            AS priced_count -- 2.4: zones with a known price
      FROM zones -- all zones
      GROUP BY type -- one row per type
-     ORDER BY array_position(ARRAY['free', 'paid', 'private'], type::TEXT)`, // fixed order: free, paid, private
+     ORDER BY array_position(ARRAY['free', 'paid', 'private', 'unknown'], type::TEXT)`, // fixed order: free, paid, private, not known (2.5)
   ); // end of query
   res.json({ // send the result
     types: rows.map((r) => ({ // API shape

@@ -22,7 +22,7 @@ import { useAuth } from '../context/AuthContext.jsx'; // the user
 import { useToast } from '../context/ToastContext.jsx'; // on-page messages
 import useFormat from '../hooks/useFormat.js'; // formatting
 import usePageTitle from '../hooks/usePageTitle.js'; // tab title
-import { StatusBadge, TypeTag } from '../components/StatusBadge.jsx'; // badges
+import { StatusBadge, TypeTag, AccessTag } from '../components/StatusBadge.jsx'; // badges
 import { FieldError, FormErrorSummary, fieldProps } from '../components/FormErrors.jsx'; // accessible errors
 import { ILIDZA_CENTER, ILIDZA_ZOOM, TILE_URL, TILE_ATTRIBUTION, PICK_ICON } from '../components/mapConfig.js'; // map settings
 import RampScheduleAdmin from '../components/admin/RampScheduleAdmin.jsx'; // 2.1: ramp schedule section
@@ -31,10 +31,11 @@ import AdminDashboard from '../components/admin/AdminDashboard.jsx'; // 2.2: tod
 import PayPointsAdmin from '../components/admin/PayPointsAdmin.jsx'; // 2.2: places to pay
 import ProblemMapAdmin from '../components/admin/ProblemMapAdmin.jsx'; // 2.2: where problems happen
 
-const ZONE_TYPES = ['free', 'paid', 'private']; // zone types
+const ZONE_TYPES = ['free', 'paid', 'private', 'unknown']; // zone types (2.5: + free or paid not known)
+const ZONE_ACCESS = ['public', 'customers', 'residents']; // 2.5: who may park there
 const PAYMENT_METHODS = ['cash', 'card', 'ticket_machine', 'sms', 'mobile_app']; // payment methods
 const PROBLEM_STATUSES = ['open', 'in_progress', 'resolved']; // problem handling states
-const ZONE_FIELDS = ['name', 'area', 'lat', 'lng', 'type', 'pricePerHour', 'timeLimitMinutes', 'paymentMethods', 'paymentNote', 'isAccessible', 'accessibleSpots', 'hasRamp']; // the zone form's fields (API names; 2.2: + paymentNote, 2.4: + area)
+const ZONE_FIELDS = ['name', 'area', 'lat', 'lng', 'type', 'access', 'pricePerHour', 'timeLimitMinutes', 'paymentMethods', 'paymentNote', 'isAccessible', 'accessibleSpots', 'hasRamp']; // the zone form's fields (API names; 2.2: + paymentNote, 2.4: + area, 2.5: + access)
 
 const EMPTY_ZONE = { // a fresh zone form
   id: null, // null = new zone
@@ -43,6 +44,7 @@ const EMPTY_ZONE = { // a fresh zone form
   lat: '', // latitude (text while typing)
   lng: '', // longitude (text while typing)
   type: 'free', // type
+  access: 'public', // 2.5: everybody may park
   pricePerHour: '0', // price (text while typing)
   timeLimitMinutes: '', // empty = no limit
   paymentMethods: [], // none ticked
@@ -92,12 +94,14 @@ function FlyTo({ target }) { // renders nothing
 function ZoneForm({ areas, form, setForm, error, saving, onSubmit, onCancel, titleRef }) { // used by the page
   const { t } = useI18n(); // translate function
   const isFree = form.type === 'free'; // free zones have no price
+  const typeUnknown = form.type === 'unknown'; // 2.5: free or paid not known, so no price either
 
   const update = (e) => { // any field changed
     const { name, value, type, checked } = e.target; // what changed
     setForm((f) => { // new form values
       const next = { ...f, [name]: type === 'checkbox' ? checked : value }; // checkboxes give true/false
       if (name === 'type' && value === 'free') next.pricePerHour = '0'; // free zones cannot have a price: lock it to 0
+      if (name === 'type' && value === 'unknown') next.pricePerHour = ''; // 2.5: no price without a type
       if (name === 'type' && value !== 'free' && f.type === 'free') next.pricePerHour = ''; // 2.4: no longer free: the price is not known until someone enters it
       return next; // the new values
     }); // end of setForm
@@ -166,7 +170,7 @@ function ZoneForm({ areas, form, setForm, error, saving, onSubmit, onCancel, tit
             type="number" // a number
             step="0.05" // 5 fening steps
             min="0" // not negative
-            disabled={isFree} // locked for free zones
+            disabled={isFree || typeUnknown} // locked for free zones (2.5: and when the type is not known)
             value={isFree ? '0' : form.pricePerHour} // 0 for free zones
             onChange={update} // store typing
           />{/* end of the input */}
@@ -174,6 +178,16 @@ function ZoneForm({ areas, form, setForm, error, saving, onSubmit, onCancel, tit
           <FieldError name="pricePerHour" error={error} id="zone-price" />{/* its error */}
         </div>{/* end of the field */}
       </div>{/* end of the row */}
+
+      <div className="field">{/* 2.5: who may park */}
+        <label htmlFor="zone-access">{t('access.label')}</label>{/* "Who may park" */}
+        <select {...fieldProps('access', error, undefined, 'zone-access')} required value={form.access} onChange={update}>{/* the select */}
+          {ZONE_ACCESS.map((access) => ( // one option per rule
+            <option key={access} value={access}>{t(`access.${access}`)}</option> // e.g. "Customers only"
+          ))}{/* end of the options */}
+        </select>{/* end of the select */}
+        <FieldError name="access" error={error} id="zone-access" />{/* its error */}
+      </div>{/* end of the field */}
 
       <div className="field">{/* time limit */}
         <label htmlFor="zone-limit">{t('admin.timeLimit')}</label>{/* "Time limit (minutes, empty = not entered)" */}
@@ -315,6 +329,7 @@ export default function AdminPage() { // the route "/admin"
       lat: String(zone.lat), // latitude
       lng: String(zone.lng), // longitude
       type: zone.type, // type
+      access: zone.access, // 2.5: who may park
       pricePerHour: zone.pricePerHour === null ? '' : String(zone.pricePerHour), // price (2.4: empty = not known)
       timeLimitMinutes: zone.timeLimitMinutes ? String(zone.timeLimitMinutes) : '', // limit or empty
       paymentMethods: zone.paymentMethods, // methods
@@ -339,7 +354,8 @@ export default function AdminPage() { // the route "/admin"
       lat: form.lat, // latitude (the API converts text to a number)
       lng: form.lng, // longitude
       type: form.type, // type
-      pricePerHour: form.type === 'free' ? 0 : form.pricePerHour === '' ? null : form.pricePerHour, // 0 for free zones (2.4: null = not known)
+      access: form.access, // 2.5: who may park
+      pricePerHour: form.type === 'free' ? 0 : form.type === 'unknown' || form.pricePerHour === '' ? null : form.pricePerHour, // 0 for free zones (2.4: null = not known)
       timeLimitMinutes: form.timeLimitMinutes || null, // empty = no limit
       paymentMethods: form.paymentMethods, // methods
       paymentNote: form.paymentNote.trim() || null, // 2.2: how to pay, or null when empty
@@ -484,7 +500,8 @@ export default function AdminPage() { // the route "/admin"
                   </th>{/* end of the header cell */}
                   <td>{z.area ?? t('panel.notEntered')}</td>{/* 2.4: area or "Not entered yet" */}
                   <td>{/* type */}
-                    <TypeTag type={z.type} />{/* "Paid" ... */}
+                    <TypeTag type={z.type} />{z.access !== 'public' && ' '}{/* "Paid" ... (2.5: and a space) */}
+                    <AccessTag access={z.access} />{/* 2.5: "Customers only" (nothing for public zones) */}
                   </td>{/* end of the cell */}
                   <td className="num">{formatPrice(z.pricePerHour)}</td>{/* price */}
                   <td>{/* status */}

@@ -194,7 +194,7 @@ export default function ZoneLayer({ zones, payPoints, user, busy, onOpen, onQuic
   }, [zoom]); // only after zooming
 
   const statusText = (zone) => `${t(`status.${zone.status}`)}${!online && zone.status !== 'unknown' ? ` ${t('offline.old')}` : ''}`; // "Free", or "Free (may be old)" without a connection
-  const zoneLabel = (zone) => `${zone.name}: ${statusText(zone)}, ${formatPrice(zone.pricePerHour)}`; // accessible marker name
+  const zoneLabel = (zone) => `${zone.name}: ${statusText(zone)}, ${formatPrice(zone.pricePerHour)}${zone.access === 'public' ? '' : `, ${t(`access.${zone.access}`)}`}`; // accessible marker name (2.5: + "Customers only")
   const clusterLabel = (group) => t('cluster.label', { // accessible name of a circle
     n: group.zones.length, // how many zones
     list: STATUS_ORDER // how many of each status

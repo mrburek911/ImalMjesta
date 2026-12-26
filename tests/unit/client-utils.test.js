@@ -32,6 +32,9 @@ test('findBestSpot prefers free, then the nearest', () => { // one test case
   assert.equal(findBestSpot(zones, IUS).zone.id, 2); // free beats crowded even if further away
   assert.equal(findBestSpot(zones.filter((z) => z.id !== 2), IUS).zone.id, 1); // without a free zone, the crowded one wins
   assert.equal(findBestSpot([{ id: 4, lat: 0, lng: 0, status: 'unknown' }], IUS), null); // unknown is never suggested
+  const guests = { id: 5, lat: IUS.lat, lng: IUS.lng, status: 'free', access: 'customers' }; // 2.5: nearest and free, but only for customers
+  assert.equal(findBestSpot([...zones, guests], IUS).zone.id, 2); // 2.5: never suggested
+  assert.equal(findBestSpot([{ ...guests, access: 'residents' }], IUS), null); // 2.5: nor a place for residents
 }); // end of test
 
 test('timer helpers calculate durations, phases and countdowns', () => { // one test case
