@@ -11,7 +11,7 @@ const en = { // the English dictionary
     tagline: 'Find parking around IUS - shared by drivers, in real time', // short slogan
     skipToContent: 'Skip to main content', // link for keyboard users that jumps over the menu
     loading: 'Loading…', // shown while data loads
-    footer: 'ImalMjesta v2.2 · student project · map data © OpenStreetMap contributors', // footer line
+    footer: 'ImalMjesta v2.3 · student project · map data © OpenStreetMap contributors', // footer line
   }, // end of app
   nav: { // navigation menu
     label: 'Main navigation', // name of the menu for screen readers
@@ -100,7 +100,7 @@ const en = { // the English dictionary
     zoneList: 'All zones', // heading of the zone list
     zoneListHint: 'Select a zone to see details. Your favourites (★) are listed first.', // hint under the heading
     accessibleList: 'Accessible parking spots', // heading of the accessible list
-    accessibleHint: 'Zones with spots reserved for people with disabilities. Please report misuse.', // hint
+    accessibleHint: 'Zones with spots reserved for people with disabilities.', // hint
     noZones: 'No zones match these filters.', // empty list
     noAccessible: 'No accessible zones match these filters.', // empty accessible list
     results: '{n} zones shown', // number of zones shown
@@ -225,7 +225,7 @@ const en = { // the English dictionary
   }, // end of zone
   report: { // problem report form
     title: 'Report a problem', // heading
-    intro: 'Help make parking fairer and more accessible. Reports go to the municipality.', // text under the heading
+    intro: 'Report a problem with the place itself, such as a blocked accessible spot, a broken ticket machine or a missing sign. Reports go to the municipality.', // text under the heading (2.3: places, not people)
     zone: 'Zone', // label
     chooseZone: 'Choose a zone', // empty option
     category: 'What is the problem?', // label
@@ -234,19 +234,15 @@ const en = { // the English dictionary
     otherGroup: 'Other', // option group
     description: 'Description', // label
     descriptionHint: 'What happened, and when? 5 to 1000 characters. Please do not include personal data.', // hint
-    photo: 'Photo (optional)', // label
-    photoHint: 'JPEG, PNG or WebP, max 3 MB.', // hint
     submit: 'Send report', // button
     success: 'Thank you! Your report was sent to the municipality.', // confirmation
     loginRequired: 'You need to log in to report a problem.', // for guests
     another: 'Send another report', // button after success
   }, // end of report
   category: { // problem categories
-    accessible_misuse: 'Accessible spot used without permit', // category
     accessible_blocked: 'Accessible spot blocked', // category
     broken_meter: 'Broken ticket machine / meter', // category
     missing_sign: 'Missing or unclear sign', // category
-    overcharging: 'Overcharging', // category
     unclear_pricing: 'Unclear pricing', // category
     other: 'Other problem', // category
   }, // end of category
@@ -331,8 +327,6 @@ const en = { // the English dictionary
     zone: 'Zone', // column
     category: 'Category', // column
     description: 'Description', // column
-    photo: 'Photo', // column
-    viewPhoto: 'View photo', // link
     reporter: 'Reporter', // column
     status: 'Status', // column
     statusUpdated: 'Status updated.', // confirmation
@@ -396,8 +390,8 @@ const en = { // the English dictionary
     whyTitle: 'Why it matters', // heading
     why1: 'Less circling: when you know where there is a free spot, you drive straight there.', // reason
     why2: 'Less fuel and CO₂: every minute of searching burns fuel and pollutes the air around the campus and in the neighbourhood.', // reason
-    why3: 'Fairer prices: prices, time limits and payment methods are visible before you park, and anyone can report overcharging or unclear signs.', // reason
-    why4: 'Better accessibility: spots for people with disabilities are shown separately, and misuse can be reported to the municipality.', // reason
+    why3: 'Fairer prices: prices, time limits and payment methods are visible before you park, and anyone can report unclear prices or missing signs.', // reason
+    why4: 'Better accessibility: spots for people with disabilities are shown separately, and a blocked accessible spot can be reported to the municipality.', // reason
     howTitle: 'How it works', // heading
     how1: 'Drivers report if a zone is free, crowded or full. Each report counts for 30 minutes, then it expires.', // step
     how2: 'If several people report, the app combines their reports. Reports from drivers who are often right count more, and fresh reports count more than older ones.', // step
@@ -413,11 +407,11 @@ const en = { // the English dictionary
     new3: 'Walking time to IUS, how and where to pay, and ticket machines on the map.', // 2.2: list item
     new4: 'Report from the map in one tap, and confirm "Still free?" with one more.', // 2.2: list item
     new5: 'Search zones by name and keyboard shortcuts on the map (they can be turned off in "Display").', // 2.2: list item
-    new6: 'For the municipality: a dashboard for today, before/after photos of fixed problems and a problem map.', // 2.2: list item
+    new6: 'For the municipality: a dashboard for today and a problem map.', // 2.2: list item (2.3: no photos)
     trustTitle: 'Trust points', // heading
     trustText: 'You get a point when another driver later confirms your report, and lose one when they report the opposite. This keeps information honest without anyone checking manually.', // text
     privacyTitle: 'Your data', // heading
-    privacyText: 'Other users never see your name next to your reports - only your trust level. Photos can only be viewed by logged-in users and the municipality. Favourites, the timer and display settings never leave your browser.', // text
+    privacyText: 'Other users never see your name next to your reports - only your trust level. Favourites, the timer and display settings never leave your browser.', // text
     limitsTitle: 'Limits', // heading
     limitsText: 'The information comes from people, so it can be wrong or out of date. Always follow the signs on the street.', // text
   }, // end of about
@@ -533,28 +527,9 @@ const en = { // the English dictionary
     noneAvoid: 'None at the moment.', // empty list
     toProblems: 'Go to the problem reports', // link
   }, // end of dashboard
-  gallery: { // 2.2: photo gallery (admin) and "after" photo (profile)
-    title: 'Photo gallery (before / after)', // heading
-    intro: 'Photos sent with problem reports, and photos taken after the fix. An "after" photo can be added when a report is resolved.', // explanation
-    empty: 'No photos yet.', // empty gallery
-    before: 'Before', // caption
-    after: 'After', // caption
-    beforeAlt: 'Photo from the driver: {category} at {zone}', // image description
-    afterAlt: 'Photo after the fix: {category} at {zone}', // image description
-    noBefore: 'No photo from the driver.', // placeholder
-    noAfter: 'No "after" photo yet.', // placeholder
-    afterWhenResolved: 'Can be added when the problem is resolved.', // placeholder
-    add: 'Add "after" photo (JPEG, PNG or WebP, max 3 MB)', // file label
-    replace: 'Replace "after" photo (JPEG, PNG or WebP, max 3 MB)', // file label
-    upload: 'Upload', // button
-    uploaded: '"After" photo saved.', // confirmation
-    count: 'Showing {shown} of {total}', // counter
-    more: 'Show more', // button
-    seeFix: 'Photo after the fix', // link on the profile page
-  }, // end of gallery
   problemMap: { // 2.2: problem map (admin)
     title: 'Problem map', // heading
-    intro: 'Where problems are reported. Use it to see where accessible spots are misused or where signs and ticket machines need attention.', // explanation
+    intro: 'Where problems are reported. Use it to see where accessible spots are often blocked or where signs and ticket machines need attention.', // explanation
     group: 'Problems', // label
     group_accessible: 'Accessible spots', // option
     group_pricing: 'Prices, signs and ticket machines', // option
@@ -607,10 +582,6 @@ const en = { // the English dictionary
     TOO_MANY_LISTENERS: 'Live updates are busy right now. The map still refreshes every 30 seconds.', // 2.1: 503
     NO_RAMP: 'This zone has no ramp.', // 2.1: 400
     TOO_MANY_ENTRIES: 'This zone already has the maximum number of entries.', // 2.1: 400 (2.2: also places to pay)
-    NOT_RESOLVED: 'Set the problem to "Resolved" first, then add the "after" photo.', // 2.2: 400
-    FILE_TOO_LARGE: 'The photo is too large (max 3 MB).', // 400
-    INVALID_FILE_TYPE: 'Only JPEG, PNG or WebP photos are allowed.', // 400
-    UPLOAD_ERROR: 'The photo could not be uploaded.', // 400
     NETWORK: 'Cannot reach the server. Check your connection.', // no connection
     SERVER_ERROR: 'Something went wrong. Please try again.', // 500
     generic: 'Something went wrong.', // anything else

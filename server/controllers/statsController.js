@@ -66,8 +66,8 @@ export async function problemHotspots(_req, res) { // public
     `SELECT z.id, z.name, -- zone
             COUNT(p.id)::INT                                       AS total, -- all problems
             COUNT(p.id) FILTER (WHERE p.status <> 'resolved')::INT AS unresolved, -- not resolved yet
-            COUNT(p.id) FILTER (WHERE p.category IN ('accessible_misuse', 'accessible_blocked'))::INT AS accessibility, -- accessibility problems
-            COUNT(p.id) FILTER (WHERE p.category IN ('broken_meter', 'missing_sign', 'overcharging', 'unclear_pricing'))::INT AS pricing -- price/sign problems
+            COUNT(p.id) FILTER (WHERE p.category IN ('accessible_blocked'))::INT AS accessibility, -- accessibility problems
+            COUNT(p.id) FILTER (WHERE p.category IN ('broken_meter', 'missing_sign', 'unclear_pricing'))::INT AS pricing -- price/sign problems
      FROM zones z -- zones ...
      JOIN problem_reports p ON p.zone_id = z.id -- ... that have problems
      GROUP BY z.id, z.name -- one row per zone

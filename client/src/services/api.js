@@ -46,22 +46,20 @@ function toQueryString(params = {}) { // used by request()
 /**
  * Low-level request helper.
  * - `body` (plain object) is sent as JSON.
- * - `formData` (FormData) is sent as multipart, e.g. for photo uploads.
+ * (2.3: no file uploads any more, so every body is JSON.)
  * - `raw: true` returns the Response itself (used for CSV downloads).
  * The auth cookie is sent automatically (same origin, credentials: 'same-origin').
  * @param {string} method 'GET', 'POST', ...
  * @param {string} path e.g. '/zones'
- * @param {object} [options] body / formData / query / raw
+ * @param {object} [options] body / query / raw
  * @returns {Promise<any>} the JSON body, null for 204, or the Response for raw
  */
-async function request(method, path, { body, formData, query, raw = false } = {}) { // used by every function below
+async function request(method, path, { body, query, raw = false } = {}) { // used by every function below
   const options = { method, credentials: 'same-origin', headers: { Accept: 'application/json' } }; // the fetch options
-  if (formData) { // a file upload
-    options.body = formData; // the browser sets the multipart boundary header itself
-  } else if (body !== undefined) { // a JSON body
+  if (body !== undefined) { // a JSON body
     options.headers['Content-Type'] = 'application/json'; // tell the server it is JSON
     options.body = JSON.stringify(body); // the object as JSON text
-  } // end of the body choice
+  } // end of the body check
 
   let response; // the server's answer
   try { // fetch fails only when there is no connection at all
@@ -145,26 +143,13 @@ export const leaving = { // "I'm leaving now"
 // Problem reports
 // ---------------------------------------------------------------------------
 export const problemReports = { // broken machine, blocked entrance, ...
-  /** data: { zoneId, category, description, photo?: File } */
-  create: ({ zoneId, category, description, photo }) => { // sent as multipart because of the photo
-    const form = new FormData(); // the multipart body
-    form.append('zoneId', zoneId); // which zone
-    form.append('category', category); // which problem
-    form.append('description', description); // the text
-    if (photo) form.append('photo', photo); // the optional photo
-    return request('POST', '/problem-reports', { formData: form }); // { report }
-  }, // end of create
+  /** data: { zoneId, category, description } (2.3: no photo) */
+  create: ({ zoneId, category, description }) => request('POST', '/problem-reports', { body: { zoneId, category, description } }), // { report }
   mine: () => request('GET', '/problem-reports/mine'), // the user's own reports
   /** Admin: list all, optionally filtered by status. */
   list: (status) => request('GET', '/problem-reports', { query: { status } }), // { reports }
   /** Admin: change status to open / in_progress / resolved. */
   updateStatus: (id, status) => request('PATCH', `/problem-reports/${seg(id)}`, { body: { status } }), // { report }
-  /** 2.2, admin: attach an "after" photo to a resolved report. */
-  uploadAfterPhoto: (id, photo) => { // sent as multipart
-    const form = new FormData(); // the multipart body
-    form.append('photo', photo); // the image file
-    return request('POST', `/problem-reports/${seg(id)}/after-photo`, { formData: form }); // { report }
-  }, // end of uploadAfterPhoto
 }; // end of problemReports
 
 // ---------------------------------------------------------------------------

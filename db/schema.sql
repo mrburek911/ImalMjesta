@@ -1,7 +1,7 @@
 -- =====================================================================
--- ImalMjesta 2.2 - database schema (PostgreSQL 13 or newer)
+-- ImalMjesta 2.3 - database schema (PostgreSQL 13 or newer)
 --
--- How to run it:  npm run db:reset   (or: psql -d imalmjesta_22 -f db/schema.sql)
+-- How to run it:  npm run db:reset   (or: psql -d imalmjesta_23 -f db/schema.sql)
 -- WARNING: this file deletes and recreates all tables (for development).
 --
 -- Design notes:
@@ -12,8 +12,10 @@
 --    the 'Europe/Sarajevo' time zone when they need local hours or weekdays.
 --  * New in 2.1: zones.accessible_spots, the ramp_schedules table and the
 --    alerts table.
---  * New in 2.2: zones.payment_note, the pay_points table (ticket machines)
---    and problem_reports.after_photo_path / after_photo_at.
+--  * New in 2.2: zones.payment_note and the pay_points table (ticket machines).
+--  * 2.3: no photos and no reports about other people. problem_reports has
+--    no photo columns any more, and the categories 'accessible_misuse' and
+--    'overcharging' were removed: reports are about places, not people.
 -- =====================================================================
 
 -- Delete the old tables first (CASCADE also removes indexes and foreign keys).
@@ -21,7 +23,7 @@ DROP TABLE IF EXISTS pay_points       CASCADE; -- 2.2: ticket machines / places 
 DROP TABLE IF EXISTS alerts           CASCADE; -- 2.1: announcements shown on every page
 DROP TABLE IF EXISTS ramp_schedules   CASCADE; -- 2.1: planned ramp closures
 DROP TABLE IF EXISTS leaving_notices  CASCADE; -- "I'm leaving now" notices
-DROP TABLE IF EXISTS problem_reports  CASCADE; -- problem reports (misuse, prices...)
+DROP TABLE IF EXISTS problem_reports  CASCADE; -- problem reports (broken machines, signs, prices...)
 DROP TABLE IF EXISTS status_reports   CASCADE; -- free / crowded / full / closed reports
 DROP TABLE IF EXISTS zones            CASCADE; -- parking zones
 DROP TABLE IF EXISTS users            CASCADE; -- user accounts
@@ -88,28 +90,23 @@ CREATE INDEX idx_status_reports_created      ON status_reports (created_at); -- 
 CREATE INDEX idx_status_reports_zone_created ON status_reports (zone_id, created_at); -- 2.1: typical occupancy per zone
 
 -- ---------------------------------------------------------------------
--- problem_reports: misuse of accessible spots, pricing/sign problems
+-- problem_reports: problems with the place itself (blocked accessible
+-- spots, broken ticket machines, missing signs, unclear prices)
 -- ---------------------------------------------------------------------
 CREATE TABLE problem_reports ( -- one row per problem report
     id           SERIAL PRIMARY KEY, -- automatic number
     zone_id      INTEGER      NOT NULL REFERENCES zones (id) ON DELETE CASCADE, -- zone of the problem
     user_id      INTEGER      NOT NULL REFERENCES users (id) ON DELETE CASCADE, -- who reported it
     category     VARCHAR(30)  NOT NULL CHECK (category IN ( -- kind of problem, one of:
-                     'accessible_misuse',   -- car without permit on an accessible spot
                      'accessible_blocked',  -- accessible spot blocked (bins, snow, works...)
                      'broken_meter',        -- ticket machine or meter not working
                      'missing_sign',        -- sign missing or unclear
-                     'overcharging',        -- charged more than the price
                      'unclear_pricing',     -- price not clear
                      'other')),             -- anything else
     description  VARCHAR(1000) NOT NULL CHECK (char_length(btrim(description)) >= 5), -- what happened, 5-1000 characters
-    photo_path   TEXT, -- relative path of the optional photo, e.g. 'uploads/1a2b.jpg'
-    after_photo_path TEXT, -- 2.2: optional "after" photo added by the admin when the problem is fixed
-    after_photo_at   TIMESTAMPTZ, -- 2.2: when the "after" photo was added
     status       VARCHAR(12)  NOT NULL DEFAULT 'open' -- handling status
                  CHECK (status IN ('open', 'in_progress', 'resolved')), -- only these three
-    created_at   TIMESTAMPTZ  NOT NULL DEFAULT now(), -- when it was reported
-    CONSTRAINT problem_reports_after_photo_time CHECK ((after_photo_path IS NULL) = (after_photo_at IS NULL)) -- 2.2: path and time come together
+    created_at   TIMESTAMPTZ  NOT NULL DEFAULT now() -- when it was reported
 ); -- end of problem_reports
 
 CREATE INDEX idx_problem_reports_zone    ON problem_reports (zone_id); -- problems per zone

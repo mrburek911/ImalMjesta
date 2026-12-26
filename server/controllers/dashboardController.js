@@ -11,8 +11,8 @@ const TODAY_START_SQL = `(date_trunc('day', now() AT TIME ZONE 'Europe/Sarajevo'
 
 export const PROBLEM_GROUPS = { // which categories each filter of the problem map includes
   all: null, // null = every category
-  accessible: ['accessible_misuse', 'accessible_blocked'], // accessible spots
-  pricing: ['broken_meter', 'missing_sign', 'overcharging', 'unclear_pricing'], // prices, meters and signs
+  accessible: ['accessible_blocked'], // blocked accessible spots
+  pricing: ['broken_meter', 'missing_sign', 'unclear_pricing'], // prices, meters and signs
 }; // end of PROBLEM_GROUPS
 export const PROBLEM_MAP_DAYS = [30, 90, 365]; // allowed time windows of the problem map
 

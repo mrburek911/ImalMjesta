@@ -1,6 +1,6 @@
 /**
  * ProblemMapAdmin.jsx - 2.2 admin section "Problem map": where problems are
- * reported, e.g. where accessible spots are misused. Each zone with problems
+ * reported, e.g. where accessible spots are often blocked. Each zone with problems
  * gets a circle - the bigger, the more reports; red when some are not
  * resolved yet. The same numbers are in a table below the map (for screen
  * readers and colour-blind users).

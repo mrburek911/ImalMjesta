@@ -2,7 +2,7 @@
  * vite.config.js - Vite configuration for the React frontend (client/).
  *
  * - `npm run dev`: Vite serves the app on http://localhost:5173 with hot
- *   reload and forwards /api and /uploads to the Express server, so the
+ *   reload and forwards /api to the Express server, so the
  *   browser sees ONE origin and the auth cookie works unchanged. This also
  *   forwards the 2.1 live event stream /api/live.
  * - `npm run build`: writes the production files to client/dist, which
@@ -25,7 +25,6 @@ export default defineConfig({ // the configuration
     strictPort: true, // fail instead of silently using another port
     proxy: { // forward these paths to Express
       '/api': API_TARGET, // the API (including the /api/live event stream)
-      '/uploads': API_TARGET, // uploaded photos
     }, // end of proxy
   }, // end of server
   build: { // settings for "npm run build"

@@ -332,7 +332,7 @@ label, .field-label { display: block; font-weight: 600; margin-bottom: var(--spa
 .field { margin-bottom: var(--space-4); } /* space between fields */
 .hint { display: block; font-size: 0.875rem; color: var(--color-muted); margin-top: var(--space-1); font-weight: 400; } /* small help text */
 input[type="text"], input[type="email"], input[type="password"], input[type="number"], /* text-like inputs ... */
-input[type="month"], input[type="datetime-local"], input[type="file"], input[type="search"], select, textarea { /* ... and the others (2.1: datetime-local; 2.2: search) */
+input[type="month"], input[type="datetime-local"], input[type="search"], select, textarea { /* ... and the others (2.1: datetime-local; 2.2: search; 2.3: no file input) */
   width: 100%; /* full width */
   font: inherit; /* page font */
   color: var(--color-text); /* text colour */

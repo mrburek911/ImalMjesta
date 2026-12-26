@@ -1,7 +1,7 @@
 {
   "name": "imalmjesta",
-  "version": "2.2.0",
-  "description": "ImalMjesta 2.2 - community parking availability around the International University of Sarajevo (Ilidža). React frontend + Express/PostgreSQL API, with live updates, favourites, a parking timer, arrival forecasts, alerts when a zone becomes free, payment information and an admin dashboard.",
+  "version": "2.3.0",
+  "description": "ImalMjesta 2.3 - community parking availability around the International University of Sarajevo (Ilidža). React frontend + Express/PostgreSQL API, with live updates, favourites, a parking timer, arrival forecasts, alerts when a zone becomes free, payment information and an admin dashboard. No photos and no reports about other people.",
   "type": "module",
   "private": true,
   "scripts": {
@@ -25,7 +25,6 @@
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
     "leaflet": "^1.9.4",
-    "multer": "^2.5.0",
     "pg": "^8.23.1",
     "react": "^18.3.1",
     "react-chartjs-2": "^5.3.1",

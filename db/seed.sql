@@ -1,5 +1,5 @@
 -- =====================================================================
--- ImalMjesta 2.2 - demo data
+-- ImalMjesta 2.3 - demo data
 --
 -- Run AFTER schema.sql (npm run db:reset does both in the right order).
 --
@@ -108,17 +108,17 @@ CROSS JOIN LATERAL ( -- for each day, build 30 reports
 -- ---------------------------------------------------------------------
 -- Problem reports (current and previous months, for the CSV export)
 -- ---------------------------------------------------------------------
-INSERT INTO problem_reports (zone_id, user_id, category, description, photo_path, status, created_at) VALUES -- add 10 demo problems
-  (1, 2, 'accessible_misuse',  'Car without a disability permit parked on the accessible spot next to the entrance.', NULL, 'open',        now() - INTERVAL '2 hours'), -- recent, open
-  (2, 4, 'accessible_blocked', 'Snow pushed onto both accessible spots, they cannot be used.',                        NULL, 'in_progress', now() - INTERVAL '3 days'), -- being handled
-  (1, 3, 'broken_meter',       'Ticket machine does not accept cards, only cash works.',                              NULL, 'open',        now() - INTERVAL '1 day'), -- open
-  (2, 5, 'broken_meter',       'Ticket machine screen is black, cannot pay at all.',                                  NULL, 'resolved',    now() - INTERVAL '12 days'), -- fixed
-  (2, 2, 'unclear_pricing',    'No price list at the entrance of Parking B.',                                         NULL, 'open',        now() - INTERVAL '5 days'), -- open
-  (1, 3, 'overcharging',       'Machine charged 2 KM for 40 minutes although the price is 1 KM per hour.',            NULL, 'in_progress', now() - INTERVAL '9 days'), -- being handled
-  (4, 4, 'other',              'Ramp was down during the day although there was no match - nobody could park.',      NULL, 'open',        now() - INTERVAL '6 days'), -- open
-  (5, 2, 'missing_sign',       'No sign that says whether there is a time limit.',                                    NULL, 'resolved',    now() - INTERVAL '35 days'), -- last month, fixed
-  (1, 3, 'accessible_misuse',  'Delivery van parked across the accessible spots during lunch.',                       NULL, 'resolved',    now() - INTERVAL '40 days'), -- last month, fixed
-  (2, 4, 'unclear_pricing',    'Not clear whether students pay on weekends.',                                         NULL, 'open',        now() - INTERVAL '45 days'); -- last month, open
+INSERT INTO problem_reports (zone_id, user_id, category, description, status, created_at) VALUES -- add 10 demo problems (2.3: about places only, no photos)
+  (1, 2, 'accessible_blocked', 'Construction fence placed across the accessible spot next to the entrance.',          'open',        now() - INTERVAL '2 hours'), -- recent, open
+  (2, 4, 'accessible_blocked', 'Snow pushed onto both accessible spots, they cannot be used.',                        'in_progress', now() - INTERVAL '3 days'), -- being handled
+  (1, 3, 'broken_meter',       'Ticket machine does not accept cards, only cash works.',                              'open',        now() - INTERVAL '1 day'), -- open
+  (2, 5, 'broken_meter',       'Ticket machine screen is black, cannot pay at all.',                                  'resolved',    now() - INTERVAL '12 days'), -- fixed
+  (2, 2, 'unclear_pricing',    'No price list at the entrance of Parking B.',                                         'open',        now() - INTERVAL '5 days'), -- open
+  (1, 3, 'broken_meter',       'Ticket machine prints no receipt, so the paid time cannot be shown.',                 'in_progress', now() - INTERVAL '9 days'), -- being handled
+  (4, 4, 'other',              'Ramp was down during the day although there was no match - nobody could park.',      'open',        now() - INTERVAL '6 days'), -- open
+  (5, 2, 'missing_sign',       'No sign that says whether there is a time limit.',                                    'resolved',    now() - INTERVAL '35 days'), -- last month, fixed
+  (1, 3, 'accessible_blocked', 'Waste containers left on the accessible spots after collection.',                     'resolved',    now() - INTERVAL '40 days'), -- last month, fixed
+  (2, 4, 'unclear_pricing',    'Not clear whether students pay on weekends.',                                         'open',        now() - INTERVAL '45 days'); -- last month, open
 
 -- ---------------------------------------------------------------------
 -- One active "leaving now" notice (valid 5 minutes)

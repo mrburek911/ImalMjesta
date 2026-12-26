@@ -2,7 +2,6 @@
  * errorHandler.js - central error handling. Every error in the API ends up
  * here and is sent in the same JSON shape:  { error: { code, message, details? } }
  */
-import multer from 'multer'; // upload library (to recognise its errors)
 import { HttpError } from '../utils/httpError.js'; // our own error class
 
 /** Handler for an unknown /api/* route: always a JSON 404. */
@@ -30,11 +29,6 @@ export function errorHandler(err, req, res, _next) { // registered last in app.j
     }); // end of json
   } // end of the HttpError case
 
-  if (err instanceof multer.MulterError) { // upload errors (file too large, too many files ...)
-    const code = err.code === 'LIMIT_FILE_SIZE' ? 'FILE_TOO_LARGE' : 'UPLOAD_ERROR'; // pick our code
-    return res.status(400).json({ error: { code, message: err.message } }); // 400 Bad Request
-  } // end of the multer case
-
   if (err.type === 'entity.parse.failed') { // the request body was not valid JSON
     return res.status(400).json({ error: { code: 'INVALID_JSON', message: 'Request body is not valid JSON.' } }); // 400
   } // end of the JSON case
@@ -47,10 +41,9 @@ export function errorHandler(err, req, res, _next) { // registered last in app.j
     const code = err.status === 404 ? 'NOT_FOUND' : 'BAD_REQUEST'; // choose our code
     return res.status(err.status).json({ error: { code, message: err.message } }); // send it
   } // end of the Express case
-  // 2.2 fix: a missing file under /uploads comes from the static file server
-  // with status 404 but expose: false (its message contains server paths).
-  // Answer 404 with our own message - never the original one.
-  if (err.status === 404) { // e.g. a deleted photo
+  // A 404 with expose: false (e.g. from a file server; its message may contain
+  // server paths): answer 404 with our own message - never the original one.
+  if (err.status === 404) { // a hidden "not found" error
     return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Not found.' } }); // safe, generic text
   } // end of the hidden-404 case
 

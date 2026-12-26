@@ -11,7 +11,7 @@ const bs = { // the Bosnian dictionary
     tagline: 'Pronađi parking oko IUS-a - podaci od vozača, u stvarnom vremenu', // short slogan
     skipToContent: 'Preskoči na glavni sadržaj', // link for keyboard users that jumps over the menu
     loading: 'Učitavanje…', // shown while data loads
-    footer: 'ImalMjesta v2.2 · studentski projekat · podaci karte © OpenStreetMap saradnici', // footer line
+    footer: 'ImalMjesta v2.3 · studentski projekat · podaci karte © OpenStreetMap saradnici', // footer line
   }, // end of app
   nav: { // navigation menu
     label: 'Glavna navigacija', // name of the menu for screen readers
@@ -100,7 +100,7 @@ const bs = { // the Bosnian dictionary
     zoneList: 'Sve zone', // heading of the zone list
     zoneListHint: 'Odaberite zonu da vidite detalje. Vaši favoriti (★) su prvi na listi.', // hint under the heading
     accessibleList: 'Parking mjesta za osobe s invaliditetom', // heading of the accessible list
-    accessibleHint: 'Zone s mjestima rezervisanim za osobe s invaliditetom. Molimo prijavite zloupotrebu.', // hint
+    accessibleHint: 'Zone s mjestima rezervisanim za osobe s invaliditetom.', // hint
     noZones: 'Nijedna zona ne odgovara filterima.', // empty list
     noAccessible: 'Nijedna pristupačna zona ne odgovara filterima.', // empty accessible list
     results: 'Prikazano zona: {n}', // number of zones shown
@@ -225,7 +225,7 @@ const bs = { // the Bosnian dictionary
   }, // end of zone
   report: { // problem report form
     title: 'Prijavi problem', // heading
-    intro: 'Pomozite da parking bude pravedniji i pristupačniji. Prijave idu općini.', // text under the heading
+    intro: 'Prijavite problem sa samim mjestom, npr. blokirano mjesto za osobe s invaliditetom, pokvaren automat ili znak koji nedostaje. Prijave idu općini.', // text under the heading (2.3: places, not people)
     zone: 'Zona', // label
     chooseZone: 'Odaberite zonu', // empty option
     category: 'Koji je problem?', // label
@@ -234,19 +234,15 @@ const bs = { // the Bosnian dictionary
     otherGroup: 'Ostalo', // option group
     description: 'Opis', // label
     descriptionHint: 'Šta se desilo i kada? Od 5 do 1000 znakova. Molimo ne unosite lične podatke.', // hint
-    photo: 'Fotografija (nije obavezna)', // label
-    photoHint: 'JPEG, PNG ili WebP, najviše 3 MB.', // hint
     submit: 'Pošalji prijavu', // button
     success: 'Hvala! Vaša prijava je poslana općini.', // confirmation
     loginRequired: 'Morate se prijaviti da biste prijavili problem.', // for guests
     another: 'Pošalji još jednu prijavu', // button after success
   }, // end of report
   category: { // problem categories
-    accessible_misuse: 'Mjesto za osobe s invaliditetom zauzeto bez dozvole', // category
     accessible_blocked: 'Mjesto za osobe s invaliditetom blokirano', // category
     broken_meter: 'Pokvaren automat / parking sat', // category
     missing_sign: 'Nedostaje ili nejasan znak', // category
-    overcharging: 'Naplaćeno previše', // category
     unclear_pricing: 'Nejasne cijene', // category
     other: 'Drugi problem', // category
   }, // end of category
@@ -331,8 +327,6 @@ const bs = { // the Bosnian dictionary
     zone: 'Zona', // column
     category: 'Kategorija', // column
     description: 'Opis', // column
-    photo: 'Fotografija', // column
-    viewPhoto: 'Pogledaj fotografiju', // link
     reporter: 'Prijavitelj', // column
     status: 'Status', // column
     statusUpdated: 'Status je ažuriran.', // confirmation
@@ -396,8 +390,8 @@ const bs = { // the Bosnian dictionary
     whyTitle: 'Zašto je to važno', // heading
     why1: 'Manje kruženja: kada znate gdje ima slobodno mjesto, vozite pravo tamo.', // reason
     why2: 'Manje goriva i CO₂: svaka minuta traženja troši gorivo i zagađuje zrak oko kampusa i u naselju.', // reason
-    why3: 'Pravednije cijene: cijene, vremenska ograničenja i načini plaćanja vidljivi su prije parkiranja, a svako može prijaviti previsoku naplatu ili nejasne znakove.', // reason
-    why4: 'Bolja pristupačnost: mjesta za osobe s invaliditetom prikazana su posebno, a zloupotreba se može prijaviti općini.', // reason
+    why3: 'Pravednije cijene: cijene, vremenska ograničenja i načini plaćanja vidljivi su prije parkiranja, a svako može prijaviti nejasne cijene ili znakove koji nedostaju.', // reason
+    why4: 'Bolja pristupačnost: mjesta za osobe s invaliditetom prikazana su posebno, a blokirano mjesto za osobe s invaliditetom može se prijaviti općini.', // reason
     howTitle: 'Kako radi', // heading
     how1: 'Vozači prijavljuju da li je zona slobodna, s gužvom ili puna. Svaka prijava vrijedi 30 minuta, a zatim istekne.', // step
     how2: 'Ako više ljudi prijavi, aplikacija kombinuje njihove prijave. Prijave vozača koji su često u pravu vrijede više, a svježe prijave vrijede više od starijih.', // step
@@ -413,11 +407,11 @@ const bs = { // the Bosnian dictionary
     new3: 'Vrijeme hoda do IUS-a, kako i gdje platiti, i automati na karti.', // 2.2: list item
     new4: 'Prijava s karte jednim dodirom, i potvrda "I dalje slobodno?" još jednim.', // 2.2: list item
     new5: 'Pretraga zona po nazivu i prečice na tastaturi na karti (mogu se isključiti u meniju "Prikaz").', // 2.2: list item
-    new6: 'Za općinu: današnji pregled, fotografije prije/poslije popravke i karta problema.', // 2.2: list item
+    new6: 'Za općinu: današnji pregled i karta problema.', // 2.2: list item (2.3: no photos)
     trustTitle: 'Bodovi povjerenja', // heading
     trustText: 'Dobijate bod kada drugi vozač kasnije potvrdi vašu prijavu, a gubite ga kada prijavi suprotno. Tako informacije ostaju poštene bez ručne provjere.', // text
     privacyTitle: 'Vaši podaci', // heading
-    privacyText: 'Drugi korisnici nikada ne vide vaše ime uz prijave - samo vaš nivo povjerenja. Fotografije mogu vidjeti samo prijavljeni korisnici i općina. Favoriti, tajmer i postavke prikaza nikada ne napuštaju vaš preglednik.', // text
+    privacyText: 'Drugi korisnici nikada ne vide vaše ime uz prijave - samo vaš nivo povjerenja. Favoriti, tajmer i postavke prikaza nikada ne napuštaju vaš preglednik.', // text
     limitsTitle: 'Ograničenja', // heading
     limitsText: 'Informacije dolaze od ljudi, pa mogu biti netačne ili zastarjele. Uvijek poštujte saobraćajne znakove.', // text
   }, // end of about
@@ -533,28 +527,9 @@ const bs = { // the Bosnian dictionary
     noneAvoid: 'Trenutno nijedna.', // empty list
     toProblems: 'Idi na prijave problema', // link
   }, // end of dashboard
-  gallery: { // 2.2: photo gallery (admin) and "after" photo (profile)
-    title: 'Galerija fotografija (prije / poslije)', // heading
-    intro: 'Fotografije poslane uz prijave problema i fotografije snimljene nakon popravke. Fotografija "poslije" može se dodati kada je prijava riješena.', // explanation
-    empty: 'Još nema fotografija.', // empty gallery
-    before: 'Prije', // caption
-    after: 'Poslije', // caption
-    beforeAlt: 'Fotografija vozača: {category}, {zone}', // image description
-    afterAlt: 'Fotografija nakon popravke: {category}, {zone}', // image description
-    noBefore: 'Vozač nije poslao fotografiju.', // placeholder
-    noAfter: 'Još nema fotografije "poslije".', // placeholder
-    afterWhenResolved: 'Može se dodati kada je problem riješen.', // placeholder
-    add: 'Dodaj fotografiju "poslije" (JPEG, PNG ili WebP, najviše 3 MB)', // file label
-    replace: 'Zamijeni fotografiju "poslije" (JPEG, PNG ili WebP, najviše 3 MB)', // file label
-    upload: 'Pošalji', // button
-    uploaded: 'Fotografija "poslije" je sačuvana.', // confirmation
-    count: 'Prikazano {shown} od {total}', // counter
-    more: 'Prikaži više', // button
-    seeFix: 'Fotografija nakon popravke', // link on the profile page
-  }, // end of gallery
   problemMap: { // 2.2: problem map (admin)
     title: 'Karta problema', // heading
-    intro: 'Gdje se prijavljuju problemi. Pomaže da se vidi gdje se zloupotrebljavaju mjesta za osobe s invaliditetom ili gdje znakovi i automati trebaju pažnju.', // explanation
+    intro: 'Gdje se prijavljuju problemi. Pomaže da se vidi gdje su mjesta za osobe s invaliditetom često blokirana ili gdje znakovi i automati trebaju pažnju.', // explanation
     group: 'Problemi', // label
     group_accessible: 'Mjesta za osobe s invaliditetom', // option
     group_pricing: 'Cijene, znakovi i automati', // option
@@ -607,10 +582,6 @@ const bs = { // the Bosnian dictionary
     TOO_MANY_LISTENERS: 'Ažuriranja uživo su trenutno zauzeta. Karta se i dalje osvježava svakih 30 sekundi.', // 2.1: 503
     NO_RAMP: 'Ova zona nema rampu.', // 2.1: 400
     TOO_MANY_ENTRIES: 'Ova zona već ima najveći broj unosa.', // 2.1: 400 (2.2: also places to pay)
-    NOT_RESOLVED: 'Prvo označite problem kao "Riješeno", a zatim dodajte fotografiju "poslije".', // 2.2: 400
-    FILE_TOO_LARGE: 'Fotografija je prevelika (najviše 3 MB).', // 400
-    INVALID_FILE_TYPE: 'Dozvoljene su samo JPEG, PNG ili WebP fotografije.', // 400
-    UPLOAD_ERROR: 'Fotografiju nije moguće učitati.', // 400
     NETWORK: 'Server nije dostupan. Provjerite vezu.', // no connection
     SERVER_ERROR: 'Nešto nije u redu. Pokušajte ponovo.', // 500
     generic: 'Nešto nije u redu.', // anything else

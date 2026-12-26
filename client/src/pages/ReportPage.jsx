@@ -1,6 +1,7 @@
 /**
  * ReportPage.jsx - problem report form (/report): zone, category,
- * description, optional photo. Pre-selects the zone from ?zone=ID and the
+ * description. 2.3: no photo, and reports are about the place only (never
+ * about other people). Pre-selects the zone from ?zone=ID and the
  * category from ?category=... Only reachable when logged in (wrapped in
  * <RequireAuth> in App.jsx).
  */
@@ -13,17 +14,13 @@ import useFormat from '../hooks/useFormat.js'; // error messages
 import usePageTitle from '../hooks/usePageTitle.js'; // tab title
 import { FieldError, FormErrorSummary, fieldProps } from '../components/FormErrors.jsx'; // accessible errors
 
-const FIELDS = ['zoneId', 'category', 'description', 'photo']; // the fields of this form (API names)
+const FIELDS = ['zoneId', 'category', 'description']; // the fields of this form (API names)
 const CATEGORY_GROUPS = [ // categories grouped in the select
-  { label: 'report.accessibleGroup', values: ['accessible_misuse', 'accessible_blocked'] }, // accessible spots
-  { label: 'report.priceGroup', values: ['broken_meter', 'missing_sign', 'overcharging', 'unclear_pricing'] }, // prices and signs
+  { label: 'report.accessibleGroup', values: ['accessible_blocked'] }, // accessible spots
+  { label: 'report.priceGroup', values: ['broken_meter', 'missing_sign', 'unclear_pricing'] }, // prices and signs
   { label: 'report.otherGroup', values: ['other'] }, // everything else
 ]; // end of CATEGORY_GROUPS
 const ALL_CATEGORIES = CATEGORY_GROUPS.flatMap((g) => g.values); // one flat list
-
-// Mirrors the server rules for instant feedback; the server checks again.
-const MAX_PHOTO_BYTES = 3 * 1024 * 1024; // 3 MB
-const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']; // allowed image types
 
 /**
  * The starting values of the form.
@@ -49,7 +46,6 @@ export default function ReportPage() { // the route "/report"
   const [error, setError] = useState(null); // the last error
   const [submitting, setSubmitting] = useState(false); // a request is running
   const [sent, setSent] = useState(false); // the report was sent
-  const photoRef = useRef(null); // the file input
   const successRef = useRef(null); // the success box
   const zoneSelectRef = useRef(null); // the zone select
   usePageTitle(t('report.title')); // tab title
@@ -67,34 +63,13 @@ export default function ReportPage() { // the route "/report"
 
   const update = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value })); // store a value under the field's name
 
-  /**
-   * Browser-side photo check.
-   * @param {File|null} file the chosen file
-   * @returns {object|null} an error object or null
-   */
-  function checkPhoto(file) { // used before sending
-    if (!file) return null; // no photo is fine
-    if (!PHOTO_TYPES.includes(file.type)) return { code: 'INVALID_FILE_TYPE' }; // wrong type
-    if (file.size > MAX_PHOTO_BYTES) return { code: 'FILE_TOO_LARGE' }; // too big
-    return null; // OK
-  } // end of checkPhoto
-
   async function handleSubmit(event) { // the form was sent
     event.preventDefault(); // no page reload
     setError(null); // clear the old error
-    const photo = photoRef.current?.files?.[0]; // the chosen file (if any)
-    const photoFile = photo && photo.size > 0 ? photo : null; // ignore empty files
-    const photoError = checkPhoto(photoFile); // check it
-    if (photoError) { // not allowed
-      setError(photoError); // show the error
-      return; // do not send
-    } // end of the photo check
-
     setSubmitting(true); // disable the button
     try { // the request may fail
-      await problemReports.create({ ...form, photo: photoFile }); // send it
+      await problemReports.create(form); // send it
       setForm({ ...emptyForm(new URLSearchParams()), zoneId: '' }); // clear the form
-      if (photoRef.current) photoRef.current.value = ''; // clear the file input
       setSent(true); // show the success message
     } catch (err) { // failed
       setError(err); // show the error
@@ -169,19 +144,6 @@ export default function ReportPage() { // the route "/report"
               {t('report.descriptionHint')}{/* what to write */}
             </span>{/* end of the hint */}
             <FieldError name="description" error={error} />{/* its error */}
-          </div>{/* end of the field */}
-
-          <div className="field">{/* photo */}
-            <label htmlFor="photo">{t('report.photo')}</label>{/* "Photo (optional)" */}
-            <input // the file input
-              ref={photoRef} // read the file when sending
-              {...fieldProps('photo', error, 'photo-hint')} // id, name, aria attributes + hint
-              type="file" // file picker
-              accept="image/jpeg,image/png,image/webp" // only these image types
-            />{/* end of the input */}
-            <span id="photo-hint" className="hint">{/* the hint */}
-              {t('report.photoHint')}{/* types and size */}
-            </span>{/* end of the hint */}
           </div>{/* end of the field */}
 
           <button type="submit" className="btn btn--block" disabled={submitting}>{/* send */}

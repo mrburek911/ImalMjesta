@@ -7,9 +7,9 @@
  *  4. 2.1: ramp schedule (components/admin/RampScheduleAdmin.jsx)
  *  5. 2.1: announcements (components/admin/AlertsAdmin.jsx)
  *  6. problem reports: change status open / in progress / resolved
- *  7. 2.2: photo gallery before / after (components/admin/ProblemGalleryAdmin.jsx)
- *  8. 2.2: problem map (components/admin/ProblemMapAdmin.jsx)
- *  9. monthly CSV export
+ *  7. 2.2: problem map (components/admin/ProblemMapAdmin.jsx)
+ *  8. monthly CSV export
+ * 2.3: no photos (the photo column and the photo gallery were removed).
  * The server enforces the admin role on every route; hiding this page for
  * other users is only for a friendlier experience.
  */
@@ -29,7 +29,6 @@ import RampScheduleAdmin from '../components/admin/RampScheduleAdmin.jsx'; // 2.
 import AlertsAdmin from '../components/admin/AlertsAdmin.jsx'; // 2.1: announcements section
 import AdminDashboard from '../components/admin/AdminDashboard.jsx'; // 2.2: today at a glance
 import PayPointsAdmin from '../components/admin/PayPointsAdmin.jsx'; // 2.2: places to pay
-import ProblemGalleryAdmin from '../components/admin/ProblemGalleryAdmin.jsx'; // 2.2: before / after photos
 import ProblemMapAdmin from '../components/admin/ProblemMapAdmin.jsx'; // 2.2: where problems happen
 
 const ZONE_TYPES = ['free', 'paid', 'private']; // zone types
@@ -255,7 +254,6 @@ export default function AdminPage() { // the route "/admin"
   const [exportMonth, setExportMonth] = useState(currentMonth); // the CSV month
   const [exporting, setExporting] = useState(false); // a download is running
   const [updatingId, setUpdatingId] = useState(null); // problem whose status is being changed
-  const [galleryVersion, setGalleryVersion] = useState(0); // 2.2: bump to reload the photo gallery
   const formTitleRef = useRef(null); // the zone form heading
   const exportMonthRef = useRef(null); // the month input
 
@@ -357,7 +355,6 @@ export default function AdminPage() { // the route "/admin"
       showToast(t('admin.deleted'), 'success'); // confirmation
       if (form.id === zone.id) resetForm(); // it was being edited: clear the form
       await Promise.all([loadZones(), loadProblems()]); // its problems were deleted too
-      setGalleryVersion((n) => n + 1); // 2.2: and the gallery may have changed
     } catch (err) { // failed
       showToast(errorMessage(err), 'error'); // explain
     } // end of try/catch
@@ -369,7 +366,6 @@ export default function AdminPage() { // the route "/admin"
     try { // the request may fail
       await problemReports.updateStatus(report.id, status); // save it
       showToast(t('admin.statusUpdated'), 'success'); // confirmation
-      setGalleryVersion((n) => n + 1); // 2.2: a resolved report can now get an "after" photo
       if (problemFilter) await loadProblems(); // it may no longer match the filter
       else setProblems((list) => list.map((p) => (p.id === report.id ? { ...p, status } : p))); // update it in place
     } catch (err) { // failed
@@ -526,7 +522,6 @@ export default function AdminPage() { // the route "/admin"
                 <th scope="col">{t('admin.zone')}</th>{/* "Zone" */}
                 <th scope="col">{t('admin.category')}</th>{/* "Category" */}
                 <th scope="col">{t('admin.description')}</th>{/* "Description" */}
-                <th scope="col">{t('admin.photo')}</th>{/* "Photo" */}
                 <th scope="col">{t('admin.reporter')}</th>{/* "Reporter" */}
                 <th scope="col">{t('admin.status')}</th>{/* "Status" */}
               </tr>{/* end of the header row */}
@@ -534,7 +529,7 @@ export default function AdminPage() { // the route "/admin"
             <tbody>{/* body */}
               {problems.length === 0 && ( // no reports
                 <tr>{/* one row */}
-                  <td colSpan={7} className="muted">{/* across all columns */}
+                  <td colSpan={6} className="muted">{/* across all columns */}
                     {t('admin.noProblems')}{/* "No problem reports." */}
                   </td>{/* end of the cell */}
                 </tr> // end of the row
@@ -547,15 +542,6 @@ export default function AdminPage() { // the route "/admin"
                   </td>{/* end of the cell */}
                   <td>{t(`category.${p.category}`)}</td>{/* category */}
                   <td className="description-cell">{p.description}</td>{/* React escapes text, so descriptions cannot inject HTML */}
-                  <td>{/* photo */}
-                    {p.photoUrl ? ( // a photo exists
-                      <a href={p.photoUrl} target="_blank" rel="noopener noreferrer">{/* opens in a new tab */}
-                        {t('admin.viewPhoto')}{/* "View photo" */}
-                      </a> // end of the link
-                    ) : ( // no photo
-                      '-' // a dash
-                    )}{/* end of the choice */}
-                  </td>{/* end of the cell */}
                   <td>{/* reporter */}
                     {p.reporterName}{/* name */}
                     <br />{/* new line */}
@@ -585,7 +571,6 @@ export default function AdminPage() { // the route "/admin"
         </div>{/* end of the wrapper */}
       </section>{/* end of the problems card */}
 
-      <ProblemGalleryAdmin version={galleryVersion} />{/* 2.2: before / after photos */}
       <ProblemMapAdmin />{/* 2.2: where problems happen */}
 
       <section className="card" aria-labelledby="export-title">{/* monthly CSV export */}

@@ -1,7 +1,7 @@
 # .gitignore - files git must never add. NOTE: uploading to GitHub by
 # drag-and-drop in the browser IGNORES this file - skip these folders by hand!
 
-# Private, machine-specific files (secrets, user photos). See #_NOT_FOR_GITHUB/README.txt
+# Private, machine-specific files (secrets). See #_NOT_FOR_GITHUB/README.txt
 \#_NOT_FOR_GITHUB/
 
 # Installed packages - recreated by "npm install"

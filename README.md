@@ -18,7 +18,7 @@ it at once. Less circling means less time, fuel and CO₂.
 
 **For the municipality**
 - Admin page for zones, ramp schedules, announcements and places to pay
-- Problem reports with optional photos
+- Reports about problems with a place (never about other people)
 - Dashboard, problem map, statistics and CSV export
 
 **Security**
@@ -44,8 +44,8 @@ The commands below are for Linux.
 ```bash
 sudo systemctl start postgresql
 sudo -u postgres psql -c "CREATE ROLE imalmjesta LOGIN PASSWORD 'your_password';"
-sudo -u postgres psql -c "CREATE DATABASE imalmjesta_22 OWNER imalmjesta;"
-sudo -u postgres psql -c "CREATE DATABASE imalmjesta_22_test OWNER imalmjesta;"
+sudo -u postgres psql -c "CREATE DATABASE imalmjesta_23 OWNER imalmjesta;"
+sudo -u postgres psql -c "CREATE DATABASE imalmjesta_23_test OWNER imalmjesta;"
 ```
 
 **2. Add your settings**
@@ -82,7 +82,7 @@ These passwords are public and meant for local use only.
 ```bash
 npm test
 ```
-29 automated tests. They use only the `imalmjesta_22_test` database.
+29 automated tests. They use only the `imalmjesta_23_test` database.
 
 ## Project structure
 

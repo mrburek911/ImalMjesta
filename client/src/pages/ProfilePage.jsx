@@ -1,7 +1,7 @@
 /**
  * ProfilePage.jsx - profile page (/profile): user info, trust level with
  * progress, own reports. Only reachable when logged in (wrapped in
- * <RequireAuth> in App.jsx). 2.2: a link to the "after" photo of fixed problems.
+ * <RequireAuth> in App.jsx). 2.3: no photos.
  */
 import { useEffect, useState } from 'react'; // React hooks
 import { Link } from 'react-router-dom'; // links inside the app
@@ -100,12 +100,6 @@ export default function ProfilePage() { // the route "/profile"
                 <span>{t(`category.${r.category}`)}</span>{/* the category */}
                 <Link to={`/zones/${r.zoneId}`}>{r.zoneName}</Link>{/* the zone */}
                 <span className="muted">{formatDate(r.createdAt)}</span>{/* the date */}
-                {r.afterPhotoUrl && ( // 2.2: the municipality added a photo of the fix
-                  <a href={r.afterPhotoUrl} target="_blank" rel="noopener noreferrer">{/* opens in a new tab */}
-                    {t('gallery.seeFix')}{/* "Photo after the fix" */}
-                    <span className="visually-hidden"> {t('navigate.newTab')}</span>{/* "(opens in a new tab)" */}
-                  </a> // end of the link
-                )}{/* end of the photo check */}
               </li> // end of the report
             ))}{/* end of the reports */}
           </ul>{/* end of the list */}

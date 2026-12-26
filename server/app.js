@@ -5,13 +5,13 @@
  * One process serves:
  *   /api/*      JSON REST API
  *   /api/live   2.1: instant updates (Server-Sent Events)
- *   /uploads/*  user photos from #_NOT_FOR_GITHUB/uploads (logged-in users only)
  *   /*          the built React app from client/dist ("npm run build")
  *
  * During development the React app is served by Vite instead
- * (http://localhost:5173), which forwards /api and /uploads to this server.
+ * (http://localhost:5173), which forwards /api to this server.
+ * 2.3: the /uploads address was removed (the app has no photos).
  */
-import { ROOT, ENV_FILE, UPLOAD_DIR } from './config.js'; // must be first: loads #_NOT_FOR_GITHUB/.env
+import { ROOT, ENV_FILE } from './config.js'; // must be first: loads #_NOT_FOR_GITHUB/.env
 import path from 'node:path'; // file path helper
 import { existsSync } from 'node:fs'; // checks whether a file exists
 import express from 'express'; // the web framework
@@ -19,7 +19,7 @@ import helmet from 'helmet'; // sets security-related HTTP headers
 import cors from 'cors'; // allows another origin to call the API (only if configured)
 import rateLimit from 'express-rate-limit'; // limits requests per IP address
 
-import { loadUser, requireAuth } from './middleware/auth.js'; // login helpers
+import { loadUser } from './middleware/auth.js'; // login helper (who is asking?)
 import { apiNotFound, errorHandler } from './middleware/errorHandler.js'; // error helpers
 import authRoutes from './routes/auth.js'; // /api/auth
 import zoneRoutes from './routes/zones.js'; // /api/zones
@@ -102,17 +102,6 @@ api.use('/live', liveRoutes); // 2.1: /api/live
 api.use('/pay-points', payPointRoutes); // 2.2: /api/pay-points
 api.use(apiNotFound); // any other /api address: JSON 404
 app.use('/api', api); // mount the group at /api
-
-// --- Uploaded photos ----------------------------------------------------
-// Photos of misuse may show licence plates, so only logged-in users can see
-// them. File names are random, and "nosniff" (helmet) stops the browser from
-// treating an image as HTML. fallthrough: false -> a missing photo is a 404.
-app.use( // the /uploads address
-  '/uploads', // path prefix
-  loadUser, // who is asking?
-  requireAuth, // must be logged in
-  express.static(UPLOAD_DIR, { index: false, dotfiles: 'deny', fallthrough: false }), // serve files from the uploads folder
-); // end of app.use
 
 // --- Frontend (built React app) -----------------------------------------
 const CLIENT_DIST = path.join(ROOT, 'client', 'dist'); // the build output folder

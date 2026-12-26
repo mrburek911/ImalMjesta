@@ -32,7 +32,7 @@ async function problemsCsv(year, month) { // the "problems" export
   const { rows } = await query( // reporters are identified by id only: no names or e-mails leave the system
     `SELECT p.id, to_char(p.created_at AT TIME ZONE 'Europe/Sarajevo', 'YYYY-MM-DD HH24:MI') AS created_local, -- local date/time as text
             z.id AS zone_id, z.name AS zone_name, p.category, p.status, p.description, -- report fields
-            (p.photo_path IS NOT NULL) AS has_photo, p.user_id -- photo yes/no + reporter id
+            p.user_id -- reporter id
      FROM problem_reports p JOIN zones z ON z.id = p.zone_id -- report + zone
      WHERE p.created_at >= ${MONTH_START_SQL} AND p.created_at < ${MONTH_END_SQL} -- inside the month
      ORDER BY p.created_at`, // oldest first
@@ -46,7 +46,6 @@ async function problemsCsv(year, month) { // the "problems" export
     { header: 'category', value: (r) => r.category }, // category
     { header: 'status', value: (r) => r.status }, // handling status
     { header: 'description', value: (r) => r.description }, // the user's text (protected against formulas)
-    { header: 'has_photo', value: (r) => (r.has_photo ? 'yes' : 'no') }, // photo?
     { header: 'reporter_id', value: (r) => r.user_id }, // reporter number only
   ]); // end of toCsv
 } // end of problemsCsv

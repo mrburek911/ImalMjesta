@@ -2,8 +2,8 @@
  * api.test.js - automated tests of the real API against a real database.
  *
  * SAFETY: these tests DELETE and recreate all data, so they only ever use a
- * database whose name ends with "_test" (default: imalmjesta_22_test).
- * Create it once:  sudo -u postgres psql -c "CREATE DATABASE imalmjesta_22_test OWNER imalmjesta;"
+ * database whose name ends with "_test" (default: imalmjesta_23_test).
+ * Create it once:  sudo -u postgres psql -c "CREATE DATABASE imalmjesta_23_test OWNER imalmjesta;"
  * Run with:        npm test
  */
 import { test, before, after } from 'node:test'; // Node's built-in test runner
@@ -11,10 +11,8 @@ import assert from 'node:assert/strict'; // strict comparison helpers
 import { execFileSync } from 'node:child_process'; // runs the db-reset script as a separate program
 import { once } from 'node:events'; // waits for one event (e.g. "listening")
 import { fileURLToPath } from 'node:url'; // file URL -> path
-import { rm } from 'node:fs/promises'; // 2.2: deletes the test photo afterwards
-import path from 'node:path'; // 2.2: joins folder and file names
 
-const TEST_DB = process.env.PGDATABASE_TEST || 'imalmjesta_22_test'; // the test database name
+const TEST_DB = process.env.PGDATABASE_TEST || 'imalmjesta_23_test'; // the test database name
 if (!TEST_DB.endsWith('_test')) throw new Error(`Refusing to run: "${TEST_DB}" does not end with "_test".`); // never touch real data
 process.env.PGDATABASE = TEST_DB; // set BEFORE the server code is loaded, so dotenv does not override it
 const ROOT = fileURLToPath(new URL('../../', import.meta.url)); // the project folder
@@ -309,44 +307,48 @@ test('2.2 payment note and places to pay', async () => { // one test case
   await api('PUT', '/zones/1', { cookie: admin, body: { ...z1.zone } }); // restore the original note
 }); // end of test
 
-test('2.2 "after" photo only for resolved problems', async () => { // one test case
+test('2.3 no photos and no reports about other people', async () => { // one test case
   const admin = await login('admin@example.com', 'Admin123!'); // admin session
   const driver = await login('amra@example.com', 'Demo1234!'); // driver session
-  const png = new Blob([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0])], { type: 'image/png' }); // starts with the PNG signature
+  const report = (category) => api('POST', '/problem-reports', { cookie: driver, body: { zoneId: 3, category, description: 'Test description' } }); // send one report
 
-  /** Send the photo as multipart form data. */
-  async function upload(id, cookie, withFile = true) { // helper inside the test
-    const form = new FormData(); // the multipart body
-    if (withFile) form.append('photo', png, 'after.png'); // the file
-    const res = await fetch(`${base}/problem-reports/${id}/after-photo`, { method: 'POST', headers: { Cookie: cookie }, body: form }); // send it
-    return { status: res.status, body: await res.json() }; // status + JSON
-  } // end of upload
+  for (const removed of ['accessible_misuse', 'overcharging']) { // the two removed categories
+    const res = await report(removed); // try to send it
+    assert.equal(res.status, 400); // rejected
+    assert.equal(res.body.error.details.category, 'invalid_choice'); // with a reason
+  } // end of the loop
+  await assert.rejects( // the database rule rejects them too
+    pool.query("INSERT INTO problem_reports (zone_id, user_id, category, description) VALUES (3, 1, 'accessible_misuse', 'Direct insert')"), // bypass the API
+    { code: '23514' }, // CHECK rule broken
+  ); // end of rejects
 
-  assert.equal((await upload(4, driver)).status, 403); // only admins
-  const open = await upload(1, admin); // report 1 is open
-  assert.equal(open.body.error.code, 'NOT_RESOLVED'); // rejected with its own code
-  const noFile = await upload(4, admin, false); // no file
-  assert.equal(noFile.body.error.details.photo, 'required'); // rejected with a reason
-  const ok = await upload(4, admin); // report 4 is resolved
-  assert.equal(ok.status, 200); // saved
-  assert.match(ok.body.report.afterPhotoUrl, /^\/uploads\/.+\.png$/); // served under /uploads
-  assert.equal(ok.body.report.zoneName, 'IUS Parking B'); // the zone name is included
-  assert.ok(ok.body.report.afterPhotoAt); // the time is saved
+  const ok = await report('accessible_blocked'); // a report about the place
+  await pool.query('DELETE FROM problem_reports WHERE id = $1', [ok.body.report?.id ?? 0]); // undo first (the next test counts problems)
+  assert.equal(ok.status, 201); // saved
+  assert.deepEqual(Object.keys(ok.body.report).sort(), ['category', 'createdAt', 'description', 'id', 'status', 'zoneId']); // no photo fields
 
-  const photo = await fetch(`${base.replace(/\/api$/, '')}${ok.body.report.afterPhotoUrl}`, { headers: { Cookie: admin } }); // download it
-  assert.equal(photo.status, 200); // logged-in users can see it
-  const guestPhoto = await fetch(`${base.replace(/\/api$/, '')}${ok.body.report.afterPhotoUrl}`); // as a guest
-  assert.equal(guestPhoto.status, 401); // guests cannot
+  const form = new FormData(); // an old-style multipart request with a photo
+  form.append('zoneId', '3'); // which zone
+  form.append('category', 'broken_meter'); // which problem
+  form.append('description', 'Machine is broken'); // the text
+  form.append('photo', new Blob([Buffer.from([0x89, 0x50, 0x4e, 0x47])], { type: 'image/png' }), 'x.png'); // a photo
+  const multipart = await fetch(`${base}/problem-reports`, { method: 'POST', headers: { Cookie: driver }, body: form }); // send it
+  assert.equal(multipart.status, 400); // not read at all: only JSON is accepted
+  assert.equal((await api('POST', '/problem-reports/4/after-photo', { cookie: admin })).status, 404); // the "after photo" route is gone
+  const uploads = await fetch(`${base.replace(/\/api$/, '')}/uploads/test.png`, { headers: { Cookie: admin } }); // the old photo address
+  assert.ok(!uploads.headers.get('content-type')?.startsWith('image/')); // no image is ever served there (only the React page or its "not built" note)
+  await uploads.arrayBuffer(); // read the body so the connection is freed
 
-  const replaced = await upload(4, admin); // replace it
-  assert.notEqual(replaced.body.report.afterPhotoUrl, ok.body.report.afterPhotoUrl); // a new file name
-  const oldFile = await fetch(`${base.replace(/\/api$/, '')}${ok.body.report.afterPhotoUrl}`, { headers: { Cookie: admin } }); // the old file
-  assert.equal(oldFile.status, 404); // was deleted from the disk
-  const profile = await api('GET', '/users/me/profile', { cookie: await login('tarik@example.com', 'Demo1234!') }); // report 4 belongs to Tarik
-  assert.equal(profile.body.problemReports.find((r) => r.id === 4).afterPhotoUrl, replaced.body.report.afterPhotoUrl); // shown on the profile
-
-  await rm(path.join(ROOT, '#_NOT_FOR_GITHUB', replaced.body.report.afterPhotoUrl), { force: true }); // clean up the test file
-  await pool.query('UPDATE problem_reports SET after_photo_path = NULL, after_photo_at = NULL WHERE id = 4'); // undo
+  const columns = await pool.query("SELECT column_name FROM information_schema.columns WHERE table_name = 'problem_reports' AND column_name LIKE '%photo%'"); // photo columns
+  assert.equal(columns.rowCount, 0); // none left in the database
+  const list = await api('GET', '/problem-reports', { cookie: admin }); // the admin list
+  assert.ok(list.body.reports.every((r) => !('photoUrl' in r) && !('afterPhotoUrl' in r))); // no photo fields
+  const profile = await api('GET', '/users/me/profile', { cookie: await login('tarik@example.com', 'Demo1234!') }); // a profile with problem reports
+  assert.ok(profile.body.problemReports.length > 0); // the list is not empty
+  assert.ok(profile.body.problemReports.every((r) => !('afterPhotoUrl' in r))); // no photo link
+  const csv = await fetch(`${base}/admin/export?type=problems`, { headers: { Cookie: admin } }); // the monthly problems CSV
+  const csvText = await csv.text(); // the file
+  assert.ok(csvText.includes('reporter_id') && !csvText.includes('has_photo')); // no photo column
 }); // end of test
 
 test('2.2 admin dashboard and problem map', async () => { // one test case
@@ -363,7 +365,7 @@ test('2.2 admin dashboard and problem map', async () => { // one test case
   assert.ok(dash.body.fullOrClosed.every((z) => ['full', 'closed'].includes(z.status))); // only full / closed zones
 
   const acc = await api('GET', '/admin/problem-map?group=accessible&days=30', { cookie: admin }); // accessible problems, 30 days
-  assert.deepEqual(acc.body.zones.map((z) => [z.zoneId, z.total, z.unresolved]), [[1, 1, 1], [2, 1, 1]]); // IUS A (misuse, open) and IUS B (blocked, in progress)
+  assert.deepEqual(acc.body.zones.map((z) => [z.zoneId, z.total, z.unresolved]), [[1, 1, 1], [2, 1, 1]]); // IUS A (blocked, open) and IUS B (blocked, in progress)
   assert.equal(typeof acc.body.zones[0].lat, 'number'); // positions for the map
   const year = await api('GET', '/admin/problem-map?group=accessible&days=365', { cookie: admin }); // a whole year
   assert.deepEqual(year.body.zones.map((z) => [z.zoneId, z.total, z.unresolved]), [[1, 2, 1], [2, 1, 1]]); // + the resolved one from 40 days ago

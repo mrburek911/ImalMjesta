@@ -530,31 +530,6 @@ kbd { /* a keyboard key */
 .dashboard__lists h3 { font-size: 1rem; margin: var(--space-3) 0 var(--space-2); } /* small headings */
 .dashboard__status li { display: flex; align-items: center; gap: var(--space-2); } /* badge + number */
 
-/* ---------- 2.2: Photo gallery ---------- */
-.gallery { list-style: none; padding: 0; margin: var(--space-3) 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); } /* one column on phones */
-@media (min-width: 900px) { .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* two cards side by side */
-.gallery-card { border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-3); background: var(--color-surface); min-width: 0; } /* one report */
-.gallery-card__head { margin: 0 0 var(--space-2); overflow-wrap: anywhere; } /* status, category, zone, date */
-.gallery-card__photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); } /* before | after */
-.gallery-card figure { margin: 0; min-width: 0; } /* no browser margin */
-.gallery-card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; background: var(--unknown-bg); } /* same size for every photo */
-.gallery-card figcaption { font-size: 0.875rem; font-weight: 600; margin-top: var(--space-1); } /* "Before" / "After" */
-.gallery-card__empty { /* placeholder instead of a photo */
-  display: grid; /* centre the text */
-  place-items: center; /* centred */
-  aspect-ratio: 4 / 3; /* same size as a photo */
-  margin: 0; /* no browser margin */
-  padding: var(--space-2); /* inner space */
-  border: 2px dashed var(--color-border); /* dashed frame */
-  border-radius: 6px; /* rounded */
-  color: var(--color-muted); /* grey text */
-  font-size: 0.875rem; /* small */
-  text-align: center; /* centred */
-} /* end of the placeholder */
-.gallery-card__upload { margin-top: var(--space-3); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); } /* label, file input, button */
-.gallery-card__upload label { font-size: 0.9rem; } /* smaller label */
-.gallery-card__upload .btn { justify-self: start; } /* button not full width */
-
 /* ---------- 2.2: Problem map ---------- */
 .problem-map__filters { align-items: flex-end; } /* the two selects on one line */
 .problem-circle { fill: var(--marker-unknown); fill-opacity: 0.55; stroke: #fff; stroke-width: 2; } /* all resolved: grey */
