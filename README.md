@@ -9,7 +9,8 @@ it at once. Less circling means less time, fuel and CO₂.
 ## Features
 
 **For drivers**
-- Map of 39 parking zones with live status, in Bosnian and English
+- Map of 36 parking zones, shown as blue parking signs with a coloured status dot
+- In Bosnian and English
 - One-tap status reports, "I parked here" and "I'm leaving now"
 - Parking timer, favourites, "best spot now" and an arrival forecast
 - Notification when a watched zone becomes free (while the app is open)
@@ -20,7 +21,8 @@ it at once. Less circling means less time, fuel and CO₂.
 **For the municipality**
 - Admin page for zones, ramp schedules, announcements and places to pay
 - Reports about problems with a place (never about other people)
-- Dashboard, problem map, statistics and CSV export
+- Statistics that answer plain questions, such as when it is easiest to park
+- Dashboard, problem map and CSV export
 
 **Security**
 - Passwords hashed with bcrypt, login in an httpOnly cookie, server-side sessions
@@ -39,32 +41,91 @@ it at once. Less circling means less time, fuel and CO₂.
 ## Getting started
 
 You need **Node.js 22.12 or newer** and **PostgreSQL 13 or newer**.
-The commands below are for Linux.
+Download the project (**Code → Download ZIP** on GitHub, then unzip it, or `git clone`)
+and run the commands inside the project folder.
 
-**1. Create the database user and databases**
+In the commands below, replace `your_password` with a password you choose for the app's
+database user.
+
+### 1. Install the programs and create the databases
+
+#### Windows
+
+1. Install **Node.js (LTS)** from <https://nodejs.org>.
+2. Install **PostgreSQL** from <https://www.postgresql.org/download/windows/>. The installer
+   asks for a password for the `postgres` user. Remember it.
+3. Open **Command Prompt** (not PowerShell). To go to the project folder, type `cd `, drag the
+   folder into the window and press Enter.
+4. Run these one at a time. Each asks for the `postgres` password. If your PostgreSQL version
+   is not 18, change the number in the path.
+
+```bat
+"C:\Program Files\PostgreSQL\18\bin\psql" -U postgres -c "CREATE ROLE imalmjesta LOGIN PASSWORD 'your_password';"
+"C:\Program Files\PostgreSQL\18\bin\psql" -U postgres -c "CREATE DATABASE imalmjesta_final OWNER imalmjesta;"
+"C:\Program Files\PostgreSQL\18\bin\psql" -U postgres -c "CREATE DATABASE imalmjesta_final_test OWNER imalmjesta;"
+```
+
+#### macOS
+
+With [Homebrew](https://brew.sh) installed, open **Terminal**:
+
+```bash
+brew install node postgresql@17
+brew services start postgresql@17
+"$(brew --prefix postgresql@17)/bin/psql" postgres -c "CREATE ROLE imalmjesta LOGIN PASSWORD 'your_password';"
+"$(brew --prefix postgresql@17)/bin/psql" postgres -c "CREATE DATABASE imalmjesta_final OWNER imalmjesta;"
+"$(brew --prefix postgresql@17)/bin/psql" postgres -c "CREATE DATABASE imalmjesta_final_test OWNER imalmjesta;"
+```
+
+#### Linux
+
+Install Node.js and PostgreSQL, then:
+
 ```bash
 sudo systemctl start postgresql
 sudo -u postgres psql -c "CREATE ROLE imalmjesta LOGIN PASSWORD 'your_password';"
-sudo -u postgres psql -c "CREATE DATABASE imalmjesta_29 OWNER imalmjesta;"
-sudo -u postgres psql -c "CREATE DATABASE imalmjesta_29_test OWNER imalmjesta;"
+sudo -u postgres psql -c "CREATE DATABASE imalmjesta_final OWNER imalmjesta;"
+sudo -u postgres psql -c "CREATE DATABASE imalmjesta_final_test OWNER imalmjesta;"
 ```
 
-**2. Add your settings**
+### 2. Add your settings
+
+Windows:
+
+```bat
+copy .env.example .env
+notepad .env
+```
+
+macOS and Linux:
+
 ```bash
-mkdir -p "#_NOT_FOR_GITHUB"
-cp .env.example "#_NOT_FOR_GITHUB/.env"
+cp .env.example .env
+nano .env
 ```
-In the new `.env` file, set `PGPASSWORD` and a long random `JWT_SECRET`. This folder stays
-on your computer: git ignores it.
 
-**3. Install, load the demo data and start**
+Set `PGPASSWORD` to the password from step 1, and `JWT_SECRET` to a random text of at least
+32 characters. This command prints one:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
+
+Save the file. It stays on your computer: git ignores it.
+
+### 3. Install, load the demo data and start
+
+The same on all three systems:
+
 ```bash
 npm install
 npm run db:reset
 npm run build
 npm start
 ```
-Open <http://localhost:3000>. `npm run db:reset` deletes existing data in the database.
+
+Open <http://localhost:3000>. To stop the app, press Ctrl+C. `npm run db:reset` deletes
+existing data in the database.
 
 For development with automatic reload, use `npm run dev` and open <http://localhost:5173>.
 
@@ -85,7 +146,7 @@ before putting the app on a server.
 npm test
 ```
 62 automated tests cover the rules, the API and the security measures. They use only the
-`imalmjesta_29_test` database.
+`imalmjesta_final_test` database.
 
 ## Project structure
 
@@ -111,7 +172,7 @@ JSON files cannot contain comments, so they are explained here.
 ## Known limitations
 
 - Statuses are reported by users, so they can be wrong or out of date.
-- Prices and rules outside the university area were not checked on site. For 14 zones it is
+- Prices and rules outside the university area were not checked on site. For 13 zones it is
   not yet known whether parking is free or paid.
 - There is no password reset by e-mail and no e-mail verification.
 - Not tested on a real phone or in Safari.
@@ -119,7 +180,6 @@ JSON files cannot contain comments, so they are explained here.
 
 ## About
 
-A university student project, built in collaboration with [Claude Code](https://claude.com/claude-code) between 25 November and 25 December 2026.
-Earlier versions are available as git tags.
+A university student project, built in collaboration with [Claude Code](https://claude.com/claude-code).
 
 Map data © OpenStreetMap contributors.

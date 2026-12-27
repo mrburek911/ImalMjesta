@@ -13,7 +13,7 @@ const bs = { // the Bosnian dictionary
     name: 'ImalMjesta', // the app's name. Used in Layout.jsx, WatchContext.jsx, usePageTitle.js
     skipToContent: 'Preskoči na glavni sadržaj', // link for keyboard users that jumps over the menu. Used in Layout.jsx
     loading: 'Učitavanje…', // shown while data loads. Used in AdminDashboard.jsx, ArrivalForecast.jsx, Loading.jsx and 3 more
-    footer: 'ImalMjesta v2.9 · studentski projekat · podaci karte © OpenStreetMap saradnici', // footer line. Used in Layout.jsx
+    footer: 'ImalMjesta Final · studentski projekat · podaci karte © OpenStreetMap saradnici', // footer line. Used in Layout.jsx
   }, // } closes the group "app"; the comma separates the groups
   nav: { // navigation menu
     label: 'Glavna navigacija', // name of the menu for screen readers. Used in Layout.jsx
@@ -307,15 +307,12 @@ const bs = { // the Bosnian dictionary
   }, // } closes the group "account"; the comma separates the groups
   stats: { // statistics page
     title: 'Statistika', // heading. Used in StatsPage.jsx
-    intro: 'Na osnovu prijava iz zadnjih 30 dana. Otvoreni podaci za općinu i sve građane.', // text. Used in StatsPage.jsx
+    intro: 'Jednostavni odgovori iz prijava u zadnjih 30 dana.', // Final: statistics page. Used in StatsPage.jsx
     busiestHours: 'Najprometniji sati', // chart title. Used in StatsPage.jsx
-    busiestHoursDesc: 'Broj prijava po satu u danu, prema stanju.', // chart description. Used in StatsPage.jsx
-    avgPrice: 'Prosječna cijena po vrsti zone', // chart title. Used in StatsPage.jsx
-    avgPriceDesc: 'Prosječna cijena po satu u KM. Besplatne zone su uvijek 0. Zone čija cijena nije poznata nisu uračunate.', // chart description (2.4: unknown prices). Used in StatsPage.jsx
-    hotspots: 'Lokacije s najviše prijavljenih problema', // chart title. Used in StatsPage.jsx
-    hotspotsDesc: 'Zone s najviše prijava problema (ukupno). Grafikon prikazuje prvih 10, a tabela sve.', // chart description (2.4: top 10 + full table). Used in StatsPage.jsx
-    impact: 'Procijenjeni učinak', // heading. Used in StatsPage.jsx
-    impactDesc: 'Koliko je kruženja, goriva i CO₂ zajednica uštedjela dijeleći slobodna mjesta.', // description. Used in StatsPage.jsx
+    hotspots: 'Gdje su problemi?', // Final: statistics page. Used in StatsPage.jsx
+    hotspotsDesc: 'Mjesta s najviše prijavljenih problema, npr. pokvaren automat ili nedostaje znak.', // Final: statistics page. Used in StatsPage.jsx
+    impact: 'Šta prijave štede?', // Final: statistics page. Used in StatsPage.jsx
+    impactDesc: 'Procjena uštede traženja, goriva i CO₂ kada vozači dijele slobodna mjesta.', // Final: statistics page. Used in StatsPage.jsx
     freeReports: 'Prijave "slobodno"', // tile label. Used in StatsPage.jsx
     minutesSaved: 'Ušteđenih minuta kruženja', // tile label. Used in StatsPage.jsx
     fuelSaved: 'Ušteđenih litara goriva', // tile label. Used in StatsPage.jsx
@@ -323,14 +320,22 @@ const bs = { // the Bosnian dictionary
     assumptions: 'Pretpostavke: svaka prijava "slobodno" štedi oko {min} minuta traženja; auto troši oko {fuel} L goriva po minuti kruženja; 1 L goriva proizvede oko {co2} kg CO₂. Ovo su procjene, ne mjerenja.', // explanation. Used in StatsPage.jsx. {min}, {fuel}, {co2} = filled in by the code
     hour: 'Sat', // table column. Used in StatsPage.jsx
     reports: 'Prijave', // axis title. Used in StatsPage.jsx
-    priceKm: 'KM / sat', // axis title. Used in StatsPage.jsx
     problems: 'Prijave problema', // label. Used in StatsPage.jsx
     noData: 'Još nema dovoljno podataka.', // empty chart. Used in StatsPage.jsx
     tableView: 'Prikaži podatke u tabeli', // expandable table. Used in StatsPage.jsx
     zone: 'Zona', // table column. Used in StatsPage.jsx
-    type: 'Vrsta', // table column. Used in StatsPage.jsx
-    zones: 'Zone', // 2.4: table column. Used in StatsPage.jsx
-    pricedZones: 'S poznatom cijenom', // 2.4: table column. Used in StatsPage.jsx
+    nowTitle: 'Kakvo je stanje parkinga sada?', // Final: statistics page. Used in StatsPage.jsx
+    nowDesc: '{total} parkinga prema prijavama vozača u zadnjih 30 minuta.', // Final: statistics page. Used in StatsPage.jsx
+    whenTitle: 'Kada je najlakše parkirati?', // Final: statistics page. Used in StatsPage.jsx
+    whenDesc: 'Na osnovu prijava u zadnjih 30 dana. Grafikon prikazuje broj prijava po satima.', // Final: statistics page. Used in StatsPage.jsx
+    easiest: 'Najlakši sat: {percent}% prijava bilo je "slobodno"', // Final: statistics page. Used in StatsPage.jsx
+    hardest: 'Najteži sat: {percent}% prijava bilo je "gužva" ili "puno"', // Final: statistics page. Used in StatsPage.jsx
+    costTitle: 'Koliko košta parking?', // Final: statistics page. Used in StatsPage.jsx
+    costDesc: 'Koliko je parkinga besplatno, koliko se plaća, a za koliko to još ne znamo.', // Final: statistics page. Used in StatsPage.jsx
+    places_free: 'Besplatnih parkinga', // Final: statistics page. Used in StatsPage.jsx
+    places_paid: 'Parkinga s naplatom', // Final: statistics page. Used in StatsPage.jsx
+    places_unknown: 'Cijena još nije poznata', // Final: statistics page. Used in StatsPage.jsx
+    hourPrice: 'Prosječna poznata cijena po satu', // Final: statistics page. Used in StatsPage.jsx
   }, // } closes the group "stats"; the comma separates the groups
   admin: { // admin panel
     title: 'Administracija', // heading. Used in AdminPage.jsx
@@ -439,10 +444,10 @@ const bs = { // the Bosnian dictionary
     noAccount1: 'Karta uživo s trenutnim ažuriranjima, upute za vožnju, "Najbolje mjesto sada" i uobičajena zauzetost za svaki sat.', // 2.1: list item. Used in AboutPage.jsx
     noAccount2: 'Favoriti, gdje ste parkirali i parking tajmer s podsjetnikom - čuvaju se samo u vašem pregledniku.', // 2.1: list item. Used in AboutPage.jsx
     noAccount3: 'Tamni način i veći tekst u meniju "Prikaz".', // 2.1: list item. Used in AboutPage.jsx
-    newTitle: 'Novo u verziji 2.9', // 2.9: heading. Used in AboutPage.jsx
-    new1: 'Promijenite lozinku na stranici profila. U drugim preglednicima u kojima ste bili prijavljeni bićete odjavljeni.', // 2.9: list item. Used in AboutPage.jsx
-    new2: 'Izbrišite svoj račun na stranici profila. Vaše prijave se brišu zajedno s njim.', // 2.9: list item. Used in AboutPage.jsx
-    new3: 'Za oboje je potrebna vaša lozinka, pa niko drugi to ne može uraditi na računaru koji ste ostavili otvorenim.', // 2.9: list item. Used in AboutPage.jsx
+    newTitle: 'Novo u konačnoj verziji', // Final: About page. Used in AboutPage.jsx
+    new1: 'Svaki parking je prikazan plavim znakom, s tačkom u boji koja pokazuje stanje.', // Final: About page. Used in AboutPage.jsx
+    new2: 'Stranica statistike sada odgovara na jednostavna pitanja, npr. kada je najlakše parkirati.', // Final: About page. Used in AboutPage.jsx
+    new3: 'Tekst i stranice koriste cijelu širinu ekrana.', // Final: About page. Used in AboutPage.jsx
     sourceTitle: 'Odakle dolaze zone', // 2.4: heading. Used in AboutPage.jsx
     sourceText: 'Zone oko IUS-a unio je projektni tim. Ostale dolaze s OpenStreetMapa (© OpenStreetMap saradnici), a podaci su preuzeti 21. decembra 2026. Projektni tim poznaje mjesta na Pejtonu, Lužanima, oko terminala i u Sokolović-koloniji, ali nije svugdje provjerio cijene i pravila. Ono što ne znamo prikazano je kao "nije poznato" ili "nije uneseno".', // 2.4: text. Used in AboutPage.jsx
     moreTitle: 'Šta još može', // 2.4: heading for the 2.2 features. Used in AboutPage.jsx

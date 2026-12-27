@@ -2,7 +2,7 @@
  * db-reset.js - development helper: recreate all tables and load the demo data.
  * Usage: npm run db:reset
  * (The same as running db/schema.sql and then db/seed.sql with psql.)
- * The database name comes from #_NOT_FOR_GITHUB/.env (PGDATABASE), unless
+ * The database name comes from .env (PGDATABASE), unless
  * PGDATABASE is already set in the environment (the tests do that).
  *
  * Uses: server/db.js

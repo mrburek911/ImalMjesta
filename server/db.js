@@ -3,7 +3,7 @@
  *
  * Connection settings come from the standard PG* environment variables
  * (PGHOST, PGPORT, PGDATABASE, PGUSER, PGPASSWORD) loaded from
- * #_NOT_FOR_GITHUB/.env (see config.js). The "pg" library reads them itself.
+ * .env (see config.js). The "pg" library reads them itself.
  *
  * Every query in the app goes through query(text, params) with
  * placeholders ($1, $2, ...). User input is NEVER glued into SQL text -

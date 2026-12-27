@@ -1,5 +1,4 @@
 # Private settings
-\#_NOT_FOR_GITHUB/
 .env
 
 # Installed packages and build output

@@ -16,7 +16,7 @@ import { once } from 'node:events'; // waits until something happens once, e.g. 
 import { createServer } from 'node:net'; // a very simple server; here it only helps to find a free port
 import { fileURLToPath } from 'node:url'; // turns an address like file:///home/... into a normal path like /home/...
 
-const TEST_DB = process.env.PGDATABASE_TEST || 'imalmjesta_29_test'; // the name from outside, or our default. || = or. const = a name whose value is set once
+const TEST_DB = process.env.PGDATABASE_TEST || 'imalmjesta_final_test'; // the name from outside, or our default. || = or. const = a name whose value is set once
 if (!TEST_DB.endsWith('_test')) throw new Error(`Refusing to run: "${TEST_DB}" does not end with "_test".`); // these tests delete everything, so any name without "_test" at the end stops them at once. throw = stop here and report an error. .endsWith() = does the text end with it?
 process.env.PGDATABASE = TEST_DB; // set BEFORE the server code is loaded, so server/config.js uses the test database
 const ROOT = fileURLToPath(new URL('../../', import.meta.url)); // two folders above this file. new = make a new object of this kind

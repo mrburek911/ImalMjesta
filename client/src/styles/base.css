@@ -67,7 +67,7 @@
   --space-4: 1rem; /* 16 px */
   --space-5: 1.5rem; /* 24 px */
   --space-6: 2rem; /* 32 px */
-  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif; /* the device's own font */
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif; /* the device's own font. used by body and by components.css */
 } /* end of the light tokens: } closes the rule */
 
 /* ---------- 2.1: Design tokens: dark theme ---------- */
@@ -189,15 +189,15 @@ main:focus, [tabindex="-1"]:focus { outline: none; box-shadow: none; } /* elemen
 } /* end of reduced motion: } closes the rule */
 
 /* ---------- Layout ---------- */
-.container { /* page width. used in AboutPage.jsx, AdminPage.jsx, Loading.jsx, LoginPage.jsx and 7 more files */
+.container { /* the page body. Final: uses the whole width of the window. used by every page */
   width: 100%; /* full width on phones */
-  max-width: 1200px; /* limited on wide screens */
+  max-width: none; /* Final: no limit, the content reaches from one side to the other */
   margin: 0 auto; /* centred */
   padding: var(--space-4); /* space around the content */
 } /* end of container: } closes the rule */
-.container--narrow { max-width: 640px; } /* forms and short pages. used in LoginPage.jsx, NotFoundPage.jsx, RegisterPage.jsx, ReportPage.jsx */
+.container--narrow { max-width: none; } /* Final: these pages use the whole width too. used by Login, Register, Report and NotFound pages */
 .page-intro { margin-bottom: var(--space-4); } /* heading block. used in MapPage.jsx, ReportPage.jsx, StatsPage.jsx. margin = space outside the edge; "auto" shares the free space */
-.page-intro p { color: var(--color-muted); max-width: 70ch; } /* readable line length. "a b" (with a space) = b somewhere inside a. 1ch = as wide as the digit 0 */
+.page-intro p { color: var(--color-muted); max-width: none; } /* grey intro text, as wide as the page. used by the page introductions */
 
 .card { /* white box. used in AboutPage.jsx, AdminDashboard.jsx, AdminPage.jsx, AlertsAdmin.jsx and 10 more files */
   background: var(--color-surface); /* card colour */
@@ -224,7 +224,7 @@ main:focus, [tabindex="-1"]:focus { outline: none; box-shadow: none; } /* elemen
   z-index: 1000; /* above Leaflet panes */
 } /* end of site-header: } closes the rule */
 .header__inner { /* centred header content. used in Layout.jsx */
-  max-width: 1200px; /* same width as the page */
+  max-width: none; /* Final: the header is as wide as the page */
   margin: 0 auto; /* centred. margin = space outside the edge; "auto" shares the free space */
   padding: var(--space-2) var(--space-4); /* inner space */
   padding: calc(var(--space-2) + env(safe-area-inset-top)) max(var(--space-4), env(safe-area-inset-right)) var(--space-2) max(var(--space-4), env(safe-area-inset-left)); /* 2.4: the same, but clear of the notch. calc() = the browser calculates it. env(safe-area-inset-...) = the space that the rounded edge or the bar of a phone needs */

@@ -186,57 +186,62 @@
 .favorite-button.is-active { color: var(--color-star); border-color: var(--color-star); } /* 2.1: filled star (the symbol also changes). .a.b (without a space) = an element with both classes */
 
 /* ---------- Map markers (Leaflet divIcon) ---------- */
-.zone-marker { /* round marker. used in MapPage.jsx, mapConfig.js */
-  display: grid !important; /* centre the symbol (Leaflet sets display: block). display: grid = the children stand in rows and columns. !important = stronger than all other rules */
-  place-items: center; /* centred. place-items: center = in the middle, both ways */
-  width: 36px; /* size ... */
-  height: 36px; /* ... height = how high */
-  border-radius: 50%; /* circle */
-  border: 3px solid #fff; /* white ring. #rrggbb = a colour made of red, green and blue, written with the digits 0-9 and a-f */
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.45); /* shadow. box-shadow: to the right, down, blur, size, colour */
-  font-weight: 800; /* bold symbol */
-  font-size: 18px; /* symbol size (fixed: the marker size is fixed) */
-  line-height: 1; /* centred symbol. line-height = the distance between two lines of text */
-  color: #fff; /* white symbol */
-  cursor: pointer; /* hand cursor. cursor: pointer = the mouse becomes a hand */
-} /* end of zone-marker: } closes the rule */
-.zone-marker--free { background: var(--marker-free); } /* green. used in MapPage.jsx, mapConfig.js */
-.zone-marker--crowded { background: var(--marker-crowded); color: #1f2328; } /* amber with a dark symbol. used in MapPage.jsx, mapConfig.js */
-.zone-marker--full { background: var(--marker-full); } /* red. used in MapPage.jsx, mapConfig.js */
-.zone-marker--unknown { background: var(--marker-unknown); } /* grey. used in MapPage.jsx */
-.zone-marker--closed { background: var(--marker-closed); } /* purple. used in MapPage.jsx, mapConfig.js */
-/* Accessible zones: blue ring + small wheelchair badge (shape, not only colour) */
-.zone-marker--accessible { box-shadow: 0 0 0 3px var(--marker-accessible), 0 1px 4px rgb(0 0 0 / 0.45); position: relative; } /* blue ring. used in MapPage.jsx, mapConfig.js. position: relative = the anchor for things inside that are placed freely. rgb(0 0 0 / 0.5) = black, half see-through */
-.zone-marker--accessible::after { /* wheelchair badge. ::before / ::after = an extra element that only exists in the CSS */
-  content: '♿'; /* the symbol. content = text that only exists in the CSS */
-  position: absolute; /* placed on the marker. position: absolute = placed freely inside its anchor */
-  right: -10px; /* bottom right. top / right / bottom / left = the distance from that edge */
-  bottom: -8px; /* bottom right. top / right / bottom / left = the distance from that edge */
-  font-size: 12px; /* small. font-size: 1rem = the normal size of the page */
+.zone-marker { /* Final: parking sign, a white P on a blue square. used in MapPage.jsx (legend), mapConfig.js */
+  display: grid !important; /* centres what is inside; !important is needed because Leaflet sets display: block */
+  place-items: center; /* in the middle, both ways */
+  width: 36px; /* size of the sign ... */
+  height: 36px; /* ... a square */
+  border-radius: 6px; /* slightly round corners, like the street sign */
+  border: 2px solid #fff; /* the white edge of the sign */
+  background: #0b57a4; /* the blue of a parking sign */
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.45); /* shadow, so the sign stands out from the map */
+  font-weight: 700; /* bold letter */
+  font-size: 24px; /* large letter */
+  line-height: 1; /* keeps the letter in the middle */
+  color: #fff; /* white letter */
+  cursor: pointer; /* the mouse becomes a hand */
+} /* end of zone-marker. No "position" here: Leaflet needs "absolute" to put the sign on its place */
+.zone-marker__dot { /* Final: small dot in the corner that shows the status. used in mapConfig.js */
+  position: absolute; /* placed freely on the sign */
+  top: -6px; /* a little above ... */
+  right: -6px; /* ... and right of the corner */
+  width: 14px; /* size of the dot ... */
+  height: 14px; /* ... */
+  border-radius: 50%; /* a circle */
+  border: 2px solid #fff; /* white ring, so the colour is visible on blue */
+} /* end of the dot */
+.zone-marker__dot--free { background: var(--marker-free); } /* green: free. used in mapConfig.js */
+.zone-marker__dot--crowded { background: var(--marker-crowded); } /* amber: crowded. used in mapConfig.js */
+.zone-marker__dot--full { background: var(--marker-full); } /* red: full. used in mapConfig.js */
+.zone-marker__dot--unknown { background: var(--marker-unknown); } /* grey: nothing known. used in mapConfig.js */
+.zone-marker__dot--closed { background: var(--marker-closed); } /* purple: closed. used in mapConfig.js */
+/* Legend samples keep the round, coloured look with symbols */
+.legend .zone-marker { border-radius: 50%; position: relative; } /* round samples in the legend. used in MapPage.jsx */
+.legend .zone-marker--free { background: var(--marker-free); } /* green sample */
+.legend .zone-marker--crowded { background: var(--marker-crowded); color: #1f2328; } /* amber sample with a dark symbol */
+.legend .zone-marker--full { background: var(--marker-full); } /* red sample */
+.legend .zone-marker--unknown { background: var(--marker-unknown); } /* grey sample */
+.legend .zone-marker--closed { background: var(--marker-closed); } /* purple sample */
+.legend .zone-marker--accessible { box-shadow: 0 0 0 3px var(--marker-accessible), 0 1px 4px rgb(0 0 0 / 0.45); } /* blue ring: accessible */
+.legend .zone-marker--accessible::after { /* wheelchair badge in the legend */
+  content: '♿'; /* the symbol */
+  position: absolute; /* placed on the sample */
   background: var(--marker-accessible); /* blue */
-  color: #fff; /* white symbol. color = the colour of the text */
-  border-radius: 50%; /* circle. border-radius = how round the corners are; 50% makes a circle. % = part of the surrounding element */
-  width: 18px; /* size ... */
-  height: 18px; /* ... */
-  display: grid; /* centre ... */
-  place-items: center; /* ... the symbol */
-} /* end of the badge: } closes the rule */
-/* 2.1: favourite zones: small star badge at the top left */
-.zone-marker--favorite::before { /* star badge. used in MapPage.jsx, mapConfig.js */
-  content: '★'; /* the symbol */
-  position: absolute; /* placed on the marker */
-  left: -10px; /* top left. top / right / bottom / left = the distance from that edge */
-  top: -8px; /* top left. top / right / bottom / left = the distance from that edge */
-  font-size: 12px; /* small */
-  background: #f0b429; /* amber. background = the colour behind it */
-  color: #1f2328; /* dark star */
-  border: 1px solid #fff; /* white edge. border: thickness, kind of line, colour */
+  color: #fff; /* white symbol */
   border-radius: 50%; /* circle */
-  width: 18px; /* size ... */
-  height: 18px; /* ... */
   display: grid; /* centre ... */
   place-items: center; /* ... the symbol */
-} /* end of the star badge: } closes the rule */
+} /* end of the wheelchair badge */
+.legend .zone-marker--favorite::before { /* star badge in the legend */
+  content: '★'; /* the symbol */
+  position: absolute; /* placed on the sample */
+  background: #f0b429; /* amber */
+  color: #1f2328; /* dark star */
+  border: 1px solid #fff; /* white edge */
+  border-radius: 50%; /* circle */
+  display: grid; /* centre ... */
+  place-items: center; /* ... the symbol */
+} /* end of the star badge */
 /* Someone is leaving: dashed pulsing ring */
 .zone-marker--leaving { outline: 3px dashed var(--marker-free); outline-offset: 3px; animation: pulse 1.6s ease-in-out infinite; } /* dashed ring. used in mapConfig.js. the dot means: all elements whose className contains this name. outline = a line around the element that takes no space */
 @keyframes pulse { 50% { outline-offset: 7px; } } /* the ring grows and shrinks. @keyframes = the steps of an animation */
@@ -326,6 +331,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; } /* num
   border-radius: var(--radius); /* rounded. border-radius = how round the corners are; 50% makes a circle */
   padding: var(--space-4); /* inner space */
 } /* end of stat-tile: } closes the rule */
+.grid--auto { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); margin-bottom: var(--space-3); } /* Final: as many boxes in a row as fit. used in StatsPage.jsx */
 .stat-tile__value { font-size: 1.7rem; font-weight: 800; color: var(--color-brand); line-height: 1.1; display: block; } /* the big number. used in AdminDashboard.jsx, StatsPage.jsx. line-height = the distance between two lines of text. block = takes the whole width */
 .stat-tile__label { color: var(--color-muted); font-size: 0.9rem; } /* what it means. used in AdminDashboard.jsx, StatsPage.jsx */
 .chart-box { position: relative; height: 300px; } /* fixed chart height (Chart.js fills it). used in StatsPage.jsx */
@@ -359,7 +365,7 @@ details.data-table summary { cursor: pointer; color: var(--color-brand); font-we
 .toast--error::before { content: '⚠ '; } /* warning sign (not only colour) */
 
 /* ---------- About page ---------- */
-.prose { max-width: 70ch; } /* readable line length. used in AboutPage.jsx. 1ch = as wide as the digit 0 */
+.prose { max-width: none; } /* Final: the text reaches both sides of the page. used in AboutPage.jsx */
 .prose ul, .prose ol { padding-left: 1.2rem; } /* small indent. padding = space inside the edge */
 .prose li { margin-bottom: var(--space-2); } /* space between items */
 .lead { font-size: 1.15rem; } /* bigger intro text. used in AboutPage.jsx */
@@ -416,7 +422,7 @@ details.data-table summary { cursor: pointer; color: var(--color-brand); font-we
 
 /* ---------- 2.1: Announcement banner ---------- */
 .alert-banner { background: var(--crowded-bg); color: var(--crowded-text); border-bottom: 1px solid var(--crowded); } /* amber strip under the header. used in AlertBanner.jsx. background = the colour behind it. color = the colour of the text */
-.alert-banner__list { list-style: none; margin: 0 auto; padding: 0 var(--space-4); max-width: 1200px; } /* centred like the page. used in AlertBanner.jsx. max-width = never wider than this */
+.alert-banner__list { list-style: none; margin: 0 auto; padding: 0 var(--space-4); max-width: none; } /* centred like the page. used in AlertBanner.jsx. max-width = never wider than this */
 .alert-banner__item { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) 0; } /* one announcement. used in AlertBanner.jsx. display: flex = the children stand next to each other */
 .alert-banner__item + .alert-banner__item { border-top: 1px solid var(--crowded); } /* separator between announcements. a + b = b directly after a. border: thickness, kind of line, colour */
 .alert-banner__text { flex: 1; min-width: 0; } /* the text takes the space. used in AlertBanner.jsx. flex: may grow, may shrink, first size */
@@ -539,7 +545,7 @@ kbd { /* a keyboard key */
   border-radius: 4px; /* rounded */
   background: var(--color-input-bg); /* light box */
   color: var(--color-text); /* text colour */
-  font: 700 0.95em/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* monospace. font = weight, size / line height and letters in one line */
+  font: 700 0.95em/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* a font with letters of equal width, for keyboard keys */
   text-align: center; /* centred. text-align = left, right or in the middle */
 } /* end of kbd: } closes the rule */
 .display-settings__check { font-weight: 400; margin-bottom: var(--space-3); } /* 2.2: "Keyboard shortcuts on the map". used in DisplaySettings.jsx. margin = space outside the edge; "auto" shares the free space */

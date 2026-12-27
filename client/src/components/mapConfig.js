@@ -14,7 +14,7 @@ import { IUS_ENTRANCE } from '../utils/walking.js'; // 2.2: the university entra
 export const IUS_CENTER = [IUS_ENTRANCE.lat, IUS_ENTRANCE.lng]; // the two numbers as a list, because Leaflet wants them in this form. export = other files may import it. const = a name whose value is set once. Used by PayPointsAdmin.jsx, MapPage.jsx
 
 // 2.4: where maps start: the whole of Ilidža (the middle of all seeded zones).
-export const ILIDZA_CENTER = [43.8276, 18.3026]; // the middle between all 39 zones. Used by ProblemMapAdmin.jsx, AdminPage.jsx, MapPage.jsx
+export const ILIDZA_CENTER = [43.8276, 18.3026]; // the middle between all 36 zones. Used by ProblemMapAdmin.jsx, AdminPage.jsx, MapPage.jsx
 export const ILIDZA_ZOOM = 13; // 0 = the whole world, 19 = single houses. Used by ProblemMapAdmin.jsx, AdminPage.jsx, MapPage.jsx
 
 // OpenStreetMap tiles. The browser sends a Referer header (server/app.js allows it),
@@ -23,7 +23,7 @@ export const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'; // Lea
 export const TILE_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'; // the licence of OpenStreetMap asks for this link; it stands in the corner of the map. Used by PayPointsAdmin.jsx, ProblemMapAdmin.jsx, AdminPage.jsx, MapPage.jsx
 
 /**
- * Round marker showing the status symbol. Only a fixed symbol goes into this
+ * Parking sign: a P with a status dot. Only fixed words go into this
  * HTML string - never user text - so it cannot carry an XSS payload.
  * @param {object} zone the zone
  * @param {boolean} [isFavorite] 2.1: draw a small star on favourites
@@ -39,7 +39,7 @@ export function zoneIcon(zone, isFavorite = false, isOld = false) { // used by Z
   if (isOld) classes.push('zone-marker--old'); // paler colours and a dashed edge (components.css)
   return L.divIcon({ // a "divIcon" of Leaflet is a <div>, so CSS can style it; a picture could not change its colours. return = the result of the function
     className: classes.join(' '), // join(' ') makes one text of the list, with spaces in between. .join() makes one text of a list
-    html: `<span aria-hidden="true">${STATUS_SYMBOLS[zone.status] ?? '?'}</span>`, // ?? '?' = the question mark if there is no symbol for the status
+    html: `<span aria-hidden=\"true\">P</span><span class=\"zone-marker__dot zone-marker__dot--${STATUS_SYMBOLS[zone.status] ? zone.status : 'unknown'}\" aria-hidden=\"true\"></span>`, // Final: the letter P, and a dot whose colour shows the status; only fixed words go into this HTML
     iconSize: [36, 36], // big enough for a finger together with its ring
     iconAnchor: [18, 18], // half of the size: the middle of the circle lies on the place
   }); // end of divIcon: } ends the object, ) ends L.divIcon(, the semicolon ends the command

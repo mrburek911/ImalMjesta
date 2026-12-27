@@ -13,7 +13,7 @@ const en = { // the English dictionary
     name: 'ImalMjesta', // the app's name. Used in Layout.jsx, WatchContext.jsx, usePageTitle.js
     skipToContent: 'Skip to main content', // link for keyboard users that jumps over the menu. Used in Layout.jsx
     loading: 'Loading…', // shown while data loads. Used in AdminDashboard.jsx, ArrivalForecast.jsx, Loading.jsx and 3 more
-    footer: 'ImalMjesta v2.9 · student project · map data © OpenStreetMap contributors', // footer line. Used in Layout.jsx
+    footer: 'ImalMjesta Final · student project · map data © OpenStreetMap contributors', // footer line. Used in Layout.jsx
   }, // } closes the group "app"; the comma separates the groups
   nav: { // navigation menu
     label: 'Main navigation', // name of the menu for screen readers. Used in Layout.jsx
@@ -307,15 +307,12 @@ const en = { // the English dictionary
   }, // } closes the group "account"; the comma separates the groups
   stats: { // statistics page
     title: 'Statistics', // heading. Used in StatsPage.jsx
-    intro: 'Based on reports from the last 30 days. Open data for the municipality and everyone.', // text. Used in StatsPage.jsx
+    intro: 'Simple answers from the reports of the last 30 days.', // Final: statistics page. Used in StatsPage.jsx
     busiestHours: 'Busiest hours', // chart title. Used in StatsPage.jsx
-    busiestHoursDesc: 'Number of reports per hour of the day, by status.', // chart description. Used in StatsPage.jsx
-    avgPrice: 'Average price by zone type', // chart title. Used in StatsPage.jsx
-    avgPriceDesc: 'Average price per hour in KM. Free zones are always 0. Zones whose price is not known are left out.', // chart description (2.4: unknown prices). Used in StatsPage.jsx
-    hotspots: 'Most reported problem locations', // chart title. Used in StatsPage.jsx
-    hotspotsDesc: 'Zones with the most problem reports (all time). The chart shows the first 10, the table shows all.', // chart description (2.4: top 10 + full table). Used in StatsPage.jsx
-    impact: 'Estimated impact', // heading. Used in StatsPage.jsx
-    impactDesc: 'How much circling, fuel and CO₂ the community saved by sharing free spots.', // description. Used in StatsPage.jsx
+    hotspots: 'Where are the problems?', // Final: statistics page. Used in StatsPage.jsx
+    hotspotsDesc: 'Places with the most problem reports, such as a broken ticket machine or a missing sign.', // Final: statistics page. Used in StatsPage.jsx
+    impact: 'What does reporting save?', // Final: statistics page. Used in StatsPage.jsx
+    impactDesc: 'An estimate of the searching, fuel and CO₂ saved when drivers share free places.', // Final: statistics page. Used in StatsPage.jsx
     freeReports: '"Free" reports', // tile label. Used in StatsPage.jsx
     minutesSaved: 'Minutes of circling saved', // tile label. Used in StatsPage.jsx
     fuelSaved: 'Litres of fuel saved', // tile label. Used in StatsPage.jsx
@@ -323,14 +320,22 @@ const en = { // the English dictionary
     assumptions: 'Assumptions: each "free" report saves about {min} minutes of searching; a car burns about {fuel} L of fuel per minute while circling; 1 L of fuel produces about {co2} kg CO₂. These are estimates, not measurements.', // explanation. Used in StatsPage.jsx. {min}, {fuel}, {co2} = filled in by the code
     hour: 'Hour', // table column. Used in StatsPage.jsx
     reports: 'Reports', // axis title. Used in StatsPage.jsx
-    priceKm: 'KM / hour', // axis title. Used in StatsPage.jsx
     problems: 'Problem reports', // label. Used in StatsPage.jsx
     noData: 'Not enough data yet.', // empty chart. Used in StatsPage.jsx
     tableView: 'Show data as a table', // expandable table. Used in StatsPage.jsx
     zone: 'Zone', // table column. Used in StatsPage.jsx
-    type: 'Type', // table column. Used in StatsPage.jsx
-    zones: 'Zones', // 2.4: table column. Used in StatsPage.jsx
-    pricedZones: 'With a known price', // 2.4: table column. Used in StatsPage.jsx
+    nowTitle: 'How is parking right now?', // Final: statistics page. Used in StatsPage.jsx
+    nowDesc: 'The {total} parking places, by what drivers reported in the last 30 minutes.', // Final: statistics page. Used in StatsPage.jsx
+    whenTitle: 'When is it easiest to park?', // Final: statistics page. Used in StatsPage.jsx
+    whenDesc: 'Based on the reports of the last 30 days. The chart shows the number of reports for every hour.', // Final: statistics page. Used in StatsPage.jsx
+    easiest: 'Easiest hour: {percent}% of reports said "free"', // Final: statistics page. Used in StatsPage.jsx
+    hardest: 'Hardest hour: {percent}% of reports said "crowded" or "full"', // Final: statistics page. Used in StatsPage.jsx
+    costTitle: 'What does parking cost?', // Final: statistics page. Used in StatsPage.jsx
+    costDesc: 'How many places are free, paid or not yet known.', // Final: statistics page. Used in StatsPage.jsx
+    places_free: 'Free parking places', // Final: statistics page. Used in StatsPage.jsx
+    places_paid: 'Paid parking places', // Final: statistics page. Used in StatsPage.jsx
+    places_unknown: 'Price not known yet', // Final: statistics page. Used in StatsPage.jsx
+    hourPrice: 'Average known price per hour', // Final: statistics page. Used in StatsPage.jsx
   }, // } closes the group "stats"; the comma separates the groups
   admin: { // admin panel
     title: 'Admin panel', // heading. Used in AdminPage.jsx
@@ -439,10 +444,10 @@ const en = { // the English dictionary
     noAccount1: 'Live map with instant updates, directions, "Best spot now" and the typical occupancy for every hour.', // 2.1: list item. Used in AboutPage.jsx
     noAccount2: 'Favourites, where you parked, and a parking timer with a reminder - saved only in your browser.', // 2.1: list item. Used in AboutPage.jsx
     noAccount3: 'Dark mode and larger text in the "Display" menu.', // 2.1: list item. Used in AboutPage.jsx
-    newTitle: 'New in version 2.9', // 2.9: heading. Used in AboutPage.jsx
-    new1: 'Change your password on your profile page. Other browsers where you were logged in are logged out.', // 2.9: list item. Used in AboutPage.jsx
-    new2: 'Delete your account on your profile page. Your reports are deleted with it.', // 2.9: list item. Used in AboutPage.jsx
-    new3: 'Both need your password, so nobody else can do it at a computer you left open.', // 2.9: list item. Used in AboutPage.jsx
+    newTitle: 'New in the final version', // Final: About page. Used in AboutPage.jsx
+    new1: 'Every parking place is shown as a blue parking sign, with a coloured dot for its status.', // Final: About page. Used in AboutPage.jsx
+    new2: 'The statistics page now answers plain questions, such as when it is easiest to park.', // Final: About page. Used in AboutPage.jsx
+    new3: 'The text and pages use the whole width of the screen.', // Final: About page. Used in AboutPage.jsx
     sourceTitle: 'Where the zones come from', // 2.4: heading. Used in AboutPage.jsx
     sourceText: 'The zones around IUS come from the project team. The others come from OpenStreetMap (© OpenStreetMap contributors) and were read on 21 December 2026. The project team knows the places in Pejton, Lužani, around the terminal and in Sokolović-kolonija, but has not checked prices and rules everywhere. What we do not know is shown as "not known" or "not entered".', // 2.4: text. Used in AboutPage.jsx
     moreTitle: 'What else it can do', // 2.4: heading for the 2.2 features. Used in AboutPage.jsx

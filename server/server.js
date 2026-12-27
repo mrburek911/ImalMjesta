@@ -26,7 +26,7 @@ if (process.env.NODE_ENV === 'production') { // "===" compares value and type. O
 } // end of the production check: } ends the "if" part
 
 const server = app.listen(PORT, () => { // open the port and wait for requests from browsers. The function after "=>" is a callback: Node runs it once, when the port is open. The returned server object is kept for shutdown() below. (x) => y = a short function: it gets x and gives back y
-  console.log(`ImalMjesta 2.9 running on http://localhost:${PORT}`); // print the address to open; ${PORT} is replaced by the port number set at the top of this file. `text ${value}` = a text with values put into it
+  console.log(`ImalMjesta Final running on http://localhost:${PORT}`); // print the address to open; ${PORT} is replaced by the port number set at the top of this file. `text ${value}` = a text with values put into it
 }); // end of app.listen: } ends the function, ) ends app.listen(, the semicolon ends the command
 
 /**

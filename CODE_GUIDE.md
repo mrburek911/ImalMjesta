@@ -1,4 +1,4 @@
-# ImalMjesta 2.9 - Code guide
+# ImalMjesta Final - Code guide
 
 This guide explains **every sign, keyword and symbol** that the code uses, once, with real
 examples from this project. The comments in the code say what each line does; when a line has a

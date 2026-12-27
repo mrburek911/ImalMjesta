@@ -2,8 +2,8 @@
  * api.test.js - automated tests of the real API against a real database.
  *
  * SAFETY: these tests DELETE and recreate all data, so they only ever use a
- * database whose name ends with "_test" (default: imalmjesta_29_test).
- * Create it once:  sudo -u postgres psql -c "CREATE DATABASE imalmjesta_29_test OWNER imalmjesta;"
+ * database whose name ends with "_test" (default: imalmjesta_final_test).
+ * Create it once:  sudo -u postgres psql -c "CREATE DATABASE imalmjesta_final_test OWNER imalmjesta;"
  * Run with:        npm test
  *
  * Uses: server/app.js, server/db.js, server/utils/liveEvents.js
@@ -15,7 +15,7 @@ import { execFileSync } from 'node:child_process'; // starts scripts/db-reset.js
 import { once } from 'node:events'; // waits until something happens once, e.g. "listening" = the server is ready
 import { fileURLToPath } from 'node:url'; // turns an address like file:///home/... into a normal path like /home/...
 
-const TEST_DB = process.env.PGDATABASE_TEST || 'imalmjesta_29_test'; // process.env = the settings from outside; || takes the name on the right if nothing was set. const = a name whose value is set once
+const TEST_DB = process.env.PGDATABASE_TEST || 'imalmjesta_final_test'; // process.env = the settings from outside; || takes the name on the right if nothing was set. const = a name whose value is set once
 if (!TEST_DB.endsWith('_test')) throw new Error(`Refusing to run: "${TEST_DB}" does not end with "_test".`); // the most important line of this file: these tests delete everything, so any name without "_test" at the end stops them at once. throw = stop here and report an error. .endsWith() = does the text end with it?
 process.env.PGDATABASE = TEST_DB; // set BEFORE the server code is loaded: server/config.js reads this value, and dotenv does not replace a value that already exists
 const ROOT = fileURLToPath(new URL('../../', import.meta.url)); // import.meta.url is the address of this file; '../../' goes two folders up, to the project folder. new = make a new object of this kind
@@ -77,7 +77,7 @@ async function login(email, password) { // e.g. login('amra@example.com', 'Demo1
 test('zones list: statuses after seeding and the new 2.1 fields', async () => { // checks GET /api/zones (server/controllers/zonesController.js) with the demo data
   const { status, body } = await api('GET', '/zones'); // the same request the map page sends when it opens. const { a, b } = x takes the parts a and b out of the object x
   assert.equal(status, 200); // 200 = "everything is fine"
-  assert.equal(body.zones.length, 39); // 6 zones around IUS + 13 (2.4) + 20 (2.5) car parks in the rest of Ilidža
+  assert.equal(body.zones.length, 36); // 7 zones around IUS + 10 (2.4) + 19 (2.5) car parks in the rest of Ilidža
   const byId = Object.fromEntries(body.zones.map((z) => [z.id, z])); // map makes pairs [id, zone] and Object.fromEntries makes an object of them, so byId[3] is the zone with the number 3. .map() makes a new list by doing something with every element
   assert.equal(byId[1].status, 'full'); // IUS A: the demo reports say full
   assert.equal(byId[2].status, 'free'); // IUS B: the demo reports say free
@@ -85,7 +85,7 @@ test('zones list: statuses after seeding and the new 2.1 fields', async () => { 
   assert.equal(byId[4].status, 'closed'); // the stadium: closed by a report or by its ramp schedule, depending on the time of the test
   assert.equal(byId[5].status, 'free'); // Močvara 1: the demo reports say free
   assert.equal(byId[6].status, 'unknown'); // Močvara 2: it only has reports that are too old, so nothing is known
-  for (let id = 7; id <= 39; id += 1) assert.equal(byId[id].status, 'unknown'); // 2.4: a loop over the numbers 7 to 39; the real zones have no invented reports. for (start; condition; step) = repeat as long as the condition is true. += adds to the value
+  for (let id = 7; id <= 36; id += 1) assert.equal(byId[id].status, 'unknown'); // 2.4: a loop over the numbers 7 to 36; these zones have no invented reports. for (start; condition; step) = repeat as long as the condition is true. += adds to the value
   assert.equal(byId[1].accessibleSpots, null); // the field exists, but nobody has entered a number yet: null, not 0
   assert.ok('scheduledClosure' in byId[1]); // 'x' in object asks: does the object have this field?. assert.ok(x) = the test fails if x is not true. "in" = does the object have this property?
 }); // end of test: } ends the function, ) ends test(, the semicolon ends the command
@@ -365,7 +365,7 @@ test('2.2 admin dashboard and problem map', async () => { // checks server/contr
   assert.equal(dash.body.inProgressProblems, 2); // and 2 that somebody is working on
   assert.ok(dash.body.reportsToday >= 1); // >= 1, because the tests above have sent reports today
   assert.ok(dash.body.busiestZone && dash.body.busiestZone.reports >= 1); // there is a zone with the most reports
-  assert.equal(Object.values(dash.body.zonesByStatus).reduce((a, b) => a + b, 0), 39); // reduce adds up all numbers, starting with 0: every one of the 39 zones is counted exactly once. Object.values = the list of the values
+  assert.equal(Object.values(dash.body.zonesByStatus).reduce((a, b) => a + b, 0), 36); // reduce adds up all numbers, starting with 0: every one of the 36 zones is counted exactly once. Object.values = the list of the values
   assert.ok(dash.body.fullOrClosed.every((z) => ['full', 'closed'].includes(z.status))); // includes() asks: is the value in the list?
 
   const acc = await api('GET', '/admin/problem-map?group=accessible&days=30', { cookie: admin }); // only problems with accessible spots from the last 30 days
@@ -383,7 +383,7 @@ test('2.4 seeded zones: ids 1-6 unchanged, the new zones have no invented data',
   const { rows } = await pool.query('SELECT * FROM zones ORDER BY id'); // read directly from the table, in the order of the numbers. const { a, b } = x takes the parts a and b out of the object x
   assert.deepEqual(rows.slice(0, 6).map((z) => z.name), ['IUS Parking A', 'IUS Parking B', 'Sportsko rekreativni centar Čarli Emir Bogunić parking', 'Stadion FK Igman parking', 'Močvara 1', 'Močvara 2']); // slice(0, 6) = the first six; their numbers must never change, because reports refer to them
   const added = rows.slice(6); // slice(6) = everything from the seventh on
-  assert.equal(added.length, 33); // 13 came with 2.4 and 20 with 2.5
+  assert.equal(added.length, 30); // 1 is Free Parking, 10 came with 2.4 and 19 with 2.5
   for (const z of added) { // checks each one
     assert.ok(z.lat > 43.80 && z.lat < 43.86 && z.lng > 18.25 && z.lng < 18.35, z.name); // a rectangle around Ilidža; the last value is the text that is shown if the check fails
     assert.ok(z.area, z.name); // a text that is not empty counts as true
@@ -393,22 +393,22 @@ test('2.4 seeded zones: ids 1-6 unchanged, the new zones have no invented data',
     if (z.type === 'free') assert.equal(z.price_per_hour, 0, z.name); // free always means a price of 0. === = is exactly the same. if (condition) = do it only when the condition is true
   } // end of the loop: } ends the loop
   const priced = added.filter((z) => z.type === 'paid' && z.price_per_hour !== null); // !== null = the price is known. .filter() keeps only the elements for which the condition is true
-  assert.deepEqual(priced.map((z) => [z.id, z.price_per_hour]), [[9, 1]]); // only zone 9 (Terme Ilidža) has a source that states a price: 1 KM per hour
+  assert.deepEqual(priced.map((z) => [z.id, z.price_per_hour]), [[10, 1]]); // only zone 10 (Terme Ilidža) has a source that states a price: 1 KM per hour
   const history = await pool.query('SELECT COUNT(*)::INT AS n FROM status_reports WHERE zone_id > 6'); // COUNT(*) counts the rows; ::INT makes a normal number of it. await = wait for the answer before going on
   assert.equal(history.rows[0].n, 0); // we do not invent reports about real places
 }); // end of test: } ends the function, ) ends test(, the semicolon ends the command
 
 test('2.4 area filter and the list of areas', async () => { // checks the filter "area" of the map
   const all = await api('GET', '/zones'); // every zone
-  assert.deepEqual([...all.body.areas].sort(), ['IUS', 'Lužani', 'Nedžarići', 'Pejton', 'Sokolović-kolonija', 'Stojčevac', 'Vrelo Bosne']); // [...list] copies the list, because sort() would change the original. .sort() puts a list in order. ... = copy all parts into here
+  assert.deepEqual([...all.body.areas].sort(), ['IUS', 'Lužani', 'Pejton', 'Sokolović-kolonija']); // [...list] copies the list, because sort() would change the original. .sort() puts a list in order. ... = copy all parts into here
   const pejton = await api('GET', '/zones?area=Pejton'); // ?area= is part of the address
-  assert.deepEqual(pejton.body.zones.map((z) => z.id).sort((a, b) => a - b), [7, 8, 12, 14, 15, 20, 21, 22, 23, 24, 25, 26]); // (a, b) => a - b sorts by size; without it, sort() would put 12 before 7
+  assert.deepEqual(pejton.body.zones.map((z) => z.id).sort((a, b) => a - b), [8, 9, 12, 13, 14, 18, 19, 20, 21, 22, 23]); // (a, b) => a - b sorts by size; without it, sort() would put 12 before 7
   assert.ok(pejton.body.zones.every((z) => z.area === 'Pejton')); // every zone in the answer really lies in Pejton
-  assert.equal(pejton.body.areas.length, 7); // the select must still offer all seven areas
-  const accents = await api('GET', `/zones?area=${encodeURIComponent('Nedžarići')}`); // encodeURIComponent writes the letter ž in a form that is allowed in an address. `text ${value}` = a text with values put into it
-  assert.deepEqual(accents.body.zones.map((z) => z.id), [10]); // only one zone lies in Nedžarići
+  assert.equal(pejton.body.areas.length, 4); // the select must still offer all four areas
+  const accents = await api('GET', `/zones?area=${encodeURIComponent('Sokolović-kolonija')}`); // encodeURIComponent writes the letter ž in a form that is allowed in an address. `text ${value}` = a text with values put into it
+  assert.deepEqual(accents.body.zones.map((z) => z.id).sort((a, b) => a - b), [17, 35, 36]); // three zones lie in Sokolović-kolonija
   const both = await api('GET', '/zones?area=Pejton&type=free'); // & joins two filters
-  assert.deepEqual(both.body.zones.map((z) => z.id).sort((a, b) => a - b), [14, 15, 22, 25]); // only zones that fulfil both conditions
+  assert.deepEqual(both.body.zones.map((z) => z.id).sort((a, b) => a - b), [13, 14, 20, 23]); // only zones that fulfil both conditions
   const none = await api('GET', `/zones?area=${encodeURIComponent("x' OR '1'='1")}`); // tries to change the SQL command by means of a quotation mark
   assert.equal(none.status, 200); // a normal answer ...
   assert.equal(none.body.zones.length, 0); // ... because the text is only compared with the names of the areas
@@ -417,12 +417,12 @@ test('2.4 area filter and the list of areas', async () => { // checks the filter
 
 test('2.4 a price that is not known stays not known', async () => { // checks the difference between "costs nothing" (0) and "we do not know" (null)
   const admin = await login('admin@example.com', 'Admin123!'); // creates and changes the test zone
-  const zone = (await api('GET', '/zones/7')).body.zone; // zone 7 is a paid car park whose price nobody has told us
+  const zone = (await api('GET', '/zones/8')).body.zone; // zone 8 is a paid car park whose price nobody has told us
   assert.equal(zone.type, 'paid'); // it is known that one has to pay ...
   assert.equal(zone.pricePerHour, null); // ... but not how much; 0 would be shown as "free"
   const cheap = await api('GET', '/zones?maxPrice=1000'); // the filter "maximum price"
   assert.ok(!cheap.body.zones.some((z) => z.pricePerHour === null)); // an unknown price cannot be "at most 1000", so these zones are left out. assert.ok(x) = the test fails if x is not true. .some() = does at least one element fit?
-  assert.ok(cheap.body.zones.some((z) => z.id === 9)); // zone 9 has a known price and is in the list. (x) => y = a short function: it gets x and gives back y
+  assert.ok(cheap.body.zones.some((z) => z.id === 10)); // zone 10 has a known price and is in the list. (x) => y = a short function: it gets x and gives back y
 
   const base1 = { name: 'Test 2.4', lat: 43.83, lng: 18.3, type: 'paid' }; // only the fields that must be there
   const created = await api('POST', '/zones', { cookie: admin, body: { ...base1, area: '  Otes  ' } }); // with spaces around the name of the area, as somebody could type it
@@ -439,7 +439,7 @@ test('2.4 a price that is not known stays not known', async () => { // checks th
   assert.equal((await api('DELETE', `/zones/${id}`, { cookie: admin })).status, 204); // takes the test zone away
 
   const csv = await (await fetch(`${base}/admin/export?type=zones`, { headers: { Cookie: admin } })).text(); // two awaits: first for the answer, then for its text
-  const line = csv.split(/\r?\n/).find((l) => l.includes('Parking Dr. Mustafe Pintola')); // cuts the text into lines (\r?\n = both kinds of line ends) and finds the one of zone 7. .find() gives the first element that fits, or undefined. .split() cuts a text into a list
+  const line = csv.split(/\r?\n/).find((l) => l.includes('Parking Dr. Mustafe Pintola')); // cuts the text into lines (\r?\n = both kinds of line ends) and finds the one of zone 8. .find() gives the first element that fits, or undefined. .split() cuts a text into a list
   const cells = (text) => text.replace('\uFEFF', '').slice(1, -1).split('","'); // \uFEFF is the invisible mark at the beginning of the file; slice(1, -1) cuts off the first and last quotation mark. .replace() puts something else in the place of a text
   const titles = cells(csv.split(/\r?\n/)[0]); // line 0 holds the titles. /.../ = a pattern that a text can be compared with
   const column = (name) => cells(line)[titles.indexOf(name)]; // looks up the position of a title and takes the value at the same position
@@ -450,31 +450,31 @@ test('2.4 a price that is not known stays not known', async () => { // checks th
 test('2.4 statistics count only known prices and list every zone with problems', async () => { // checks the page "Statistics" (server/controllers/statsController.js)
   const { body } = await api('GET', '/stats/avg-price'); // the average price of each type
   const paid = body.types.find((x) => x.type === 'paid'); // find() gives back the first element that fulfils the condition
-  assert.deepEqual([paid.avgPrice, paid.zoneCount, paid.pricedCount], [1, 11, 3]); // average 1 KM, 11 paid zones, but only 3 of them with a known price. assert.deepEqual compares lists and objects by their content
+  assert.deepEqual([paid.avgPrice, paid.zoneCount, paid.pricedCount], [1, 9, 3]); // average 1 KM, 9 paid zones, but only 3 of them with a known price. assert.deepEqual compares lists and objects by their content
   const free = body.types.find((x) => x.type === 'free'); // the free zones
   assert.deepEqual([free.avgPrice, free.zoneCount, free.pricedCount], [0, 14, 14]); // 14 zones, all with the price 0
   const before24 = (await api('GET', '/stats/problem-hotspots')).body.zones.length; // how many zones have problems at the moment
   await pool.query("INSERT INTO problem_reports (zone_id, user_id, category, description) SELECT id, 2, 'other', 'Test 2.4 hotspot' FROM zones WHERE id > 6"); // INSERT ... SELECT makes one problem in each of the 33 real zones with a single command
   const after24 = (await api('GET', '/stats/problem-hotspots')).body.zones.length; // the same question again
   await pool.query("DELETE FROM problem_reports WHERE description = 'Test 2.4 hotspot'"); // deleted before the check, so it is gone even if the check fails
-  assert.equal(after24, before24 + 33); // the list used to end after 10 zones; now it is complete
+  assert.equal(after24, before24 + 30); // the list used to end after 10 zones; now it is complete
 }); // end of test: } ends the function, ) ends test(, the semicolon ends the command
 
-test('2.5 the 20 new car parks: types, access and nothing invented', async () => { // checks the 20 car parks that came with version 2.5
+test('2.5 the new car parks: types, access and nothing invented', async () => { // checks the car parks that came with version 2.5
   const { zones } = (await api('GET', '/zones')).body; // all zones with all their fields. const { a, b } = x takes the parts a and b out of the object x
-  const added = zones.filter((z) => z.id >= 20); // they have the numbers 20 to 39. .filter() keeps only the elements for which the condition is true. >= = bigger or equal
+  const added = zones.filter((z) => z.id >= 18); // they have the numbers 18 to 36. .filter() keeps only the elements for which the condition is true. >= = bigger or equal
   const ids = (list) => list.map((z) => z.id).sort((a, b) => a - b); // a helper: takes the numbers out of a list of zones and sorts them. .map() makes a new list by doing something with every element
-  assert.equal(added.length, 20); // none is missing
-  assert.deepEqual(ids(added.filter((z) => z.type === 'paid')), [30, 31]); // two are known to be paid. === = is exactly the same
-  assert.deepEqual(ids(added.filter((z) => z.type === 'free')), [22, 25, 32, 38]); // four are known to be free
-  assert.equal(added.filter((z) => z.type === 'unknown').length, 14); // for 14 of them we found no reliable information, and the app says so
+  assert.equal(added.length, 19); // none is missing
+  assert.deepEqual(ids(added.filter((z) => z.type === 'paid')), [27, 28]); // two are known to be paid. === = is exactly the same
+  assert.deepEqual(ids(added.filter((z) => z.type === 'free')), [20, 23, 29, 35]); // four are known to be free
+  assert.equal(added.filter((z) => z.type === 'unknown').length, 13); // for 13 of them we found no reliable information, and the app says so
   assert.ok(added.filter((z) => z.type !== 'free').every((z) => z.pricePerHour === null)); // null = the price is not known. .every() = do all elements fit?. !== = is not the same
-  assert.deepEqual(ids(zones.filter((z) => z.access === 'customers')), [22, 32, 38]); // only for customers of a business
-  assert.deepEqual(ids(zones.filter((z) => z.access === 'residents')), [37]); // only for the people who live there
-  assert.equal(new Set(zones.map((z) => z.name)).size, 39); // a Set keeps every value only once; if its size is 39, no name appears twice. new Set() = a list in which every value exists only once
-  assert.equal(new Set(zones.map((z) => `${z.lat},${z.lng}`)).size, 39); // the same check with the position; the two numbers are joined to one text
+  assert.deepEqual(ids(zones.filter((z) => z.access === 'customers')), [20, 29, 35]); // only for customers of a business
+  assert.deepEqual(ids(zones.filter((z) => z.access === 'residents')), [34]); // only for the people who live there
+  assert.equal(new Set(zones.map((z) => z.name)).size, 36); // a Set keeps every value only once; if its size is 36, no name appears twice. new Set() = a list in which every value exists only once
+  assert.equal(new Set(zones.map((z) => `${z.lat},${z.lng}`)).size, 36); // the same check with the position; the two numbers are joined to one text
   const unknown = await api('GET', '/zones?type=unknown'); // the filter "not known". await = wait for the answer before going on
-  assert.equal(unknown.body.zones.length, 14); // the same 14
+  assert.equal(unknown.body.zones.length, 13); // the same 13
   const free = await api('GET', '/zones?maxPrice=0'); // the filter "at most 0 KM" = free
   assert.ok(free.body.zones.every((z) => z.type !== 'unknown')); // somebody who filters for free parking must not get a surprise
 }); // end of test: } ends the function, ) ends test(, the semicolon ends the command
@@ -498,7 +498,7 @@ test('2.5 admin: type "unknown" and who may park', async () => { // checks the t
   assert.equal((await api('DELETE', `/zones/${id}`, { cookie: admin })).status, 204); // takes the test zone away
   const { body } = await api('GET', '/stats/avg-price'); // the numbers for the page "Statistics"
   const type = body.types.find((x) => x.type === 'unknown'); // the line for the type "unknown". (x) => y = a short function: it gets x and gives back y
-  assert.deepEqual([type.avgPrice, type.zoneCount, type.pricedCount], [null, 14, 0]); // 14 zones are counted, but there is no average, because no price is known
+  assert.deepEqual([type.avgPrice, type.zoneCount, type.pricedCount], [null, 13, 0]); // 13 zones are counted, but there is no average, because no price is known
   const csv = await (await fetch(`${base}/admin/export?type=zones`, { headers: { Cookie: admin } })).text(); // the file the admin can download
   assert.ok(csv.split(/\r?\n/)[0].includes('"access"')); // the first line holds the titles; the new column is there. assert.ok(x) = the test fails if x is not true. .includes() = is it in there?
   assert.ok(csv.split(/\r?\n/).find((l) => l.includes('Parking Oaza')).includes('"customers"')); // the car park of Oaza is only for customers

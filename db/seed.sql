@@ -5,7 +5,7 @@
 --
 -- Area: Ilidža (Sarajevo). Zones 1..6 around the International University of
 -- Sarajevo (IUS) and their coordinates come from the project team; zones
--- 7..19 (new in 2.4) and 20..39 (new in 2.5) come from OpenStreetMap, see db/SOURCES.md.
+-- 8..17 (new in 2.4) and 18..36 (new in 2.5) come from OpenStreetMap, see db/SOURCES.md.
 -- Users, reports, the ramp schedule entry and the alert are demo data.
 --
 -- Demo accounts (passwords are stored as bcrypt hashes below):
@@ -47,19 +47,20 @@ INSERT INTO users (name, email, password_hash, role, trust_points) VALUES -- add
   ('Tarik Mehić',           'tarik@example.com', '$2b$12$qkXtPu4KZB5u/GH7XcplmevPpEgP2qYtk2tvKLISGj./sXZUshFgi', 'driver', 0); -- id 5: brand new
 
 -- ---------------------------------------------------------------------
--- Zones (id 1..6). Time limits and accessible spot counts are left empty
+-- Zones (id 1..7). Time limits and accessible spot counts are left empty
 -- (NULL): the admin fills in the real values on the admin page.
 -- ---------------------------------------------------------------------
-INSERT INTO zones (name, area, lat, lng, type, price_per_hour, time_limit_minutes, payment_methods, is_accessible, accessible_spots, has_ramp, payment_note) VALUES -- add the 6 zones (2.2: + payment_note, 2.4: + area). lat, lng = the position on the map; price_per_hour in KM; time_limit_minutes = the longest time one may park
+INSERT INTO zones (name, area, lat, lng, type, price_per_hour, time_limit_minutes, payment_methods, is_accessible, accessible_spots, has_ramp, payment_note) VALUES -- add the 7 zones (2.2: + payment_note, 2.4: + area). lat, lng = the position on the map; price_per_hour in KM; time_limit_minutes = the longest time one may park
   ('IUS Parking A',                                          'IUS', 43.821975, 18.308192, 'paid', 1.00, NULL, ARRAY['cash','card','ticket_machine'], TRUE,  NULL, FALSE, '1 KM za 1 sat, gotovinom ili karticom na automatu. / 1 KM for 1 hour, cash or card at the ticket machine.'), -- id 1: university lot, 1 KM/h, accessible spots (2.2: payment note from the project team)
   ('IUS Parking B',                                          'IUS', 43.822848, 18.309479, 'paid', 1.00, NULL, ARRAY['cash','card','ticket_machine'], TRUE,  NULL, FALSE, '1 KM za 1 sat, gotovinom ili karticom na automatu. / 1 KM for 1 hour, cash or card at the ticket machine.'), -- id 2: university lot, same rules as A (2.2: payment note from the project team)
   ('Sportsko rekreativni centar Čarli Emir Bogunić parking', 'IUS', 43.822722, 18.311361, 'free', 0.00, NULL, ARRAY[]::TEXT[],                       FALSE, NULL, FALSE, NULL), -- id 3: free public parking at the sports centre
   ('Stadion FK Igman parking',                               'IUS', 43.821000, 18.306528, 'free', 0.00, NULL, ARRAY[]::TEXT[],                       FALSE, NULL, TRUE, NULL), -- id 4: free, behind a ramp
   ('Močvara 1',                                              'IUS', 43.822827, 18.305703, 'free', 0.00, NULL, ARRAY[]::TEXT[],                       FALSE, NULL, FALSE, NULL), -- id 5: free public parking
-  ('Močvara 2',                                              'IUS', 43.823528, 18.304361, 'free', 0.00, NULL, ARRAY[]::TEXT[],                       FALSE, NULL, FALSE, NULL); -- id 6: free public parking
+  ('Močvara 2',                                              'IUS', 43.823528, 18.304361, 'free', 0.00, NULL, ARRAY[]::TEXT[],                       FALSE, NULL, FALSE, NULL), -- id 6: free public parking
+  ('Free Parking',                                           'IUS', 43.819833, 18.311111, 'free', 0.00, NULL, ARRAY[]::TEXT[],                       FALSE, NULL, FALSE, NULL); -- id 7: added by the project team (43°49'11.4"N 18°18'40.0"E)
 
 -- ---------------------------------------------------------------------
--- 2.4: real parking zones in the rest of Ilidža (id 7..19).
+-- 2.4: real parking zones in the rest of Ilidža (id 8..17).
 -- Source: OpenStreetMap (© OpenStreetMap contributors, ODbL), read on
 -- 21 December 2026. A place is only listed when the sources say that it is
 -- public AND whether it is free or paid. Every source is in db/SOURCES.md.
@@ -69,52 +70,48 @@ INSERT INTO zones (name, area, lat, lng, type, price_per_hour, time_limit_minute
 -- no payment methods, no accessible spots, no ramp, no time limit.
 -- They get no demo reports, so they start as "unknown".
 -- ---------------------------------------------------------------------
-INSERT INTO zones (name, area, lat, lng, type, price_per_hour, time_limit_minutes, payment_methods, is_accessible, accessible_spots, has_ramp, payment_note) VALUES -- add the 13 zones, with the same columns in the same order as above
-  ('Parking Dr. Mustafe Pintola', 'Pejton', 43.830386, 18.310030, 'paid', NULL, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL), -- id 7: OSM way 27514500
-  ('Parking garaža Butmirska cesta', 'Pejton', 43.831322, 18.309202, 'paid', NULL, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL), -- id 8: OSM way 177408194 (multi-storey)
-  ('Parking uz Terme Ilidža', 'Lužani', 43.828846, 18.309592, 'paid', 1.00, NULL, ARRAY['cash'], FALSE, NULL, FALSE, NULL), -- id 9: OSM way 903825188 (charge 1.00 BAM/hour, cash)
-  ('Parking uz bolnicu Medicana', 'Nedžarići', 43.843663, 18.337660, 'paid', NULL, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL), -- id 10: OSM way 825153716
+INSERT INTO zones (name, area, lat, lng, type, price_per_hour, time_limit_minutes, payment_methods, is_accessible, accessible_spots, has_ramp, payment_note) VALUES -- add the 10 zones, with the same columns in the same order as above
+  ('Parking Dr. Mustafe Pintola', 'Pejton', 43.830386, 18.310030, 'paid', NULL, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL), -- id 8: OSM way 27514500
+  ('Parking garaža Butmirska cesta', 'Pejton', 43.831322, 18.309202, 'paid', NULL, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL), -- id 9: OSM way 177408194 (multi-storey)
+  ('Parking uz Terme Ilidža', 'Lužani', 43.828846, 18.309592, 'paid', 1.00, NULL, ARRAY['cash'], FALSE, NULL, FALSE, NULL), -- id 10: OSM way 903825188 (charge 1.00 BAM/hour, cash)
   ('Parking Velika aleja', 'Lužani', 43.824673, 18.303360, 'paid', NULL, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL), -- id 11: OSM node 564010991, confirmed by park4night 399255
   ('Parking Termalna rivijera', 'Pejton', 43.828375, 18.312939, 'paid', NULL, NULL, ARRAY['cash'], FALSE, NULL, FALSE, NULL), -- id 12: OSM way 27537149 (cash), confirmed as paid by park4night 387085
-  ('Parking Vrelo Bosne', 'Vrelo Bosne', 43.820699, 18.267547, 'paid', NULL, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL), -- id 13: OSM way 1263579603, confirmed as public by park4night 51958
-  ('Parking Ibrahima Ljubovića', 'Pejton', 43.831913, 18.303742, 'free', 0.00, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL), -- id 14: OSM way 233635946
-  ('Parking Mehmeda Mehmedbašića', 'Pejton', 43.831459, 18.304012, 'free', 0.00, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL), -- id 15: OSM node 683083603
-  ('Parking Samira Ćatovića Kobre (uz rijeku)', 'Lužani', 43.830309, 18.302895, 'free', 0.00, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL), -- id 16: OSM way 679452958
-  ('Parking Samira Ćatovića Kobre (uz pumpu Proming)', 'Lužani', 43.829989, 18.296516, 'free', 0.00, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL), -- id 17: OSM way 462629814
-  ('Parking Huseina Đoze', 'Sokolović-kolonija', 43.817606, 18.312997, 'free', 0.00, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL), -- id 18: OSM way 1364098428 (along the street)
-  ('Parking Stojčevac', 'Stojčevac', 43.811470, 18.290522, 'free', 0.00, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL); -- id 19: OSM way 176569120
+  ('Parking Ibrahima Ljubovića', 'Pejton', 43.831913, 18.303742, 'free', 0.00, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL), -- id 13: OSM way 233635946
+  ('Parking Mehmeda Mehmedbašića', 'Pejton', 43.831459, 18.304012, 'free', 0.00, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL), -- id 14: OSM node 683083603
+  ('Parking Samira Ćatovića Kobre (uz rijeku)', 'Lužani', 43.830309, 18.302895, 'free', 0.00, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL), -- id 15: OSM way 679452958
+  ('Parking Samira Ćatovića Kobre (uz pumpu Proming)', 'Lužani', 43.829989, 18.296516, 'free', 0.00, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL), -- id 16: OSM way 462629814
+  ('Parking Huseina Đoze', 'Sokolović-kolonija', 43.817606, 18.312997, 'free', 0.00, NULL, ARRAY[]::TEXT[], FALSE, NULL, FALSE, NULL); -- id 17: OSM way 1364098428 (along the street)
 
--- 2.5: the other car parks of Pejton, Lužani, the terminal and Sokolović-kolonija (id 20..39).
+-- 2.5: the other car parks of Pejton, Lužani, the terminal and Sokolović-kolonija (id 18..36).
 -- The positions come from OpenStreetMap; the project team confirmed that these car parks exist.
 -- 'unknown' = we do not know yet if it is free or paid. See db/SOURCES.md.
-INSERT INTO zones (name, area, lat, lng, type, price_per_hour, access) VALUES -- add the 20 zones (the other columns keep their default values)
-  ('Parking uz Općinu Ilidža', 'Pejton', 43.829759, 18.311467, 'unknown', NULL, 'public'), -- id 20: OSM way 176203705
-  ('Parking uz polikliniku Eurofarm', 'Pejton', 43.830866, 18.310314, 'unknown', NULL, 'public'), -- id 21: OSM way 177408193
-  ('Parking ENMON', 'Pejton', 43.830098, 18.312489, 'free', 0.00, 'customers'), -- id 22: OSM way 217108245 (free: project team), customers only (project team)
-  ('Parking Edhema Eke Džubura (uz pumpu HIFA-Petrol)', 'Pejton', 43.832624, 18.308457, 'unknown', NULL, 'public'), -- id 23: OSM way 791141672
-  ('Parking garaža Rustem-pašina (iznad pijace)', 'Pejton', 43.831915, 18.307868, 'unknown', NULL, 'public'), -- id 24: OSM node 683083618
-  ('Parking Mehmeda Mehmedbašića (uz kafić Film)', 'Pejton', 43.831197, 18.305059, 'free', 0.00, 'public'), -- id 25: OSM node 683083611 (free: project team)
-  ('Parking Tvornička', 'Pejton', 43.838225, 18.311548, 'unknown', NULL, 'public'), -- id 26: OSM node 914279168
-  ('Parking Banjska (uz Ljetnu pozornicu)', 'Lužani', 43.826195, 18.307636, 'unknown', NULL, 'public'), -- id 27: OSM way 1225890002
-  ('Parking uz Hotel Bosna', 'Lužani', 43.826545, 18.305038, 'unknown', NULL, 'public'), -- id 28: OSM way 1318843965
-  ('Parking Hamze Čelenke', 'Lužani', 43.826385, 18.302083, 'unknown', NULL, 'public'), -- id 29: OSM way 177930143
-  ('Parking Hotel Terme', 'Lužani', 43.827101, 18.308133, 'paid', NULL, 'public'), -- id 30: OSM way 172533889 (the project team says: paid, open to everybody)
-  ('Parking SSST', 'Lužani', 43.824515, 18.308027, 'paid', NULL, 'public'), -- id 31: OSM way 793104954 (the project team says: paid, open to everybody)
-  ('Parking Oaza', 'Lužani', 43.828033, 18.296887, 'free', 0.00, 'customers'), -- id 32: OSM way 733536007 (free: project team), customers only (project team)
-  ('Parking Jahiela Fincija', 'Lužani', 43.829795, 18.300974, 'unknown', NULL, 'public'), -- id 33: OSM way 1318843971
-  ('Parking Lužanski put (uz MUP Ilidža)', 'Lužani', 43.828975, 18.304074, 'unknown', NULL, 'public'), -- id 34: OSM way 1318843970
-  ('Parking Karima Zaimovića', 'Lužani', 43.829447, 18.301059, 'unknown', NULL, 'public'), -- id 35: OSM way 1318843972
-  ('Parking Trg rimskih banja', 'Lužani', 43.827710, 18.304681, 'unknown', NULL, 'public'), -- id 36: OSM way 1318843967
-  ('Parking Vinka Šamarlića', 'Lužani', 43.828669, 18.301720, 'unknown', NULL, 'residents'), -- id 37: OSM way 1197060482, residents only (note in the OSM record)
-  ('Parking Panera', 'Sokolović-kolonija', 43.816076, 18.309390, 'free', 0.00, 'customers'), -- id 38: OSM way 1364102096 (free: project team), customers only (project team)
-  ('Parking Huseina Đoze (kod ulice Ibrahima Hafiza Ridžanovića)', 'Sokolović-kolonija', 43.817081, 18.312925, 'unknown', NULL, 'public'); -- id 39: OSM way 183077742
+INSERT INTO zones (name, area, lat, lng, type, price_per_hour, access) VALUES -- add the 19 zones (the other columns keep their default values)
+  ('Parking uz Općinu Ilidža', 'Pejton', 43.829759, 18.311467, 'unknown', NULL, 'public'), -- id 18: OSM way 176203705
+  ('Parking uz polikliniku Eurofarm', 'Pejton', 43.830866, 18.310314, 'unknown', NULL, 'public'), -- id 19: OSM way 177408193
+  ('Parking ENMON', 'Pejton', 43.830098, 18.312489, 'free', 0.00, 'customers'), -- id 20: OSM way 217108245 (free: project team), customers only (project team)
+  ('Parking Edhema Eke Džubura (uz pumpu HIFA-Petrol)', 'Pejton', 43.832624, 18.308457, 'unknown', NULL, 'public'), -- id 21: OSM way 791141672
+  ('Parking garaža Rustem-pašina (iznad pijace)', 'Pejton', 43.831915, 18.307868, 'unknown', NULL, 'public'), -- id 22: OSM node 683083618
+  ('Parking Mehmeda Mehmedbašića (uz kafić Film)', 'Pejton', 43.831197, 18.305059, 'free', 0.00, 'public'), -- id 23: OSM node 683083611 (free: project team)
+  ('Parking Banjska (uz Ljetnu pozornicu)', 'Lužani', 43.826195, 18.307636, 'unknown', NULL, 'public'), -- id 24: OSM way 1225890002
+  ('Parking uz Hotel Bosna', 'Lužani', 43.826545, 18.305038, 'unknown', NULL, 'public'), -- id 25: OSM way 1318843965
+  ('Parking Hamze Čelenke', 'Lužani', 43.826385, 18.302083, 'unknown', NULL, 'public'), -- id 26: OSM way 177930143
+  ('Parking Hotel Terme', 'Lužani', 43.827101, 18.308133, 'paid', NULL, 'public'), -- id 27: OSM way 172533889 (the project team says: paid, open to everybody)
+  ('Parking SSST', 'Lužani', 43.824515, 18.308027, 'paid', NULL, 'public'), -- id 28: OSM way 793104954 (the project team says: paid, open to everybody)
+  ('Parking Oaza', 'Lužani', 43.828033, 18.296887, 'free', 0.00, 'customers'), -- id 29: OSM way 733536007 (free: project team), customers only (project team)
+  ('Parking Jahiela Fincija', 'Lužani', 43.829795, 18.300974, 'unknown', NULL, 'public'), -- id 30: OSM way 1318843971
+  ('Parking Lužanski put (uz MUP Ilidža)', 'Lužani', 43.828975, 18.304074, 'unknown', NULL, 'public'), -- id 31: OSM way 1318843970
+  ('Parking Karima Zaimovića', 'Lužani', 43.829447, 18.301059, 'unknown', NULL, 'public'), -- id 32: OSM way 1318843972
+  ('Parking Trg rimskih banja', 'Lužani', 43.827710, 18.304681, 'unknown', NULL, 'public'), -- id 33: OSM way 1318843967
+  ('Parking Vinka Šamarlića', 'Lužani', 43.828669, 18.301720, 'unknown', NULL, 'residents'), -- id 34: OSM way 1197060482, residents only (note in the OSM record)
+  ('Parking Panera', 'Sokolović-kolonija', 43.816076, 18.309390, 'free', 0.00, 'customers'), -- id 35: OSM way 1364102096 (free: project team), customers only (project team)
+  ('Parking Huseina Đoze (kod ulice Ibrahima Hafiza Ridžanovića)', 'Sokolović-kolonija', 43.817081, 18.312925, 'unknown', NULL, 'public'); -- id 36: OSM way 183077742
 
 -- ---------------------------------------------------------------------
 -- ACTIVE status reports (created in the last 30 minutes).
 -- Expected status right after seeding (unless the demo ramp schedule
 -- below applies at that moment):
 --   1 IUS A full, 2 IUS B free, 3 Čarli crowded, 4 Stadion closed,
---   5 Močvara 1 free, 6 Močvara 2 unknown, 7..39 unknown (no reports)
+--   5 Močvara 1 free, 6 Močvara 2 unknown, 7..36 unknown (no reports)
 -- ---------------------------------------------------------------------
 INSERT INTO status_reports (zone_id, user_id, status, created_at, expires_at) VALUES -- add the active reports: which zone, which user, what was seen, when it was sent, when it stops counting (30 minutes later)
   (1, 2, 'full',    now() - INTERVAL '5 minutes',  now() + INTERVAL '25 minutes'), -- Amra: IUS A full
@@ -142,7 +139,7 @@ INSERT INTO status_reports (zone_id, user_id, status, created_at, expires_at) VA
 SELECT setseed(0.42); -- fixed starting point for random(): from here on the "random" numbers are the same every time
 
 INSERT INTO status_reports (zone_id, user_id, status, created_at, expires_at) -- add generated history rows: no VALUES here, the SELECT below makes the rows
-SELECT g.zone_id, -- random zone 1..6; g is the short name of the generated rows below (2.4: on purpose only the demo zones; the real zones 7..39 get no invented reports)
+SELECT g.zone_id, -- random zone 1..6; g is the short name of the generated rows below (2.4: on purpose only the demo zones; zones 7..36 get no invented reports)
        g.user_id, -- random driver 2..5
        CASE -- choose the status from the hour, weekday and random numbers. CASE WHEN condition THEN value ELSE other END: the first true condition wins
          WHEN g.zone_id = 4 AND (g.hour < 9 OR g.hour >= 18) AND g.r2 < 0.6 THEN 'closed' -- stadium: ramp often down early/late (before 9 or from 18 on); r2 < 0.6 is true in 60 of 100 cases

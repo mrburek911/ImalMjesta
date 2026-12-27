@@ -21,7 +21,7 @@ import dotenv from 'dotenv'; // the same package that server/config.js uses to r
 
 // Read PORT from the private settings file, so the proxy always points at
 // the port the Express server really uses.
-dotenv.config({ path: '#_NOT_FOR_GITHUB/.env', quiet: true }); // puts the lines of the file into process.env; quiet: true = do not write a message
+dotenv.config({ path: '.env', quiet: true }); // puts the lines of the file into process.env; quiet: true = do not write a message
 const API_TARGET = `http://localhost:${process.env.PORT || 3000}`; // process.env.PORT if it is there, || = otherwise 3000. The result is e.g. "http://localhost:3000". `text ${value}` = a text with values put into it. const = a name whose value is set once
 
 /**
